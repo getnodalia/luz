@@ -165,6 +165,99 @@
         <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\luz.exe" Value="[#LuzExe]" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Luz" Name="InstallFolder" Value="[INSTALLFOLDER]" Type="string" />
       <RegistryValue Root="HKMU" Key="Software\Luz" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+
+        <!-- ProgId: how Explorer opens a photo with Luz (it imports the file). Nothing here sets
+             HKCR\.<ext>'s default value, so the user's current default app is left alone. -->
+        <RegistryValue Root="HKMU" Key="Software\Classes\Luz.Photo" Value="Luz Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Luz.Photo\DefaultIcon" Value="&quot;[#LuzExe]&quot;,0" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Luz.Photo\shell\open\command" Value="&quot;[#LuzExe]&quot; &quot;%1&quot;" Type="string" />
+
+        <!-- "Open with": Windows reads only the value names under OpenWithProgids; the data is
+             ignored (WiX rejects an empty Value, so it repeats the ProgId). The list is
+             luz_engine::import::EXTENSIONS. -->
+        <RegistryValue Root="HKMU" Key="Software\Classes\.jpg\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.jpeg\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.png\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.tif\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.tiff\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.webp\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.dng\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.cr2\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.cr3\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.nef\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.nrw\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.arw\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.sr2\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.srf\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.raf\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.orf\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.rw2\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.rwl\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.raw\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.pef\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.srw\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.psd\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.psb\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.jxl\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.gif\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.bmp\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.heic\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.heif\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.avif\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.iiq\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.crw\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.mrw\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.x3f\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.kdc\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.mos\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.erf\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.3fr\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.fff\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.mef\OpenWithProgids" Name="Luz.Photo" Value="Luz.Photo" Type="string" />
+
+        <!-- Settings > Default apps: lets the user pick Luz for these types. -->
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities" Name="ApplicationName" Value="Luz" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities" Name="ApplicationDescription" Value="Open-source photo library and raw developer" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".jpg" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".jpeg" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".png" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".tif" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".tiff" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".webp" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".dng" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".cr2" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".cr3" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".nef" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".nrw" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".arw" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".sr2" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".srf" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".raf" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".orf" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".rw2" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".rwl" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".raw" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".pef" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".srw" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".psd" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".psb" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".jxl" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".gif" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".bmp" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".heic" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".heif" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".avif" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".iiq" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".crw" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".mrw" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".x3f" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".kdc" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".mos" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".erf" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".3fr" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".fff" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Luz\Capabilities\FileAssociations" Name=".mef" Value="Luz.Photo" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\RegisteredApplications" Name="Luz" Value="Software\Luz\Capabilities" Type="string" />
       </Component>
 
       <Component Id="LuzCli">

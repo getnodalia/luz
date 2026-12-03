@@ -1,11 +1,20 @@
 use super::*;
 
+/// An opener nobody hands anything to: no hand-over, so a test never meets another instance.
+fn no_files() -> nodalia_open::Opener {
+    match nodalia_open::Config::new("dev.danielmiguelt.Luz.test").hand_over(false).start(Vec::<std::ffi::OsString>::new()) {
+        nodalia_open::Launch::Run(opener) => opener,
+        nodalia_open::Launch::Forwarded => panic!("a launch without hand-over runs on its own"),
+    }
+}
+
 #[test]
 fn desktop_clear_color_stays_opaque_with_a_modal_open() {
     let mut app = App(
         LuzApp::new(Session::new(), Services::default()),
         PrefsWriter::default(),
         None,
+        no_files(),
         #[cfg(target_os = "macos")]
         None,
         #[cfg(target_os = "linux")]
@@ -606,6 +615,7 @@ fn on_exit_ends_the_process_on_macos() {
             app,
             PrefsWriter::default(),
             None,
+            no_files(),
             #[cfg(target_os = "macos")]
             None,
             #[cfg(target_os = "linux")]
@@ -641,6 +651,7 @@ fn on_exit_removes_the_lock_owner_note() {
             LuzApp::new(session, Services::default()),
             PrefsWriter::default(),
             None,
+            no_files(),
             #[cfg(target_os = "macos")]
             None,
             #[cfg(target_os = "linux")]
@@ -664,4 +675,14 @@ fn on_exit_removes_the_lock_owner_note() {
     assert!(!dir.join("catalog.lock.owner").exists(), "the owner note was left behind");
     assert!(luz_engine::Session::new().open_library(&dir, false).is_ok(), "the library is still locked");
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_macos_bundle_offers_photos_without_declaring_types_or_taking_defaults() {
+    let plist = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../packaging/macos/Info.plist.in")).unwrap();
+    assert!(plist.contains("<key>CFBundleDocumentTypes</key>"));
+    assert!(plist.contains("<string>public.jpeg</string>") && plist.contains("<string>public.camera-raw-image</string>"));
+    assert!(plist.contains("<string>Alternate</string>") && !plist.contains("<string>Owner</string>"), "Luz never takes a default");
+    // issue #1951: a type declared here makes Launch Services claim other apps' documents
+    assert!(!plist.contains("<key>UTExportedTypeDeclarations</key>") && !plist.contains("<key>UTImportedTypeDeclarations</key>"));
 }

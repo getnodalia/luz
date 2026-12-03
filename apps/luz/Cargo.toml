@@ -53,8 +53,8 @@ rfd = { workspace = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 zbus = { workspace = true }
-# The global menu's layout is a serde struct that zbus sends as dbusmenu's (ia{sv}av).
-serde = { workspace = true }
+# The global menu (src/linux_menu.rs): the shared exporter from nodalia-design.
+nodalia-global-menu = { git = "https://github.com/getnodalia/nodalia-design", rev = "fa9f561bd22930a4f75dad023234125e4f8192ae" }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 muda = { workspace = true }

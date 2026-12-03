@@ -15,6 +15,9 @@ nodalia-docpath = { version = "0.1.0", git = "https://github.com/getnodalia/foun
 # Canon CRW decoder shared with the other Nodalia apps
 nodalia-crw = { git = "https://github.com/getnodalia/foundation", rev = "510c67b0d02ec63e31c4a0cc4761366ce54b26b6" }
 # In-app updates from this app's GitHub releases, with the update windows for egui.
+# Photos opened from the file manager: the command line, the macOS open-documents Apple event and
+# the hand-over to the Luz already running.
+nodalia-open = { git = "https://github.com/getnodalia/nodalia-design", rev = "9f6840e101ee411be1e8e2105f797dbe593b37fe" }
 nodalia-update = { git = "https://github.com/getnodalia/nodalia-design", rev = "114848a2ff1a7c29c9a5432fb12e955fbe0aeef2", features = ["egui"] }
 nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "a44fa27219fe36cbc58228858084b6ad4007f6ef" }
 nodalia-window = { git = "https://github.com/getnodalia/foundation", rev = "412df258a982e3446ba46955a3d6dbb9cf5b60b0", features = ["egui"] }

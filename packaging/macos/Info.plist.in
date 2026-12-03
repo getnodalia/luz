@@ -72,11 +72,38 @@
   <key>NSHumanReadableCopyright</key>
   <string>Copyright © the Luz authors. MIT OR Apache-2.0.</string>
 
-  <!-- No UTI declarations: Luz has no document type of its own, and the formats it opens
-       (JPEG, PNG, TIFF, HEIC, the raw formats) are declared by the system or by another app.
-       Declaring Lienzo's `.pcraft` type here (and importing PSB and QOI) made Launch Services
-       type Lienzo documents as Luz's; `.pcraft` ended up with three claimant apps
-       (issue #1951). -->
+  <!-- Photos Luz imports, by the system's own types. No UTI declarations: Luz has no document
+       type of its own, and the formats it opens (JPEG, PNG, TIFF, HEIC, the raw formats) are
+       declared by the system or by another app. Declaring Lienzo's `.pcraft` type here (and
+       importing PSB and QOI) made Launch Services type Lienzo documents as Luz's; `.pcraft` ended
+       up with three claimant apps (issue #1951). Luz is only offered under Open With (Alternate),
+       never taking the default from the viewer the person already uses; opening one imports it,
+       through the open-documents Apple event nodalia-open answers. -->
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>Photo</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>public.jpeg</string>
+        <string>public.png</string>
+        <string>public.tiff</string>
+        <string>public.heic</string>
+        <string>public.heif</string>
+        <string>org.webmproject.webp</string>
+        <string>public.camera-raw-image</string>
+        <string>com.adobe.raw-image</string>
+        <string>com.adobe.photoshop-image</string>
+        <string>com.compuserve.gif</string>
+        <string>com.microsoft.bmp</string>
+      </array>
+    </dict>
+  </array>
 
 </dict>
 </plist>

@@ -89,6 +89,8 @@ struct App(
     LuzApp,
     PrefsWriter,
     Option<WindowTextures>,
+    // Photos that reach Luz from the file manager after it started (Finder, Open With, a second launch)
+    nodalia_open::Opener,
     #[cfg(target_os = "macos")] Option<native_menu::NativeMenu>,
     #[cfg(target_os = "linux")] Option<linux_menu::GlobalMenu>,
 );
@@ -153,6 +155,28 @@ fn adopt_window_device(rs: &eframe::egui_wgpu::RenderState, ctx: &egui::Context)
     WindowTextures { device: rs.device.clone(), queue: rs.queue.clone(), renderer: rs.renderer.clone() }
 }
 
+impl App {
+    /// Imports what the file manager handed over since the last frame, and brings the window
+    /// forward. Before the library is chosen, the files wait with the others from the launch.
+    fn open_from_file_manager(&mut self, ctx: &egui::Context) {
+        let files = self.3.take_files();
+        if files.is_empty() {
+            return;
+        }
+        let paths: Vec<String> = files.iter().map(|p| p.to_string_lossy().into_owned()).collect();
+        // Focus alone is ignored while the window is minimized.
+        ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+        ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+        if let Some(problem) = self.0.library_problem.as_mut() {
+            problem.pending_import.extend(paths);
+        } else if let Err(e) = luz_ui_egui::import::start_paths(&mut self.0, paths) {
+            log::warn!("import from the file manager: {e}");
+        } else {
+            self.0.ui.view = luz_ui_egui::state::ViewMode::PhotoGrid;
+        }
+    }
+}
+
 impl eframe::App for App {
     fn clear_color(&self, visuals: &egui::Visuals) -> [f32; 4] {
         // The transparency-capable DirectComposition window is a presentation workaround;
@@ -163,7 +187,7 @@ impl eframe::App for App {
     }
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         #[cfg(target_os = "macos")]
-        if let Some(m) = self.3.as_mut()
+        if let Some(m) = self.4.as_mut()
             && m.update(&mut self.0, ctx)
             && luz_ui_egui::panels::notices::may_close(&mut self.0)
         {
@@ -174,9 +198,10 @@ impl eframe::App for App {
             std::process::exit(0);
         }
         #[cfg(target_os = "linux")]
-        if let Some(m) = self.3.as_mut() {
+        if let Some(m) = self.4.as_mut() {
             m.update(&mut self.0);
         }
+        self.open_from_file_manager(ctx);
         self.0.logic(ctx);
         self.1.tick(&mut self.0, ctx);
     }
@@ -267,6 +292,16 @@ fn main() -> eframe::Result {
             _ => files.push(a),
         }
     }
+    // A launch that only names files goes to the Luz already running, which imports them; macOS
+    // hands Finder's files over as an Apple event instead of arguments. Automation runs and
+    // sessions of their own (`--control`, `--memory`, `--library`) stay separate.
+    let opener = match nodalia_open::Config::new(APP_ID)
+        .hand_over(control_port.is_none() && !in_memory && library_dir.is_none())
+        .start(std::env::args_os().skip(1))
+    {
+        nodalia_open::Launch::Forwarded => return Ok(()),
+        nodalia_open::Launch::Run(opener) => opener,
+    };
     // The log file: opened after the arguments, so `--version`, `--help` and a usage error leave
     // no file behind. Records logged until now are written to it first.
     let mut log_file = None;
@@ -458,6 +493,7 @@ fn main() -> eframe::Result {
                     app,
                     writer,
                     window_textures,
+                    opener,
                     #[cfg(target_os = "macos")]
                     menu,
                     #[cfg(target_os = "linux")]

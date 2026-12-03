@@ -38,6 +38,8 @@ chrono = { workspace = true }
 # probing the window's renderer before it opens (`window_gpu`)
 pollster = { workspace = true }
 log = { workspace = true }
+# files handed over by the file manager
+nodalia-open = { workspace = true }
 
 [build-dependencies]
 # Icon + VERSIONINFO for luz.exe; build.rs only uses it when targeting Windows.

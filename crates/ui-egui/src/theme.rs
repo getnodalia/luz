@@ -594,6 +594,8 @@ pub fn apply_kind(ctx: &egui::Context, kind: ThemeKind) {
         s.text_styles.insert(egui::TextStyle::Small, FontId::proportional(11.0));
         s.text_styles.insert(egui::TextStyle::Heading, FontId::new(16.0, FontFamily::Name(FONT_SEMIBOLD.into())));
         s.animation_time = 0.08;
+        // Lists and side bars stop at their ends: no stretching past the top or bottom on a trackpad.
+        s.spacing.scroll.kinetic.rubber_band = false;
     });
 }
 

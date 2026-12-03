@@ -3535,6 +3535,7 @@ dependencies = [
  "luz-ui-egui",
  "luz-wincolor",
  "muda",
+ "nodalia-global-menu",
  "nodalia-open",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
@@ -3542,7 +3543,6 @@ dependencies = [
  "pollster 1.0.1",
  "raw-window-handle",
  "rfd",
- "serde",
  "serde_json",
  "winit",
  "winresource",
@@ -4294,6 +4294,15 @@ source = "git+https://github.com/getnodalia/foundation?rev=412df258a982e3446ba46
 name = "nodalia-fonts-build"
 version = "0.1.0"
 source = "git+https://github.com/getnodalia/foundation?rev=412df258a982e3446ba46955a3d6dbb9cf5b60b0#412df258a982e3446ba46955a3d6dbb9cf5b60b0"
+
+[[package]]
+name = "nodalia-global-menu"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=fa9f561bd22930a4f75dad023234125e4f8192ae#fa9f561bd22930a4f75dad023234125e4f8192ae"
+dependencies = [
+ "serde",
+ "zbus",
+]
 
 [[package]]
 name = "nodalia-i18n"

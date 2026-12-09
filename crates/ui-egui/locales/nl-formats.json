@@ -1,0 +1,10 @@
+{
+  "Bring photos in with File › Import Photos… ({keys}).": "Haal foto's binnen met Bestand › Foto's importeren… ({keys}).",
+  "File › Export… · File › Print… ({keys}).": "Bestand › Exporteren… · Bestand › Afdrukken… ({keys}).",
+  "View › Detail View ({keys}).": "Weergave › Detailweergave ({keys}).",
+  "{month}": "{month:02}",
+  "{month} {year}": "{month:02}-{year}",
+  "{weekday}, {day}": "{weekday} {day}",
+  "{weekday}, {day} {month} {year}": "{weekday} {day}-{month:02}-{year}",
+  "{year}": "{year}"
+}

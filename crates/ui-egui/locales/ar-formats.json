@@ -1,0 +1,10 @@
+{
+  "Bring photos in with File › Import Photos… ({keys}).": "أحضر الصور عبر ملف › استيراد الصور… ({keys}).",
+  "File › Export… · File › Print… ({keys}).": "ملف › تصدير… · ملف › طباعة… ({keys}).",
+  "View › Detail View ({keys}).": "عرض › العرض التفصيلي ({keys}).",
+  "{month}": "{month:02}",
+  "{month} {year}": "{month:02}/{year}",
+  "{weekday}, {day}": "{weekday}، {day}",
+  "{weekday}, {day} {month} {year}": "{weekday}، {day}/{month:02}/{year}",
+  "{year}": "{year}"
+}

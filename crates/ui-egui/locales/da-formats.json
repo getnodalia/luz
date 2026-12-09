@@ -1,0 +1,10 @@
+{
+  "Bring photos in with File › Import Photos… ({keys}).": "Hent fotos ind med Filer › Importér fotos… ({keys}).",
+  "File › Export… · File › Print… ({keys}).": "Filer › Eksportér… · Filer › Udskriv… ({keys}).",
+  "View › Detail View ({keys}).": "Vis › Detaljevisning ({keys}).",
+  "{month}": "{month:02}",
+  "{month} {year}": "{month:02}/{year}",
+  "{weekday}, {day}": "{weekday} {day}.",
+  "{weekday}, {day} {month} {year}": "{weekday} {day}.{month:02}.{year}",
+  "{year}": "{year}"
+}

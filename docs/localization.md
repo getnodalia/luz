@@ -1,8 +1,11 @@
 # Localization
 
 The interface ships in the language it is written in (English) plus every language in the table in
-`crates/ui-egui/src/i18n.rs`. Today that is English, Simplified Chinese (`zh-hans`), Traditional
-Chinese (`zh-hant`, Taiwan), Japanese (`ja`), Brazilian Portuguese (`pt-br`), Spanish (`es`), German (`de`), Russian (`ru`), French (`fr`), Ukrainian (`uk`), Czech (`cs`), Italian (`it`), Georgian (`ka`), Swedish (`sv`), Finnish (`fi`), Indonesian (`id`), Vietnamese (`vi`) and Polish (`pl`). This file is the reference for **adding or maintaining a language**; the per-language notes
+`crates/ui-egui/src/i18n.rs`. Today that is English plus 29 translations: Arabic (`ar`), Bulgarian (`bg`),
+Bosnian (`bs`), Simplified Chinese (`zh-hans`), Traditional Chinese (`zh-hant`, Taiwan), Czech (`cs`), Danish (`da`), German (`de`),
+Spanish (`es`), Finnish (`fi`), French (`fr`), Georgian (`ka`), Hebrew (`he`), Hungarian (`hu`), Indonesian (`id`), Italian (`it`),
+Japanese (`ja`), Korean (`ko`), Norwegian Bokmål (`nb`), Dutch (`nl`), Polish (`pl`), Brazilian Portuguese (`pt-br`), Romanian (`ro`),
+Russian (`ru`), Serbian in Cyrillic (`sr`), Swedish (`sv`), Turkish (`tr`), Ukrainian (`uk`) and Vietnamese (`vi`). This file is the reference for **adding or maintaining a language**; the per-language notes
 are in [`localization-zh-hans.md`](localization-zh-hans.md), [`localization-zh-hant.md`](localization-zh-hant.md),
 [`localization-ja.md`](localization-ja.md), [`localization-pt-br.md`](localization-pt-br.md), [`localization-es.md`](localization-es.md),
 [`localization-de.md`](localization-de.md), [`localization-ru.md`](localization-ru.md),
@@ -35,6 +38,10 @@ are in [`localization-zh-hans.md`](localization-zh-hans.md), [`localization-zh-h
        Ka, "ka", "ქართული", "Geor", include_str!("../locales/ka.json");
        Fi, "fi", "Suomi", "Latn", include_str!("../locales/fi.json");
        Vi, "vi", "Tiếng Việt", "Latn", include_str!("../locales/vi.json");
+       Ar, "ar", "العربية", "Arab", include_str!("../locales/ar.json");
+       He, "he", "עברית", "Hebr", include_str!("../locales/he.json");
+       Ko, "ko", "한국어", "Kore", include_str!("../locales/ko.json");
+       // … and Bg, Bs, Da, Hu, Nb, Nl, Ro, Sr, Tr, written the same way
    }
    ```
 
@@ -42,7 +49,8 @@ are in [`localization-zh-hans.md`](localization-zh-hans.md), [`localization-zh-h
    Language menu, the ISO 15924 script (`Latn`, `Jpan`, `Hans`, `Hant`, `Kore`…), and the embedded
    catalog. `build.rs` picks up `<code>-formats.json` by name, so the macro and the format lookup
    follow automatically. Add the corresponding `app.language.<name>` entry to
-   `LANGUAGE_COMMANDS` and `language_from_command` in `src/menus.rs`, and to the
+   `LANGUAGE_COMMANDS` (in the picker order, which a test checks) and `language_from_command` in
+   `src/menus/ui_commands.rs`, and to the
    `language_commands_cover_every_language` test. Settings read the locale table; menus and
    the control channel share the language-command mapping.
 3. **Make sure the glyphs exist.** The script drives which nodalia-fonts faces the UI installs: a
@@ -115,7 +123,17 @@ or, with the app running (`--control 7980`), run the language command
 The settings file stores the BCP-47 code, never the Rust variant name, so a language can be renamed
 in code without invalidating anyone's saved preference. `LUZ_LANGUAGE` accepts what a system
 locale looks like (`zh_Hans`, `zh-CN`, `en_US`, `ja_JP.UTF-8`) and falls back to the base language
-when a region has no dedicated entry.
+when a region has no dedicated entry. Three old or umbrella codes name a shipped language: `no` and
+`nn` read Norwegian Bokmål (`nb`), `iw` is Hebrew (`he`) and `in` is Indonesian (`id`), the pre-1989
+codes Java and Android still report. Traditional Chinese answers to `zh-TW`, `zh-HK`, `zh-MO` and any
+`zh-Hant…`; a bare `zh` is Simplified.
+
+Arabic and Hebrew are written right to left. Their catalogs, like every other, hold strings in
+logical order: never reverse one by hand, the egui fork's text layout runs the bidirectional pass.
+The faces for Arabic, Hebrew, Georgian and Korean (Hangul) come from nodalia-fonts like the CJK ones, and
+a build without it draws boxes for them (the glyph tests skip then). Counts are worded so they read
+the same for every number (no plural forms), so there are no per-language plural rules to add: the
+English `s` suffix a message passes in is consumed as `{:.0}` where a language has no use for it.
 
 ## Release notes
 

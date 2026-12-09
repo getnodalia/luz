@@ -211,6 +211,33 @@ fn locale_tags_normalize() {
     assert_eq!(Locale::parse_tag("xx"), None);
 }
 
+/// The 29 translations: every shipped language answers to its system locale, with the legacy
+/// and umbrella codes (`no`, `nn`, `iw`, `in`, `zh-TW`…) reaching the language they stand for.
+#[test]
+fn every_shipped_language_answers_to_its_system_locale() {
+    for (language, tags) in [
+        (Locale::Ar, &["ar", "ar-EG", "ar_SA.UTF-8", "ar-Arab"][..]),
+        (Locale::Bg, &["bg", "bg-BG", "bg_BG.UTF-8"]),
+        (Locale::Bs, &["bs", "bs-BA", "bs_BA.UTF-8", "bs-Latn-BA"]),
+        (Locale::Da, &["da", "da-DK", "da_DK.UTF-8"]),
+        (Locale::He, &["he", "he-IL", "he_IL.UTF-8", "iw", "iw-IL", "IW_il"]),
+        (Locale::Hu, &["hu", "hu-HU", "hu_HU.UTF-8"]),
+        (Locale::Id, &["id", "id-ID", "in", "in-ID", "IN_id"]),
+        (Locale::Ko, &["ko", "ko-KR", "ko_KR.UTF-8"]),
+        (Locale::Nb, &["nb", "nb-NO", "nb_NO.UTF-8", "no", "no-NO", "no_NO.UTF-8", "nn", "nn-NO", "nn_NO.UTF-8", "NO_no"]),
+        (Locale::Nl, &["nl", "nl-NL", "nl-BE", "nl_NL.UTF-8"]),
+        (Locale::Ro, &["ro", "ro-RO", "ro_RO.UTF-8", "ro-MD"]),
+        (Locale::Sr, &["sr", "sr-RS", "sr_RS.UTF-8", "sr-Cyrl-RS"]),
+        (Locale::Tr, &["tr", "tr-TR", "tr_TR.UTF-8"]),
+        (Locale::ZhHant, &["zh-TW", "zh-HK", "zh-MO", "zh-Hant", "zh_Hant_TW.UTF-8"]),
+        (Locale::ZhHans, &["zh", "zh-CN", "zh-SG", "zh-Hans", "zh_Hans_CN"]),
+    ] {
+        for tag in tags {
+            assert_eq!(Locale::parse_tag(tag), Some(language), "{tag}");
+        }
+    }
+}
+
 /// The web host's "Auto" (issue #2085): the browser's `navigator.languages` in order, first
 /// shipped language wins, unsupported tags are skipped, an empty or foreign list stays English
 /// ([`default_language`] fallback).
@@ -223,6 +250,8 @@ fn locale_from_tags_takes_the_first_shipped_language() {
     assert_eq!(locale_from_tags(&["zh-TW".into(), "en".into()]), Some(Locale::ZhHant));
     assert_eq!(locale_from_tags(&["ja_JP.UTF-8".into(), "en".into()]), Some(Locale::Ja));
     assert_eq!(locale_from_tags(&["pt".into(), "pt-BR".into()]), Some(Locale::PtBr));
+    assert_eq!(locale_from_tags(&["no".into(), "en".into()]), Some(Locale::Nb));
+    assert_eq!(locale_from_tags(&["iw-IL".into()]), Some(Locale::He));
 }
 
 #[test]
@@ -390,6 +419,18 @@ fn language_commands_cover_every_language() {
         ("app.language.finnish", Locale::Fi),
         ("app.language.indonesian", Locale::Id),
         ("app.language.vietnamese", Locale::Vi),
+        ("app.language.arabic", Locale::Ar),
+        ("app.language.bulgarian", Locale::Bg),
+        ("app.language.bosnian", Locale::Bs),
+        ("app.language.danish", Locale::Da),
+        ("app.language.hebrew", Locale::He),
+        ("app.language.hungarian", Locale::Hu),
+        ("app.language.korean", Locale::Ko),
+        ("app.language.norwegian", Locale::Nb),
+        ("app.language.dutch", Locale::Nl),
+        ("app.language.romanian", Locale::Ro),
+        ("app.language.serbian", Locale::Sr),
+        ("app.language.turkish", Locale::Tr),
     ];
     // One command per language, and every command reachable from the menu table.
     assert_eq!(commands.len(), Locale::ALL.len());

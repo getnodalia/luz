@@ -1,0 +1,10 @@
+{
+  "Bring photos in with File › Import Photos… ({keys}).": "Добавяйте снимки с Файл › Импортиране на снимки… ({keys}).",
+  "File › Export… · File › Print… ({keys}).": "Файл › Експортиране… · Файл › Печат… ({keys}).",
+  "View › Detail View ({keys}).": "Изглед › Подробен изглед ({keys}).",
+  "{month}": "{month:02}",
+  "{month} {year}": "{month:02}.{year}",
+  "{weekday}, {day}": "{weekday}, {day}",
+  "{weekday}, {day} {month} {year}": "{weekday}, {day}.{month:02}.{year}",
+  "{year}": "{year}"
+}

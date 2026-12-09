@@ -93,7 +93,15 @@ macro_rules! language_table {
                     return Some(*exact);
                 }
                 let mut parts = lower.split('-');
-                let language = parts.next()?;
+                // Legacy and umbrella codes that name a shipped language: `no` and `nn` read
+                // Bokmål, `iw` and `in` are the pre-1989 Hebrew and Indonesian codes that Java
+                // and Android still report.
+                let language = match parts.next()? {
+                    "no" | "nn" => "nb",
+                    "iw" => "he",
+                    "in" => "id",
+                    other => other,
+                };
                 // `zh-Hans-CN`, `zh-CN` and `zh` all name the same base language.
                 let script = parts.next().and_then(|part| match part {
                     "hans" | "cn" | "sg" => Some("Hans"),
@@ -137,13 +145,25 @@ language_table! {
     Fi, "fi", "Suomi", "Latn", include_str!("../locales/fi.json");
     Id, "id", "Bahasa Indonesia", "Latn", include_str!("../locales/id.json");
     Vi, "vi", "Tiếng Việt", "Latn", include_str!("../locales/vi.json");
+    Ar, "ar", "العربية", "Arab", include_str!("../locales/ar.json");
+    Bg, "bg", "Български", "Cyrl", include_str!("../locales/bg.json");
+    Bs, "bs", "Bosanski", "Latn", include_str!("../locales/bs.json");
+    Da, "da", "Dansk", "Latn", include_str!("../locales/da.json");
+    He, "he", "עברית", "Hebr", include_str!("../locales/he.json");
+    Hu, "hu", "Magyar", "Latn", include_str!("../locales/hu.json");
+    Ko, "ko", "한국어", "Kore", include_str!("../locales/ko.json");
+    Nb, "nb", "Norsk bokmål", "Latn", include_str!("../locales/nb.json");
+    Nl, "nl", "Nederlands", "Latn", include_str!("../locales/nl.json");
+    Ro, "ro", "Română", "Latn", include_str!("../locales/ro.json");
+    Sr, "sr", "Српски", "Cyrl", include_str!("../locales/sr.json");
+    Tr, "tr", "Türkçe", "Latn", include_str!("../locales/tr.json");
 }
 
 impl Locale {
     /// Every language in the order the Settings row and Edit ▸ Language list them: English first
     /// (the source language), then the rest by their own name with accents folded, so Čeština
     /// sits under C. Names in other scripts follow the Latin ones in code point order: Cyrillic,
-    /// Georgian, then the CJK languages.
+    /// Hebrew, Arabic, Georgian, then the CJK languages and Korean.
     pub fn for_picker() -> Vec<Self> {
         let mut rest: Vec<Self> = Self::ALL.iter().copied().filter(|l| *l != Self::En).collect();
         rest.sort_by_cached_key(|l| name_sort_key(l.name()));
@@ -159,12 +179,15 @@ fn name_sort_key(name: &str) -> String {
         .map(|c| match c {
             'à'..='å' | 'ā' | 'ă' | 'ą' => 'a',
             'ç' | 'ć' | 'č' => 'c',
+            'đ' => 'd',
+            'ğ' => 'g',
             'è'..='ë' | 'ē' | 'ě' | 'ę' | 'ế' | 'ệ' => 'e',
-            'ì'..='ï' | 'ī' => 'i',
+            'ì'..='ï' | 'ī' | 'ı' => 'i',
             'ñ' | 'ń' | 'ň' => 'n',
             'ò'..='ö' | 'ø' | 'ő' => 'o',
-            'ś' | 'š' => 's',
+            'ś' | 'š' | 'ş' | 'ș' => 's',
             'ù'..='ü' | 'ū' | 'ů' | 'ű' => 'u',
+            'ț' | 'ţ' => 't',
             'ý' | 'ÿ' => 'y',
             'ź' | 'ż' | 'ž' => 'z',
             c => c,

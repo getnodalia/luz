@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Twelve more interface languages
+- Luz now speaks Arabic, Bulgarian, Bosnian, Danish, Hebrew, Hungarian, Korean, Norwegian Bokmål, Dutch, Romanian,
+  Serbian (Cyrillic) and Turkish, 29 translations in all besides English (Edit ▸ Language, and Settings ▸ General). Arabic and Hebrew are
+  laid out right to left. Auto follows your system language, and `no`, `nn`, `iw` and `in` locales reach Norwegian,
+  Hebrew and Indonesian. Menus, panels and dialogs are translated; some status messages that carry numbers, such as
+  the result of an import, still read in English in these languages.
+
 ### Film grain that looks like film (process V7)
 - Grain now comes from a simulated emulsion of crystal layers (after Aurélien Pierre's model): dense, soft and cloudy
   rather than dots on top of the photo. It fades out towards black and white as on a print, so shadows keep their depth

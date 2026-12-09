@@ -87,16 +87,16 @@ while lower-layer errors stay English. Detail: [localization-parity.md](docs/loc
 | Simplified Chinese | zh-hans | 87% | partial |
 | Spanish | es | 86% | partial |
 | Hindi | hi | 0% | none (no Devanagari shaping) |
-| Arabic | ar | 0% | none (no RTL / shaping) |
+| Arabic | ar | 2,800 plain messages (formats pending) | partial (right to left; native review pending) |
 | French | fr | 88% | partial |
 | Portuguese (Brazil) | pt-br | 85% | partial |
 | Indonesian | id | 100% (What's New in English) | partial |
 | Japanese | ja | 87% | partial |
 | German | de | 97% (3,644/3,754) | partial |
-| Korean | ko | 0% | none (no Hangul face) |
+| Korean | ko | 2,800 plain messages (formats pending) | partial (native review pending) |
 | Vietnamese | vi | 0% | none |
 
-Also shipped: Traditional Chinese (87%), Russian (74%), Ukrainian (99%), Italian (92%), Georgian (100%), Finnish (79%).
+Also shipped: Traditional Chinese (87%), Russian (74%), Ukrainian (99%), Italian (92%), Georgian (100%), Finnish (79%), and since 0.4.0 Bulgarian, Bosnian, Danish, Hebrew, Hungarian, Norwegian Bokmål, Dutch, Romanian, Serbian (Cyrillic) and Turkish (2,800 plain messages each, agent-drafted, formats pending, native review pending).
 
 ## Upcoming
 
@@ -202,6 +202,7 @@ Ranked toward beta; detail in [docs/roadmap.md](docs/roadmap.md), gaps in [docs/
 | 2026-10-24 | minor | Priority 7 (lens profile database) links its tracking issue #329; headline numbers unchanged |
 | 2026-10-24 | patch | Alpha rationale: tests run in CI on Linux x64 (#2667) and FreeBSD nightly, not on macOS or Windows; ranked item 8 now reads "Tests in CI on macOS and Windows, and the GPU tests in CI"; percentages and hours unchanged |
 | 2026-10-22 | minor | Print: Japanese photo and postcard paper sizes (L判, 2L判, KG判, はがき, 往復はがき, 六切, 四切, 名刺) in the page setup, Print dialog and PDF output; headline numbers unchanged |
+| 2026-12-09 | minor | Twelve interface languages added (ar, bg, bs, da, he, hu, ko, nb, nl, ro, sr, tr): plain catalogs complete, formats catalogs only the tour and dates; Arabic and Hebrew right to left |
 | 2026-10-19 | minor | Indonesian interface (`id`): every plain and formats message, plus 69 command labels, locale, menu command and tests; What's New left in English; Localization ~55% → ~64% (mean of the 12 key languages), 8 of 12 present |
 | 2026-10-13 | minor | Canon CRW decoded (clean-room): 6 bodies verified pixel-exact, G5 preview; 551 models verified after merging the coverage sweep |
 | 2026-10-12 | minor | Italian interface (`it`, #1192): 2,201 of 2,398 messages, locale, menu command and tests; headline numbers unchanged |

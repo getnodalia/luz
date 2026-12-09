@@ -1,0 +1,10 @@
+{
+  "Bring photos in with File › Import Photos… ({keys}).": "Hozzon be fényképeket a Fájl › Fotók importálása… paranccsal ({keys}).",
+  "File › Export… · File › Print… ({keys}).": "Fájl › Exportálás… · Fájl › Nyomtatás… ({keys}).",
+  "View › Detail View ({keys}).": "Nézet › Részletes nézet ({keys}).",
+  "{month}": "{month:02}",
+  "{month} {year}": "{year}. {month:02}.",
+  "{weekday}, {day}": "{weekday}, {day}.",
+  "{weekday}, {day} {month} {year}": "{year}. {month:02}. {day}., {weekday}",
+  "{year}": "{year}"
+}

@@ -1,0 +1,10 @@
+{
+  "Bring photos in with File › Import Photos… ({keys}).": "파일 › 사진 가져오기…로 사진을 가져오세요 ({keys}).",
+  "File › Export… · File › Print… ({keys}).": "파일 › 내보내기… · 파일 › 인쇄… ({keys}).",
+  "View › Detail View ({keys}).": "보기 › 디테일 보기 ({keys}).",
+  "{month}": "{month}월",
+  "{month} {year}": "{year}년 {month}월",
+  "{weekday}, {day}": "{day}일 {weekday}",
+  "{weekday}, {day} {month} {year}": "{year}년 {month}월 {day}일 {weekday}",
+  "{year}": "{year}년"
+}

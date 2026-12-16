@@ -21,7 +21,7 @@ pub enum Kind {
     /// The step to take: filled with the accent. One per place (a dialog's confirm, the welcome's
     /// Import Photos…).
     Primary,
-    /// Any other action: a neutral fill with a border.
+    /// Any other action: a neutral fill, a shade off the panel, with no outline.
     #[default]
     Secondary,
     /// A step that removes or erases something, when it is the one being asked for: filled red.
@@ -157,7 +157,7 @@ pub fn look(t: &Tokens, kind: Kind, state: State) -> Look {
                 State::Hovered => t.hover,
                 State::Pressed => t.pressed,
             }),
-            border: Some(t.button_border),
+            border: None,
             content: t.text,
         },
         Kind::Ghost => Look {

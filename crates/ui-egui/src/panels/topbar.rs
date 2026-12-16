@@ -114,7 +114,7 @@ fn search_field(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, sr: Rect) {
         sr,
         4.0,
         if focused { t.canvas } else { t.field },
-        Stroke::new(1.0, if focused { t.accent } else { t.field_border }),
+        if focused { Stroke::new(1.0, t.accent) } else { Stroke::NONE },
         StrokeKind::Inside,
     );
     let mut child =

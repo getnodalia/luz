@@ -194,7 +194,9 @@ impl Tokens {
             chrome: ndl(p.surface_panel),
             divider: ndl(p.border_subtle),
             inset: ndl(p.surface_sunken),
-            field: ndl(p.control_field_bg),
+            // Fields have no outline, so their fill must differ from the island they sit on: where
+            // the palette's field colour is the island's, fields take the control fill.
+            field: if p.control_field_bg == p.surface_panel { ndl(p.control_bg) } else { ndl(p.control_field_bg) },
             field_border: ndl(p.border_default),
             button: ndl(p.control_bg),
             button_border: ndl(p.border_default),
@@ -581,7 +583,10 @@ pub fn apply_kind(ctx: &egui::Context, kind: ThemeKind) {
         Stroke::new(1.0, t.text_label),
     );
     w.noninteractive.bg_stroke = Stroke::new(1.0, t.divider);
-    w.inactive.bg_stroke = Stroke::new(1.0, t.button_border);
+    // Controls have no outline: their fill, a shade off the panel, shows them.
+    for state in [&mut w.inactive, &mut w.hovered, &mut w.active, &mut w.open] {
+        state.bg_stroke = Stroke::NONE;
+    }
     ctx.set_visuals_of(egui::Theme::Dark, v.clone());
     ctx.set_visuals_of(egui::Theme::Light, v);
     ctx.set_theme(if dark { egui::Theme::Dark } else { egui::Theme::Light });

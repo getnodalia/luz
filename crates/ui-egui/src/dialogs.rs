@@ -208,6 +208,9 @@ fn window_id(dialog: &Dialog) -> egui::Id {
 /// Block the underlying panels from the first frame, before the window establishes its modal
 /// layer. Close background menus on entry; popups subsequently opened inside the dialog stay usable.
 pub(crate) fn prepare(app: &LuzApp, ui: &mut egui::Ui) {
+    // Behind a dialog the whole window fades, tool rail and bars included. Shared icons would
+    // otherwise be recoloured as if they all sat on a plain panel, and vanish on the rail.
+    nodalia_theme::icons::set_flatten_faded(ui.ctx(), app.ui.dialog.is_none());
     let Some(dialog) = &app.ui.dialog else { return };
     ui.disable();
     let layer = egui::LayerId::new(egui::Order::Middle, window_id(dialog));

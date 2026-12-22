@@ -39,7 +39,7 @@ fn app_with_stale_photo(dir: &Path) -> (LuzApp, PhotoId) {
             file_size: p.file_size,
             content_hash: p.content_hash.clone(),
             preview_only: Some("Cr3 files are not decoded yet".into()),
-            preview_checked: "0.5.0".into(),
+            preview_checked: "0.0.0".into(),
         })
         .unwrap();
     (LuzApp::new(session, Default::default()), id)
@@ -129,7 +129,7 @@ fn reload_of_a_selection_runs_in_the_background() {
             file_size: p.file_size,
             content_hash: p.content_hash.clone(),
             preview_only: Some("Cr3 files are not decoded yet".into()),
-            preview_checked: "0.5.0".into(),
+            preview_checked: "0.0.0".into(),
         })
         .unwrap();
     let items = luz_engine::cmd::reload::plan(&mut app.session, &json!({"ids": [id.0]})).unwrap();

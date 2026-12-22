@@ -75,7 +75,6 @@ pub struct Tokens {
     pub icon: Color32,
     pub track: Color32,
     pub thumb: Color32,
-    pub thumb_hover: Color32,
     pub accent: Color32,
     pub star: Color32,
     pub pick: Color32,
@@ -160,7 +159,6 @@ impl Default for Tokens {
             icon: Color32::from_rgb(0x9a, 0x9a, 0x9a),
             track: Color32::from_rgb(0x5a, 0x5a, 0x5a),
             thumb: Color32::from_rgb(0xa0, 0xa0, 0xa0),
-            thumb_hover: Color32::from_rgb(0xe0, 0xe0, 0xe0),
             accent: Color32::from_rgb(0x01, 0x65, 0xdd),
             star: Color32::from_rgb(0xd8, 0xd8, 0xd8),
             pick: Color32::from_rgb(0xf0, 0xf0, 0xf0),
@@ -286,7 +284,6 @@ impl Tokens {
                 icon: rgb(0x555555),
                 track: rgb(0xa8a8a8),
                 thumb: rgb(0x5e5e5e),
-                thumb_hover: rgb(0x262626),
                 accent: rgb(0x0a62d0),
                 star: rgb(0x3a3a3a),
                 pick: rgb(0x2a2a2a),
@@ -320,7 +317,6 @@ impl Tokens {
                 icon: rgb(0x585858),
                 track: rgb(0xbdbdbd),
                 thumb: rgb(0x606060),
-                thumb_hover: rgb(0x202020),
                 accent: rgb(0x0a62d0),
                 star: rgb(0x3a3a3a),
                 pick: rgb(0x2a2a2a),
@@ -579,6 +575,7 @@ pub fn apply_kind(ctx: &egui::Context, kind: ThemeKind) {
     v.menu_corner_radius = CornerRadius::same(nodalia_theme::component::CONTROL_RADIUS as u8);
     v.selection.bg_fill = t.accent.gamma_multiply(0.6);
     v.selection.stroke = Stroke::new(1.0, t.accent);
+    nodalia_theme::slider::set_accent(ctx, t.accent);
     v.override_text_color = Some(t.text_label);
     let (popup, window) = if dark { (140, 160) } else { (50, 60) };
     v.popup_shadow = egui::epaint::Shadow { offset: [0, 4], blur: 16, spread: 0, color: Color32::from_black_alpha(popup) };

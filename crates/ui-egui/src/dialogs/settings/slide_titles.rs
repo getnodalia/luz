@@ -63,7 +63,7 @@ fn slider(
     suffix: &str,
 ) {
     let mut v = value * k;
-    let r = ui.add(egui::Slider::new(&mut v, (range.start() * k)..=(range.end() * k)).suffix(suffix).max_decimals(1));
+    let r = ui.add(nodalia_theme::slider::Slider::new(&mut v, (range.start() * k)..=(range.end() * k)).suffix(suffix).max_decimals(1));
     register(ui, format!("slider:{id}"), r.rect);
     let p = json!({ t.id(): { key: v / k } });
     if r.changed() {

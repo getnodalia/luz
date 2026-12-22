@@ -169,7 +169,7 @@ pub(in super::super) fn view_options(app: &mut LuzApp, ui: &mut egui::Ui, t: &To
 /// (the slideshow reads it); letting go saves it through `slideshow.playback`.
 pub(super) fn duration_slider(app: &mut LuzApp, ui: &mut egui::Ui, id: &str, key: &str, value: f64, range: std::ops::RangeInclusive<f64>) {
     let mut v = value;
-    let r = ui.add(egui::Slider::new(&mut v, range).logarithmic(key == "slideDuration").suffix(" s").max_decimals(1));
+    let r = ui.add(nodalia_theme::slider::Slider::new(&mut v, range).logarithmic(key == "slideDuration").suffix(" s").max_decimals(1));
     register(ui, format!("slider:{id}"), r.rect);
     if r.changed()
         && let Ok(next) = app.session.slideshow.merged(&json!({ key: v }))

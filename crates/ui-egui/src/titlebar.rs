@@ -1,16 +1,16 @@
-//! The window's own title bar on Linux, where Luz draws Nodalia's window controls and the window
+//! The window's own title bar on Linux and Windows, where Luz draws the window controls and the window
 //! has no OS decorations ([`crate::LuzApp::custom_titlebar`]): empty space in the top bar drags the
-//! window and a double-click there maximizes it, the round controls at the far right minimize,
-//! maximize/restore and close, and thin invisible zones along the window's edges resize it. macOS
-//! and Windows keep the system's controls.
+//! window and a double-click there maximizes it, the controls at the far right minimize,
+//! maximize/restore and close (Nodalia's round ones on Linux, Windows' style on Windows), and thin invisible zones along the window's edges resize it. macOS
+//! keeps the system's controls.
 
 use egui::{CursorIcon, Id, LayerId, Order, PointerButton, Rect, ResizeDirection, Sense, Ui, ViewportCommand, pos2};
 
 use crate::theme::Tokens;
 
-/// The room the round window controls take at the top bar's right end, with their gap to the
-/// window's edge.
-pub const WIDTH: f32 = nodalia_theme::window_controls::WIDTH + EDGE_GAP;
+/// The room the window controls take at the top bar's right end, with their gap to the window's
+/// edge (Windows' caption buttons are flush with it).
+pub const WIDTH: f32 = if nodalia_caption::WANTED { nodalia_caption::WIDTH } else { nodalia_theme::window_controls::WIDTH + EDGE_GAP };
 /// The controls' distance from the window's right edge.
 const EDGE_GAP: f32 = 8.0;
 /// Resize zone thickness along an edge, and the side of a corner zone.
@@ -54,17 +54,24 @@ fn handed_to_os(ctx: &egui::Context) {
     ctx.input_mut(|i| i.pointer = Default::default());
 }
 
-/// Nodalia's minimize, maximize/restore and close at the right end of `bar`. Close asks the
+/// The minimize, maximize/restore and close buttons at the right end of `bar`. Close asks the
 /// window to close, as the system's would (Luz still asks about unsaved changes first).
 pub fn window_controls(ui: &mut Ui, t: &Tokens, bar: Rect) {
     let ctx = ui.ctx().clone();
+    let (minimize, maximize, restore, close) =
+        (crate::i18n::tr("Minimize"), crate::i18n::tr("Maximize"), crate::i18n::tr("Restore"), crate::i18n::tr("Close"));
+    if nodalia_caption::WANTED {
+        let labels = nodalia_caption::Labels { minimize, maximize, restore, close };
+        if let Some(command) = nodalia_caption::show(ui, bar, labels) {
+            ctx.send_viewport_cmd(command);
+        }
+        return;
+    }
     let kind = crate::theme::current(&ctx).unwrap_or_default();
     let mode = if t.dark() { nodalia_theme::Mode::Dark } else { nodalia_theme::Mode::Light };
     let palette = crate::theme::ndl_palette(kind);
     let rect = Rect::from_min_max(pos2(bar.right() - WIDTH, bar.top()), pos2(bar.right() - EDGE_GAP, bar.bottom()));
     let focused = ctx.input(|i| i.viewport().focused.unwrap_or(true));
-    let (minimize, maximize, restore, close) =
-        (crate::i18n::tr("Minimize"), crate::i18n::tr("Maximize"), crate::i18n::tr("Restore"), crate::i18n::tr("Close"));
     let labels = nodalia_theme::window_controls::Labels { minimize, maximize, restore, close };
     let size = nodalia_theme::component::WINDOW_CONTROL_SIZE;
     crate::widgets::register(
@@ -121,6 +128,12 @@ pub fn resize_zones(ui: &mut Ui) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_room_kept_for_the_controls_fits_the_ones_drawn() {
+        assert_eq!(nodalia_caption::WANTED, cfg!(windows));
+        const { assert!(WIDTH >= if cfg!(windows) { nodalia_caption::WIDTH } else { nodalia_theme::window_controls::WIDTH }) };
+    }
 
     #[test]
     fn corner_zones_win_over_edges_and_stay_inside_the_window() {

@@ -44,7 +44,7 @@ fn slider(app: &mut LuzApp, ui: &mut egui::Ui, id: &str, key: &str, value: f64, 
         Unit::Percent => (value * 100.0, 0.0..=max * 100.0, " %"),
         Unit::Degrees => (value, -180.0..=180.0, "°"),
     };
-    let r = ui.add(egui::Slider::new(&mut v, range).suffix(suffix).max_decimals(1));
+    let r = ui.add(nodalia_theme::slider::Slider::new(&mut v, range).suffix(suffix).max_decimals(1));
     register(ui, format!("slider:{id}"), r.rect);
     let value = match unit {
         Unit::Percent => v / 100.0,

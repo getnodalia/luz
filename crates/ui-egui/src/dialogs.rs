@@ -813,7 +813,7 @@ fn auto_stack_body(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, dlg: &mut Di
     let Dialog::AutoStack { gap } = dlg else { return };
     ui.label(egui::RichText::new(crate::i18n::tr("Stack photos taken within this time of each other:")).color(t.text_label));
     let r = ui.add(
-        egui::Slider::new(gap, 0.0..=86400.0)
+        nodalia_theme::slider::Slider::new(gap, 0.0..=86400.0)
             .logarithmic(true)
             .smallest_positive(1.0)
             .custom_formatter(|v, _| crate::panels::dialogs::fmt_gap(v))
@@ -854,7 +854,7 @@ fn cull_body(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, dlg: &mut Dialog) 
         .color(t.text_label),
     );
     ui.add_space(6.0);
-    let r = ui.add(egui::Slider::new(reject_below, 0.0..=80.0).text(crate::i18n::tr("Reject below focus")).step_by(1.0));
+    let r = ui.add(nodalia_theme::slider::Slider::new(reject_below, 0.0..=80.0).text(crate::i18n::tr("Reject below focus")).step_by(1.0));
     crate::widgets::register(ui, "field:cullReject", r.rect);
     ui.label(
         egui::RichText::new(crate::i18n::tr(if *reject_below > 0.0 {
@@ -870,7 +870,7 @@ fn cull_body(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, dlg: &mut Dialog) 
     // the sliders drag over the usual range; their value fields take whatever
     // `photo.analyze` accepts (a gap of 0 s to a day, a similarity of 0 to 1)
     let r = ui.add(
-        egui::Slider::new(burst_gap, 1.0..=600.0)
+        nodalia_theme::slider::Slider::new(burst_gap, 1.0..=600.0)
             .logarithmic(true)
             .smallest_positive(1.0)
             .clamping(egui::SliderClamping::Never)
@@ -880,7 +880,7 @@ fn cull_body(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, dlg: &mut Dialog) 
     );
     crate::widgets::register(ui, "field:cullGap", r.rect);
     let r = ui.add(
-        egui::Slider::new(similarity, 0.70..=0.99)
+        nodalia_theme::slider::Slider::new(similarity, 0.70..=0.99)
             .clamping(egui::SliderClamping::Never)
             .text(crate::i18n::tr("Burst: how alike (loose … strict)"))
             // a typed 0.995 is kept (whole hundredths would round it to 1.00)

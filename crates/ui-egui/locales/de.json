@@ -3658,5 +3658,12 @@
   "⌘-drag to straighten, ⇧G Guided Upright, a grid while transforming.": "⌘-Ziehen zum Geraderichten, ⇧G für Perspektivkorrektur mit Hilfslinien und ein Raster beim Transformieren.",
   "★ Favorites": "★ Favoriten",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Show the loading banner": "Ladebanner anzeigen",
+  "Keep the banner on screen": "Banner auf dem Bildschirm lassen",
+  "Until the app is ready": "Bis die App bereit ist",
+  "At least 1 s": "Mindestens 1 s",
+  "At least 2 s": "Mindestens 2 s",
+  "At least 3 s": "Mindestens 3 s",
+  "At least 5 s": "Mindestens 5 s"
 }

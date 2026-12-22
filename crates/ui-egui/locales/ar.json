@@ -2798,5 +2798,12 @@
   "⌘-drag to straighten, ⇧G Guided Upright, a grid while transforming.": "⌘-السحب للتسوية، و⇧G للتقويم الموجّه، وشبكة أثناء التحويل.",
   "★ Favorites": "★ المفضلة",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Show the loading banner": "إظهار شاشة التحميل",
+  "Keep the banner on screen": "إبقاء الشعار على الشاشة",
+  "Until the app is ready": "حتى يصبح التطبيق جاهزًا",
+  "At least 1 s": "1 ث على الأقل",
+  "At least 2 s": "2 ث على الأقل",
+  "At least 3 s": "3 ث على الأقل",
+  "At least 5 s": "5 ث على الأقل"
 }

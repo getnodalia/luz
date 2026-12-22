@@ -184,6 +184,13 @@ impl Tokens {
         Self::photo_surfaces(kind).nodalia(kind)
     }
 
+    /// What the desktop app's loading banner is drawn with, before there is an app: the tokens the
+    /// settings ask for (with the system's appearance, when known) and its status in the interface
+    /// language.
+    pub fn for_loading(settings: &crate::state::AppSettings, system: Option<egui::Theme>) -> (Tokens, &'static str) {
+        (Tokens::for_kind(settings.theme(system)), crate::i18n::tr("Starting…"))
+    }
+
     /// The Nodalia Design Language over a theme's photo surfaces: the window, the islands, text,
     /// controls and the accent come from `nodalia-theme` with Luz's accent. The grid, its cells,
     /// the canvas and the selection rings stay neutral grey, so nothing tints a photo being judged.

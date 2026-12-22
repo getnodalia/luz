@@ -2798,5 +2798,12 @@
   "⌘-drag to straighten, ⇧G Guided Upright, a grid while transforming.": "⌘ ドラッグで角度補正、⇧G ガイド付き遠近補正、変形中のグリッド。",
   "★ Favorites": "★ お気に入り",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Show the loading banner": "読み込みバナーを表示",
+  "Keep the banner on screen": "バナーを表示する時間",
+  "Until the app is ready": "アプリの準備ができるまで",
+  "At least 1 s": "1 秒以上",
+  "At least 2 s": "2 秒以上",
+  "At least 3 s": "3 秒以上",
+  "At least 5 s": "5 秒以上"
 }

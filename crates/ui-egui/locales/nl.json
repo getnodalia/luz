@@ -2798,5 +2798,12 @@
   "⌘-drag to straighten, ⇧G Guided Upright, a grid while transforming.": "⌘-slepen om recht te zetten, ⇧G Begeleide Upright, een raster tijdens het transformeren.",
   "★ Favorites": "★ Favorieten",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Show the loading banner": "Laadbanner tonen",
+  "Keep the banner on screen": "Banner op het scherm houden",
+  "Until the app is ready": "Tot de app klaar is",
+  "At least 1 s": "Minstens 1 s",
+  "At least 2 s": "Minstens 2 s",
+  "At least 3 s": "Minstens 3 s",
+  "At least 5 s": "Minstens 5 s"
 }

@@ -2798,5 +2798,12 @@
   "⌘-drag to straighten, ⇧G Guided Upright, a grid while transforming.": "⌘-拖拽进行拉直，⇧G 引导式垂直校正，变换时显示网格。",
   "★ Favorites": "★ 收藏",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Show the loading banner": "显示加载横幅",
+  "Keep the banner on screen": "横幅停留时间",
+  "Until the app is ready": "直到应用准备就绪",
+  "At least 1 s": "至少 1 秒",
+  "At least 2 s": "至少 2 秒",
+  "At least 3 s": "至少 3 秒",
+  "At least 5 s": "至少 5 秒"
 }

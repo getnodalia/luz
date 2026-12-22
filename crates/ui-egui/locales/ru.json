@@ -2798,5 +2798,12 @@
   "⌘-drag to straighten, ⇧G Guided Upright, a grid while transforming.": "⌘+перетаскивание — выровнять, ⇧G — направляемое выравнивание, сетка при трансформации.",
   "★ Favorites": "★ Избранное",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Show the loading banner": "Показывать заставку загрузки",
+  "Keep the banner on screen": "Держать баннер на экране",
+  "Until the app is ready": "Пока приложение не будет готово",
+  "At least 1 s": "Не менее 1 с",
+  "At least 2 s": "Не менее 2 с",
+  "At least 3 s": "Не менее 3 с",
+  "At least 5 s": "Не менее 5 с"
 }

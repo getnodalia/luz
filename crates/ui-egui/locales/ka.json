@@ -3847,5 +3847,12 @@
   "★ Favorites": "★ რჩეულები",
   "✕ on the row stops the listing too, not only the checks after it.": "სტრიქონზე × ჩამონათვალის შედგენასაც აჩერებს და არა მხოლოდ მის შემდგომ შემოწმებებს.",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Show the loading banner": "ჩატვირთვის ბანერის ჩვენება",
+  "Keep the banner on screen": "ბანერის ეკრანზე დატოვება",
+  "Until the app is ready": "სანამ აპი მზად იქნება",
+  "At least 1 s": "მინიმუმ 1 წმ",
+  "At least 2 s": "მინიმუმ 2 წმ",
+  "At least 3 s": "მინიმუმ 3 წმ",
+  "At least 5 s": "მინიმუმ 5 წმ"
 }

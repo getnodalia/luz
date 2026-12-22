@@ -55,6 +55,7 @@ mod launch;
 mod platform;
 mod prefs;
 mod session;
+mod splash;
 
 use gpu_crash::{gpu_crash_check, gpu_lost_check_at, gpu_lost_marker_path, gpu_lost_reason, record_gpu_lost, window_files};
 #[cfg(test)]
@@ -400,105 +401,114 @@ fn main() -> eframe::Result {
                 // the window's renderer is up (eframe calls this after creating it)
                 win_files_app.started(window_renderer);
                 came_up_app.store(true, std::sync::atomic::Ordering::Relaxed);
-                let (mut session, mut problem) = open_session(in_memory, &launch, seed_demo && files.is_empty());
-                // AI masks: the SAM 3 checkpoint (facebook/sam3) in <config>/models/sam3, or LUZ_SAM3_DIR
-                // (never required: without it, AI masks offer to download it; see docs/ai-masks.md)
-                // and the user's own download locations, one base URL per line (LUZ_SAM3_MIRRORS too)
-                session = session.with_default_sam3_model();
-                // HDR display: SDR unless the surface, platform and display all allow HDR
-                hdr_display::report(cc.wgpu_render_state.as_ref().map(|r| r.target_format));
-                let mut app = LuzApp::new(session, services(cc, app_log_file.as_deref()));
-                app.set_startup_update_check(true);
-                if let Some(ui) = prefs {
-                    app.ui = ui;
-                }
-                // the recent libraries to choose from (issue #1290), checked on a worker once shown
-                if launch == Launch::Ask {
-                    problem = Some(LibraryProblem::choose_later(&app.ui.settings));
-                }
-                app.alt_asks_for_library = matches!(launch, Launch::Open { alt_asks: true, .. });
-                luz_ui_egui::i18n::set_language(app.ui.language);
-                app.integrated_titlebar = cfg!(target_os = "macos");
-                app.custom_titlebar = nodalia_frame;
-                app.notices.extend(prefs_warning);
-                app.notices.extend(launch_notices);
-                app.notices.extend(window_notice);
-                app.gpu_notice = true;
-                app.disk_space_notice = true;
-                // an empty library opens where Import is offered (a grid, with the sidebar); before
-                // the snapshot below, so this alone isn't written to the settings file
-                if problem.is_none() && files.is_empty() {
-                    luz_ui_egui::panels::empty_library::open_on_empty_library(&mut app);
-                }
-                // what's on disk now: only changes are written
-                let writer = PrefsWriter {
-                    path: if in_memory { None } else { prefs_path() },
-                    written: serde_json::to_vec_pretty(&app.ui).unwrap_or_default(),
-                    library: app.ui.settings.library_path.clone(),
-                    keep_file: keep_prefs_file,
-                    ..Default::default()
+                let app_services = services(cc, app_log_file.as_deref());
+                let render_state = cc.wgpu_render_state.clone();
+                // an agent's run (`--control`) gets the app at once
+                let banner = if control_port.is_none() {
+                    splash::banner(&cc.egui_ctx, prefs.as_ref().map(|u| &u.settings), prefs.as_ref().map_or("en", |u| u.language.code()))
+                } else {
+                    None
                 };
-                // a library opened from its catalog file is the one in use from now on, as Open Library makes it
-                // (after the snapshot above, so the writer saves it)
-                if opened_by_argument
-                    && problem.is_none()
-                    && let Some(dir) = app.session.library.as_ref().filter(|l| l.on_disk).map(|l| l.dir.to_string_lossy().into_owned())
-                {
-                    let settings = &mut app.ui.settings;
-                    if settings.library_path != dir && !settings.library_path.is_empty() {
-                        let previous = settings.library_path.clone();
-                        luz_ui_egui::panels::settings::remember_library(&mut settings.recent_libraries, &previous);
+                let load = move |ctx: &egui::Context, ()| {
+                    let (mut session, mut problem) = open_session(in_memory, &launch, seed_demo && files.is_empty());
+                    // AI masks: the SAM 3 checkpoint (facebook/sam3) in <config>/models/sam3, or LUZ_SAM3_DIR
+                    // (never required: without it, AI masks offer to download it; see docs/ai-masks.md)
+                    // and the user's own download locations, one base URL per line (LUZ_SAM3_MIRRORS too)
+                    session = session.with_default_sam3_model();
+                    // HDR display: SDR unless the surface, platform and display all allow HDR
+                    hdr_display::report(render_state.as_ref().map(|r| r.target_format));
+                    let mut app = LuzApp::new(session, app_services);
+                    app.set_startup_update_check(true);
+                    if let Some(ui) = prefs {
+                        app.ui = ui;
                     }
-                    luz_ui_egui::panels::settings::remember_library(&mut settings.recent_libraries, &dir);
-                    settings.library_path = dir;
-                }
-                // after the snapshot above, so the writer saves the switched-off preference
-                if let Some(notice) = gpu_crash {
-                    app.ui.settings.gpu = false;
-                    app.notices.push(notice);
-                }
-                if let Some(port) = control_port {
-                    let rx = control_server::start(port, cc.egui_ctx.clone());
-                    app = app.with_control(rx);
-                }
-                if let Some(mut p) = problem {
-                    // imported once the user has chosen where (into the library, or the temporary session)
-                    p.pending_import = files;
-                    app.library_problem = Some(p);
-                } else if !files.is_empty() {
-                    // listed and read on the import worker once the window shows (issue #374: never
-                    // here, before the first frame, where a large folder kept the window from
-                    // appearing)
-                    if let Err(e) = luz_ui_egui::import::start_paths(&mut app, files) {
-                        log::warn!("import at launch: {e}");
+                    // the recent libraries to choose from (issue #1290), checked on a worker once shown
+                    if launch == Launch::Ask {
+                        problem = Some(LibraryProblem::choose_later(&app.ui.settings));
                     }
-                    app.ui.view = luz_ui_egui::state::ViewMode::PhotoGrid;
-                }
-                // native menu bar generated from the command registry (macOS; elsewhere the menus are
-                // drawn in the window's top bar). LUZ_NO_NATIVE_MENU=1 keeps the in-window menus.
-                #[cfg(target_os = "macos")]
-                let menu = (std::env::var_os("LUZ_NO_NATIVE_MENU").is_none()).then(|| native_menu::NativeMenu::install(&mut app, &cc.egui_ctx));
-                // Linux: the menus go to the desktop's top bar when it shows the focused app's menus
-                // (Nodalix), and stay in the window otherwise.
-                #[cfg(target_os = "linux")]
-                let global_menu =
-                    std::env::var_os("LUZ_NO_NATIVE_MENU").is_none().then(|| linux_menu::GlobalMenu::install(&cc.egui_ctx, &app)).flatten();
-                // the GPU renderer on the window's device, when GPU rendering is on
-                // (LUZ_GPU_WINDOW=0: a device of its own, renders read back - for comparison or a driver
-                // that misbehaves with compute and drawing on one device)
-                let window_device = std::env::var_os("LUZ_GPU_WINDOW").is_none_or(|v| v != "0");
-                let window_textures =
-                    cc.wgpu_render_state.as_ref().filter(|_| gpu_on && window_device).map(|rs| adopt_window_device(rs, &cc.egui_ctx));
-                Ok(Box::new(App(
-                    app,
-                    writer,
-                    window_textures,
-                    opener,
+                    app.alt_asks_for_library = matches!(launch, Launch::Open { alt_asks: true, .. });
+                    luz_ui_egui::i18n::set_language(app.ui.language);
+                    app.integrated_titlebar = cfg!(target_os = "macos");
+                    app.custom_titlebar = nodalia_frame;
+                    app.notices.extend(prefs_warning);
+                    app.notices.extend(launch_notices);
+                    app.notices.extend(window_notice);
+                    app.gpu_notice = true;
+                    app.disk_space_notice = true;
+                    // an empty library opens where Import is offered (a grid, with the sidebar); before
+                    // the snapshot below, so this alone isn't written to the settings file
+                    if problem.is_none() && files.is_empty() {
+                        luz_ui_egui::panels::empty_library::open_on_empty_library(&mut app);
+                    }
+                    // what's on disk now: only changes are written
+                    let writer = PrefsWriter {
+                        path: if in_memory { None } else { prefs_path() },
+                        written: serde_json::to_vec_pretty(&app.ui).unwrap_or_default(),
+                        library: app.ui.settings.library_path.clone(),
+                        keep_file: keep_prefs_file,
+                        ..Default::default()
+                    };
+                    // a library opened from its catalog file is the one in use from now on, as Open Library makes it
+                    // (after the snapshot above, so the writer saves it)
+                    if opened_by_argument
+                        && problem.is_none()
+                        && let Some(dir) = app.session.library.as_ref().filter(|l| l.on_disk).map(|l| l.dir.to_string_lossy().into_owned())
+                    {
+                        let settings = &mut app.ui.settings;
+                        if settings.library_path != dir && !settings.library_path.is_empty() {
+                            let previous = settings.library_path.clone();
+                            luz_ui_egui::panels::settings::remember_library(&mut settings.recent_libraries, &previous);
+                        }
+                        luz_ui_egui::panels::settings::remember_library(&mut settings.recent_libraries, &dir);
+                        settings.library_path = dir;
+                    }
+                    // after the snapshot above, so the writer saves the switched-off preference
+                    if let Some(notice) = gpu_crash {
+                        app.ui.settings.gpu = false;
+                        app.notices.push(notice);
+                    }
+                    if let Some(port) = control_port {
+                        let rx = control_server::start(port, ctx.clone());
+                        app = app.with_control(rx);
+                    }
+                    if let Some(mut p) = problem {
+                        // imported once the user has chosen where (into the library, or the temporary session)
+                        p.pending_import = files;
+                        app.library_problem = Some(p);
+                    } else if !files.is_empty() {
+                        // listed and read on the import worker once the window shows (issue #374: never
+                        // here, before the first frame, where a large folder kept the window from
+                        // appearing)
+                        if let Err(e) = luz_ui_egui::import::start_paths(&mut app, files) {
+                            log::warn!("import at launch: {e}");
+                        }
+                        app.ui.view = luz_ui_egui::state::ViewMode::PhotoGrid;
+                    }
+                    // native menu bar generated from the command registry (macOS; elsewhere the menus are
+                    // drawn in the window's top bar). LUZ_NO_NATIVE_MENU=1 keeps the in-window menus.
                     #[cfg(target_os = "macos")]
-                    menu,
+                    let menu = (std::env::var_os("LUZ_NO_NATIVE_MENU").is_none()).then(|| native_menu::NativeMenu::install(&mut app, ctx));
+                    // Linux: the menus go to the desktop's top bar when it shows the focused app's menus
+                    // (Nodalix), and stay in the window otherwise.
                     #[cfg(target_os = "linux")]
-                    global_menu,
-                )))
+                    let global_menu = std::env::var_os("LUZ_NO_NATIVE_MENU").is_none().then(|| linux_menu::GlobalMenu::install(ctx, &app)).flatten();
+                    // the GPU renderer on the window's device, when GPU rendering is on
+                    // (LUZ_GPU_WINDOW=0: a device of its own, renders read back - for comparison or a driver
+                    // that misbehaves with compute and drawing on one device)
+                    let window_device = std::env::var_os("LUZ_GPU_WINDOW").is_none_or(|v| v != "0");
+                    let window_textures = render_state.as_ref().filter(|_| gpu_on && window_device).map(|rs| adopt_window_device(rs, ctx));
+                    App(
+                        app,
+                        writer,
+                        window_textures,
+                        opener,
+                        #[cfg(target_os = "macos")]
+                        menu,
+                        #[cfg(target_os = "linux")]
+                        global_menu,
+                    )
+                };
+                Ok(Box::new(nodalia_splash::Boot::start(&cc.egui_ctx, banner, |_| (), load)))
             }),
         )
     }));

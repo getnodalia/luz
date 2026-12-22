@@ -2798,5 +2798,12 @@
   "⌘-drag to straighten, ⇧G Guided Upright, a grid while transforming.": "⌘ i przeciągnij, aby wyprostować, ⇧G: korekcja perspektywy z liniami pomocniczymi; podczas przekształcania wyświetlana jest siatka.",
   "★ Favorites": "★ Ulubione",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Show the loading banner": "Pokazuj ekran ładowania",
+  "Keep the banner on screen": "Pozostaw baner na ekranie",
+  "Until the app is ready": "Dopóki aplikacja nie będzie gotowa",
+  "At least 1 s": "Co najmniej 1 s",
+  "At least 2 s": "Co najmniej 2 s",
+  "At least 3 s": "Co najmniej 3 s",
+  "At least 5 s": "Co najmniej 5 s"
 }

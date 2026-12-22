@@ -2798,5 +2798,12 @@
   "⌘-drag to straighten, ⇧G Guided Upright, a grid while transforming.": "⌘-seret untuk meluruskan, ⇧G Upright Terpandu, kisi saat mentransformasi.",
   "★ Favorites": "★ Favorit",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Show the loading banner": "Tampilkan spanduk pemuatan",
+  "Keep the banner on screen": "Pertahankan banner di layar",
+  "Until the app is ready": "Sampai aplikasi siap",
+  "At least 1 s": "Minimal 1 dtk",
+  "At least 2 s": "Minimal 2 dtk",
+  "At least 3 s": "Minimal 3 dtk",
+  "At least 5 s": "Minimal 5 dtk"
 }

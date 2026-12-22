@@ -3691,5 +3691,12 @@
   "⌘-drag to straighten, ⇧G Guided Upright, a grid while transforming.": "⌘-glisser pour redresser, ⇧G Upright guidé, une grille pendant la transformation.",
   "★ Favorites": "★ Favoris",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Show the loading banner": "Afficher la bannière de chargement",
+  "Keep the banner on screen": "Garder la bannière à l’écran",
+  "Until the app is ready": "Jusqu’à ce que l’app soit prête",
+  "At least 1 s": "Au moins 1 s",
+  "At least 2 s": "Au moins 2 s",
+  "At least 3 s": "Au moins 3 s",
+  "At least 5 s": "Au moins 5 s"
 }

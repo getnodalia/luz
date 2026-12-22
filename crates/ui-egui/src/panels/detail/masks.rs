@@ -668,7 +668,9 @@ fn brush_tool(app: &mut LuzApp, ui: &mut egui::Ui, resp: &egui::Response, map: &
             app.gesture = Some(Gesture::Brush { points: Vec::new(), pressure: Vec::new() });
         }
         if let Some(Gesture::Brush { points, pressure }) = &mut app.gesture {
-            for (at, force) in ui.input(|i| stroke_points(i, begins, resp.clicked(), q)) {
+            // asked before `input`, which holds the context's lock: asking inside it would freeze the app
+            let click = resp.clicked();
+            for (at, force) in ui.input(|i| stroke_points(i, begins, click, q)) {
                 let n = map.norm(at);
                 // a held, unmoving pointer records nothing: coverage builds by passes, not time (#518)
                 if points.last() != Some(&n) {

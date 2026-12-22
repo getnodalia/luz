@@ -2164,15 +2164,15 @@ fn a_pen_paints_every_point_it_reports_and_its_eraser_end_erases() {
     let pen = |tool, pressure: f32| Event::Pen(Some(Pen { tool, in_contact: pressure > 0.0, pressure: Some(pressure), ..Default::default() }));
     let button = |k, pressed| Event::PointerButton { pos: at(k), button: PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
     let stroke = |h: &mut Headless, tool| {
-        h.app.synthetic.extend([pen(tool, 0.0), Event::PointerMoved(at(0))]);
+        h.events.extend([pen(tool, 0.0), Event::PointerMoved(at(0))]);
         h.step();
-        h.app.synthetic.extend([pen(tool, 0.02), button(0, true)]);
+        h.events.extend([pen(tool, 0.02), button(0, true)]);
         h.step();
         for f in 0..5 {
-            h.app.synthetic.extend((f * 10 + 1..=f * 10 + 10).flat_map(|k| [pen(tool, k as f32 / 50.0), Event::PointerMoved(at(k))]));
+            h.events.extend((f * 10 + 1..=f * 10 + 10).flat_map(|k| [pen(tool, k as f32 / 50.0), Event::PointerMoved(at(k))]));
             h.step();
         }
-        h.app.synthetic.extend([pen(tool, 0.0), button(50, false)]);
+        h.events.extend([pen(tool, 0.0), button(50, false)]);
         h.step();
         h.step();
     };

@@ -360,9 +360,9 @@ fn main() -> eframe::Result {
     // how the window was when the app was last used (checked: the settings file is a file)
     let opens_as = prefs.as_ref().and_then(|ui| ui.window).and_then(luz_ui_egui::window_place::WindowPlace::checked);
     // Linux draws Nodalia's own title bar and round window controls, unless Settings ▸ Interface
-    // asks for the desktop's; macOS and Windows keep the system's. Read once: the window is
-    // created with or without decorations.
-    let nodalia_frame = cfg!(target_os = "linux") && !prefs.as_ref().is_some_and(|u| u.settings.system_window_controls);
+    // asks for the desktop's. Windows always gets Luz's title bar, with caption buttons in Windows'
+    // style; macOS keeps the system's. Read once: the window is created with or without decorations.
+    let nodalia_frame = cfg!(windows) || (cfg!(target_os = "linux") && !prefs.as_ref().is_some_and(|u| u.settings.system_window_controls));
     let options = eframe::NativeOptions {
         renderer,
         viewport: as_remembered(egui::ViewportBuilder::default().with_title("Luz"), opens_as)

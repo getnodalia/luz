@@ -3999,6 +3999,7 @@ dependencies = [
  "luz-raster",
  "luz-slideshow",
  "luz-testkit",
+ "nodalia-caption",
  "nodalia-theme",
  "nodalia-ui",
  "nodalia-update",
@@ -4276,6 +4277,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "418abd1b6d34fbf6cae440dc874771b0525a604428704c76e48b29a5e67b8003"
 dependencies = [
  "memchr",
+]
+
+[[package]]
+name = "nodalia-caption"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=e862fd8e6151bde3903a45d0f659fd0087652011#e862fd8e6151bde3903a45d0f659fd0087652011"
+dependencies = [
+ "egui",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]

@@ -2151,3 +2151,43 @@ fn effect_dropdown_applies_saves_and_shows_the_matching_effect() {
     assert_eq!((a.exposure, a.shadows, a.clarity, a.amount), (0.7, 25.0, 0.0, 50.0));
     assert_eq!(exec(&mut h, "mask.effects", json!({}))["current"], "Lift");
 }
+
+/// The pen of a tablet reports several points per frame, each with its pressure: the stroke has them all from the press
+/// on, starts as light as the pen touched, and the eraser end erases without switching the brush to Erase.
+#[test]
+fn a_pen_paints_every_point_it_reports_and_its_eraser_end_erases() {
+    use egui::{Event, Pen, PenTool, PointerButton, pos2};
+    let mut h = detail("panel.masking");
+    exec(&mut h, "tool.brush", json!({}));
+    let img = h.app.image_rect.expect("the photo is on screen");
+    let at = |k: usize| pos2(img.left() + img.width() * (0.3 + 0.008 * k as f32), img.center().y);
+    let pen = |tool, pressure: f32| Event::Pen(Some(Pen { tool, in_contact: pressure > 0.0, pressure: Some(pressure), ..Default::default() }));
+    let button = |k, pressed| Event::PointerButton { pos: at(k), button: PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+    let mut stroke = |h: &mut Headless, tool| {
+        h.app.synthetic.extend([pen(tool, 0.0), Event::PointerMoved(at(0))]);
+        h.step();
+        h.app.synthetic.extend([pen(tool, 0.02), button(0, true)]);
+        h.step();
+        for f in 0..5 {
+            h.app.synthetic.extend((f * 10 + 1..=f * 10 + 10).flat_map(|k| [pen(tool, k as f32 / 50.0), Event::PointerMoved(at(k))]));
+            h.step();
+        }
+        h.app.synthetic.extend([pen(tool, 0.0), button(50, false)]);
+        h.step();
+        h.step();
+    };
+    stroke(&mut h, PenTool::Tip);
+    stroke(&mut h, PenTool::Eraser);
+    let d = develop(&h);
+    let MaskShape::Brush { strokes } = &d.masks[0].components[0].shape else { panic!("brush") };
+    assert_eq!(strokes.len(), 2);
+    for s in strokes {
+        assert_eq!((s.points.len(), s.pressure.len()), (51, 51), "the press and fifty points");
+        assert!((s.pressure[0] - 0.02).abs() < 1e-4, "{:?}", s.pressure);
+        assert!((s.pressure[25] - 0.5).abs() < 1e-4, "{:?}", s.pressure);
+        assert!(s.pressure.windows(2).all(|w| w[0] <= w[1]), "no lift at the end: {:?}", s.pressure);
+    }
+    assert!(!strokes[0].erase && strokes[1].erase);
+    assert!(!h.app.ui.brush_erase, "the brush mode is unchanged");
+    h.settle(SETTLE);
+}

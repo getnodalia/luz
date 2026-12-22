@@ -2,6 +2,7 @@
 
 use egui::{Align2, Rect, Sense, pos2, vec2};
 use luz_catalog::Flag;
+use nodalia_theme::slider::Capsule;
 use serde_json::json;
 
 use crate::LuzApp;
@@ -276,20 +277,17 @@ fn right_side(app: &mut LuzApp, ui: &mut egui::Ui, full: Rect, compact_zoom: boo
         } else if dec || down {
             app.ui.thumb_size = (app.ui.thumb_size - crate::state::THUMB_SIZE_STEP).max(min);
         }
-        let p = child.painter();
-        let y = r.center().y;
-        p.line_segment([pos2(r.left(), y), pos2(r.right(), y)], egui::Stroke::new(2.0, t.track));
+        const HEIGHT: f32 = 16.0;
+        let travel = r.shrink2(vec2(Capsule::overhang(HEIGHT), 0.0));
         if resp.has_focus() {
-            crate::widgets::focus_ring(p, r, &t);
+            crate::widgets::focus_ring(child.painter(), r, &t);
         }
-        let f = (app.ui.thumb_size - min) / (max - min);
-        let x = r.left() + f * r.width();
-        p.rect_filled(Rect::from_center_size(pos2(x, y), vec2(3.0, 14.0)), 1.0, t.thumb_hover);
         if let Some(pp) = resp.interact_pointer_pos()
             && (resp.dragged() || resp.clicked())
         {
-            app.ui.thumb_size = min + ((pp.x - r.left()) / r.width()).clamp(0.0, 1.0) * (max - min);
+            app.ui.thumb_size = min + ((pp.x - travel.left()) / travel.width()).clamp(0.0, 1.0) * (max - min);
         }
+        Capsule::new(travel, (app.ui.thumb_size - min) / (max - min)).height(HEIGHT).paint(&child, &resp);
     }
     if child.min_rect().width() > 0.0 { child.min_rect().left() } else { full.right() }
 }

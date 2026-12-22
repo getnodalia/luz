@@ -44,7 +44,7 @@ fn slider(app: &mut LuzApp, ui: &mut egui::Ui, id: &str, value: f64, range: Rang
         Unit::Degrees => (1.0, "°"),
     };
     let mut v = value * k;
-    let r = ui.add(egui::Slider::new(&mut v, range.lo * k..=range.hi * k).suffix(suffix).max_decimals(1));
+    let r = ui.add(nodalia_theme::slider::Slider::new(&mut v, range.lo * k..=range.hi * k).suffix(suffix).max_decimals(1));
     register(ui, format!("slider:{id}"), r.rect);
     let p = wrap(v / k);
     if r.changed()

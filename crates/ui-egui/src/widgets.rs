@@ -1,9 +1,10 @@
-//! Lightroom-style widgets: sliders with gradient tracks and hollow thumbs, section headers,
+//! Lightroom-style widgets: sliders with gradient tracks, section headers,
 //! flyout rows, bordered buttons. Every interactive widget registers an automation id + rect
 //! ([`register`]) so the control channel can find and click it by name.
 
 use egui::{Align2, Color32, CornerRadius, Rect, Response, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use luz_develop::{ControlSpec, Track};
+use nodalia_theme::slider::Capsule;
 
 use crate::icons::{Icon, paint};
 use crate::theme::Tokens;
@@ -311,30 +312,6 @@ fn track_stops(track: &Track) -> Option<Vec<Color32>> {
     })
 }
 
-fn paint_track(ui: &Ui, rect: Rect, track: &Track, t: &Tokens, thumb_x: f32, ring: f32) {
-    let p = ui.painter();
-    let y = rect.center().y;
-    let h = 1.0;
-    if let Some(stops) = track_stops(track) {
-        // gradient: segments between stops
-        let n = stops.len().max(2) - 1;
-        let steps = 48;
-        for i in 0..steps {
-            let (a, b) = (i as f32 / steps as f32, (i + 1) as f32 / steps as f32);
-            let seg = (a * n as f32).floor() as usize;
-            let local = a * n as f32 - seg as f32;
-            let c = lerp(stops[seg.min(n)], stops[(seg + 1).min(n)], local);
-            let x0 = rect.left() + rect.width() * a;
-            let x1 = rect.left() + rect.width() * b;
-            p.rect_filled(Rect::from_min_max(pos2(x0, y - h - 0.5), pos2(x1 + 0.5, y + h + 0.5)), 0.0, c);
-        }
-    } else {
-        p.rect_filled(Rect::from_min_max(pos2(rect.left(), y - h), pos2(rect.right(), y + h)), 1.0, t.track);
-    }
-    // gap around the hollow thumb
-    p.rect_filled(Rect::from_center_size(pos2(thumb_x, y), vec2(ring * 2.0 + 4.0, 6.0)), 0.0, t.chrome);
-}
-
 /// Result of a slider interaction this frame.
 #[derive(Default, Debug, Clone, Copy)]
 pub struct SliderOut {
@@ -410,10 +387,11 @@ fn update_wheel_arming(ui: &mut Ui, id: egui::Id, resp: &egui::Response, row: Re
     (wheel_armed, pointer_in_row)
 }
 
-/// The radius of a slider's hollow ring thumb.
-const THUMB_RING: f32 = 7.0;
+/// Height of a slider's capsule, and the radius of the thumb inside it.
+const CAPSULE_H: f32 = 16.0;
+const THUMB_RADIUS: f32 = 6.0;
 
-/// A Lightroom slider row (label + value above a track with a hollow ring thumb).
+/// A Lightroom slider row (label + value above a capsule with a round thumb).
 /// Double-click the label or thumb to reset (hovering either says so). Shift-drag = fine adjustment.
 /// Scroll sideways over it to nudge it. Click the value to type one: Return or clicking away applies it,
 /// Esc keeps the old one. Drag the value sideways to scrub it, as if dragging the thumb (Shift: a tenth
@@ -493,19 +471,13 @@ pub fn slider(ui: &mut Ui, spec: &ControlSpec, value: f64, enabled: bool, label_
             ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeHorizontal);
         }
     }
-    let ring = THUMB_RING;
-    let tx = g.to_x(v);
-    paint_track(ui, track_rect, &spec.track, &t, tx, ring);
-    let p = ui.painter();
-    let ring_c = if !enabled {
-        t.text_disabled
-    } else if hovered {
-        t.thumb_hover
-    } else {
-        t.thumb
-    };
-    p.circle_filled(pos2(tx, track_rect.center().y), ring, t.chrome);
-    p.circle_stroke(pos2(tx, track_rect.center().y), ring, Stroke::new(2.0, ring_c));
+    let stops = track_stops(&spec.track).unwrap_or_default();
+    let mut capsule = Capsule::new(track_rect, spec.position(v) as f32).height(CAPSULE_H).gradient(&stops).enabled(enabled);
+    // a control that goes both ways fills from its zero
+    if spec.min < 0.0 && spec.max > 0.0 {
+        capsule = capsule.from(spec.position(0.0) as f32);
+    }
+    capsule.paint(ui, &resp);
     if hovered {
         ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeHorizontal);
     }
@@ -567,7 +539,7 @@ impl SliderLayout<'_> {
 
     /// Whether `p` is on the thumb.
     fn on_thumb(&self, p: egui::Pos2) -> bool {
-        (p.x - self.to_x(self.value)).abs() <= THUMB_RING + 1.0
+        (p.x - self.to_x(self.value)).abs() <= THUMB_RADIUS + 2.0
     }
 
     /// A change made in one go (a click, a key, a wheel step): it starts and stops the drag at once.

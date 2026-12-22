@@ -87,7 +87,7 @@ pub(super) fn slideshow_export_body(app: &mut LuzApp, ui: &mut egui::Ui, setting
     }
     slideshow_size_rows(ui, settings);
     field(ui, "Quality", |ui| {
-        let r = ui.add(egui::Slider::new(&mut settings.quality, 1..=100));
+        let r = ui.add(nodalia_theme::slider::Slider::new(&mut settings.quality, 1..=100));
         crate::widgets::register(ui, "slider:slideshowExportQuality", r.rect);
     });
     let note = match settings.format {

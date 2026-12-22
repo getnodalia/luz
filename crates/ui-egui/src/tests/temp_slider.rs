@@ -41,21 +41,21 @@ fn widget(h: &Headless, id: &str) -> egui::Rect {
     h.app.widgets.iter().find(|(w, _)| w == id).map(|(_, r)| *r).unwrap_or_else(|| panic!("no widget {id}"))
 }
 
-/// Where the slider's thumb (the hollow ring on the track's centre line) is drawn, from 0 to 1 along the track.
+/// Where the slider's thumb (the white disc on the track's centre line) is drawn, from 0 to 1 along the track.
 fn thumb(h: &Headless, control: &str) -> f32 {
+    fn discs(shape: &egui::epaint::Shape, y: f32, out: &mut Vec<f32>) {
+        match shape {
+            egui::epaint::Shape::Vec(shapes) => shapes.iter().for_each(|s| discs(s, y, out)),
+            egui::epaint::Shape::Circle(c) if c.fill == egui::Color32::WHITE && (c.center.y - y).abs() < 0.5 => out.push(c.center.x),
+            _ => {}
+        }
+    }
     let track = widget(h, &format!("slider:{control}"));
-    let rings: Vec<f32> = h
-        .view
-        .painted_shapes()
-        .iter()
-        .filter_map(|s| match s {
-            egui::epaint::Shape::Circle(c) if c.radius == 7.0 && (c.center.y - track.center().y).abs() < 0.5 => Some(c.center.x),
-            _ => None,
-        })
-        .filter(|x| (track.left() - 0.5..=track.right() + 0.5).contains(x))
-        .collect();
-    assert!(!rings.is_empty() && rings.iter().all(|x| (x - rings[0]).abs() < 0.01), "one thumb on {control}: {rings:?}");
-    (rings[0] - track.left()) / track.width()
+    let mut found = Vec::new();
+    h.view.painted_shapes().iter().for_each(|s| discs(s, track.center().y, &mut found));
+    found.retain(|x| (track.left() - 0.5..=track.right() + 0.5).contains(x));
+    assert!(!found.is_empty() && found.iter().all(|x| (x - found[0]).abs() < 0.01), "one thumb on {control}: {found:?}");
+    (found[0] - track.left()) / track.width()
 }
 
 fn develop(h: &Headless) -> luz_develop::DevelopSettings {

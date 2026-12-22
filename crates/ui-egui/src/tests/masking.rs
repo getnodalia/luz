@@ -2163,7 +2163,7 @@ fn a_pen_paints_every_point_it_reports_and_its_eraser_end_erases() {
     let at = |k: usize| pos2(img.left() + img.width() * (0.3 + 0.008 * k as f32), img.center().y);
     let pen = |tool, pressure: f32| Event::Pen(Some(Pen { tool, in_contact: pressure > 0.0, pressure: Some(pressure), ..Default::default() }));
     let button = |k, pressed| Event::PointerButton { pos: at(k), button: PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
-    let mut stroke = |h: &mut Headless, tool| {
+    let stroke = |h: &mut Headless, tool| {
         h.app.synthetic.extend([pen(tool, 0.0), Event::PointerMoved(at(0))]);
         h.step();
         h.app.synthetic.extend([pen(tool, 0.02), button(0, true)]);

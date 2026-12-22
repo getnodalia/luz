@@ -325,5 +325,11 @@
   "View › Detail View ({keys}).": "Visualizza › Vista dettaglio ({keys}).",
   "File › Export… · File › Print… ({keys}).": "File › Esporta… · File › Stampa… ({keys}).",
   "{n} folder{} could not be read": "Cartelle non leggibili: {n}{:.0}",
-  "{n} file{} skipped (not a supported photo type)": "File saltati (non è un tipo di foto supportato): {n}{:.0}"
+  "{n} file{} skipped (not a supported photo type)": "File saltati (non è un tipo di foto supportato): {n}{:.0}",
+  "Faces are found by {} ({}, included).": "I volti vengono rilevati con {} ({}, incluso).",
+  "{faces} faces learned.": "{faces} volti appresi.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Scansione dei volti nelle foto: {left} rimanenti · {faces} volti finora",
+  "Works · {s}": "Funziona · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Mostra i termini del modello, poi scarica {} da {host} e lo installa{}. Non viene inviato nient'altro.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "Scarica da {host}. Una volta arrivato e verificato, Luz lo installa{}."
 }

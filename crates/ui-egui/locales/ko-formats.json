@@ -6,5 +6,12 @@
   "{month} {year}": "{year}년 {month}월",
   "{weekday}, {day}": "{day}일 {weekday}",
   "{weekday}, {day} {month} {year}": "{year}년 {month}월 {day}일 {weekday}",
-  "{year}": "{year}년"
+  "{year}": "{year}년",
+  "Faces are found by {} ({}, included).": "얼굴은 {}(으)로 찾습니다({}, 포함됨).",
+  "{faces} faces learned.": "얼굴 {faces}개를 학습함.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "사진에서 얼굴 검색 중: {left}장 남음 · 지금까지 얼굴 {faces}개",
+  "Works · {s}": "작동함 · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "모델 약관을 표시한 다음 {}을(를) {host}에서 내려받아 설치합니다{}. 그 밖의 어떤 정보도 전송되지 않습니다.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "{host}에서 내려받습니다. 다운로드하고 검사가 끝나면 Luz가 설치합니다{}.",
+  "{} of {} from {host}": "{} / {} ({host})"
 }

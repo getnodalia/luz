@@ -2798,5 +2798,11 @@
   "⌘-drag to straighten, ⇧G Guided Upright, a grid while transforming.": "⌘-드래그로 수평 맞추기, ⇧G 가이드 Upright, 변형하는 동안 격자.",
   "★ Favorites": "★ 즐겨찾기",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Works": "작동함",
+  ", starts using it": ", 사용을 시작함",
+  ", starts using it and turns face recognition on": ", 사용을 시작하고 얼굴 인식을 켬",
+  "DNG of": "DNG",
+  "Raw data": "원시 데이터",
+  "Rendered photo": "렌더링된 사진"
 }

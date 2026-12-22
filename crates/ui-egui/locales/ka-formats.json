@@ -328,5 +328,11 @@
   "View › Detail View ({keys}).": "ხედი › დეტალური ხედი ({keys}).",
   "File › Export… · File › Print… ({keys}).": "ფაილი › ექსპორტი… · ფაილი › დაბეჭდვა… ({keys}).",
   "{n} folder{} could not be read": "საქაღალდეები, რომლებიც ვერ წაიკითხა: {n}{:.0}",
-  "{n} file{} skipped (not a supported photo type)": "გამოტოვებული ფაილები (მხარდაუჭერელი ფოტოს ტიპია): {n}{:.0}"
+  "{n} file{} skipped (not a supported photo type)": "გამოტოვებული ფაილები (მხარდაუჭერელი ფოტოს ტიპია): {n}{:.0}",
+  "Faces are found by {} ({}, included).": "სახეები ნაპოვნია {}-ით ({}, შედის).",
+  "{faces} faces learned.": "ნასწავლია {faces} სახე.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "ფოტოების სკანირება სახეებისთვის: დარჩენილია {left} · ამ დრომდე {faces} სახე",
+  "Works · {s}": "მუშაობს · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "აჩვენებს მოდელის პირობებს, შემდეგ ჩამოტვირთავს {}-ს {host}-იდან და დააინსტალირებს მას{}. სხვა არაფერი იგზავნება.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "იტვირთება {host}-იდან. როგორც კი მიიღება და შემოწმდება, Luz დააინსტალირებს მას{}."
 }

@@ -2798,5 +2798,11 @@
   "⌘-drag to straighten, ⇧G Guided Upright, a grid while transforming.": "⌘-перетягування для випрямлення, ⇧G для керованого випрямлення, сітка під час трансформування.",
   "★ Favorites": "★ Обране",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Works": "Працює",
+  ", starts using it": ", починає користуватися",
+  ", starts using it and turns face recognition on": ", починає користуватися і вмикає розпізнавання облич",
+  "DNG of": "DNG з",
+  "Raw data": "Сирі дані",
+  "Rendered photo": "Відрендерене фото"
 }

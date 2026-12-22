@@ -3847,5 +3847,11 @@
   "★ Favorites": "★ რჩეულები",
   "✕ on the row stops the listing too, not only the checks after it.": "სტრიქონზე × ჩამონათვალის შედგენასაც აჩერებს და არა მხოლოდ მის შემდგომ შემოწმებებს.",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Works": "მუშაობს",
+  ", starts using it": ", იწყებს გამოყენებას",
+  ", starts using it and turns face recognition on": ", იწყებს გამოყენებას და რთავს სახეების ამოცნობას",
+  "DNG of": "DNG:",
+  "Raw data": "ნედლი მონაცემები",
+  "Rendered photo": "დარენდერებული ფოტო"
 }

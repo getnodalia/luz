@@ -325,5 +325,11 @@
   "View › Detail View ({keys}).": "Zobrazení › Zobrazení detailu ({keys}).",
   "File › Export… · File › Print… ({keys}).": "Soubor › Exportovat… · Soubor › Tisk… ({keys}).",
   "{n} folder{} could not be read": "Složky, které se nepodařilo přečíst: {n}{:.0}",
-  "{n} file{} skipped (not a supported photo type)": "Přeskočené soubory (nejde o podporovaný typ fotografie): {n}{:.0}"
+  "{n} file{} skipped (not a supported photo type)": "Přeskočené soubory (nejde o podporovaný typ fotografie): {n}{:.0}",
+  "Faces are found by {} ({}, included).": "Obličeje se hledají pomocí {} ({}, zahrnuto).",
+  "{faces} faces learned.": "Naučeno obličejů: {faces}.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Hledání obličejů ve fotkách: zbývá {left} · zatím {faces} obličejů",
+  "Works · {s}": "Funguje · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Zobrazí podmínky modelu, poté stáhne {} z {host} a nainstaluje jej{}. Nic jiného se neodesílá.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "Stahuje se z {host}. Jakmile dorazí a je ověřen, Luz jej nainstaluje{}."
 }

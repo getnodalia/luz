@@ -325,5 +325,11 @@
   "View › Detail View ({keys}).": "Visa › Detaljvy ({keys}).",
   "File › Export… · File › Print… ({keys}).": "Fil › Exportera… · Fil › Skriv ut… ({keys}).",
   "{n} folder{} could not be read": "Mappar som inte gick att läsa: {n}{:.0}",
-  "{n} file{} skipped (not a supported photo type)": "Hoppade över filer (fotoformat som inte stöds): {n}{:.0}"
+  "{n} file{} skipped (not a supported photo type)": "Hoppade över filer (fotoformat som inte stöds): {n}{:.0}",
+  "Faces are found by {} ({}, included).": "Ansikten hittas med {} ({}, inkluderat).",
+  "{faces} faces learned.": "{faces} ansikten lärda.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Skannar foton efter ansikten: {left} kvar · {faces} ansikten hittills",
+  "Works · {s}": "Fungerar · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Visar modellens villkor och laddar sedan ner {} från {host} och installerar den{}. Inget annat skickas.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "Laddar ner från {host}. När den har kommit fram och kontrollerats installerar Luz den{}."
 }

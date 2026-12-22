@@ -6,5 +6,12 @@
   "{month} {year}": "{month:02}.{year}",
   "{weekday}, {day}": "{weekday}, {day}",
   "{weekday}, {day} {month} {year}": "{weekday}, {day}.{month:02}.{year}",
-  "{year}": "{year}"
+  "{year}": "{year}",
+  "Faces are found by {} ({}, included).": "Лицата се откриват с {} ({}, включен).",
+  "{faces} faces learned.": "Научени лица: {faces}.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Сканиране на снимки за лица: остават {left} · {faces} лица досега",
+  "Works · {s}": "Работи · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Показва условията на модела, след това изтегля {} от {host} и го инсталира{}. Нищо друго не се изпраща.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "Изтегля се от {host}. След като пристигне и бъде проверен, Luz го инсталира{}.",
+  "{} of {} from {host}": "{} от {} от {host}"
 }

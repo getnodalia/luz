@@ -10,6 +10,7 @@ description = "Luz egui frontend (Lightroom-style UI); swappable — nothing bel
 workspace = true
 
 [dependencies]
+nodalia-caption = { workspace = true }
 nodalia-theme = { workspace = true, features = ["creator"] }
 nodalia-ui = { workspace = true }
 nodalia-window = { workspace = true }

@@ -2798,5 +2798,11 @@
   "⌘-drag to straighten, ⇧G Guided Upright, a grid while transforming.": "⌘-拖拽进行拉直，⇧G 引导式垂直校正，变换时显示网格。",
   "★ Favorites": "★ 收藏",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Works": "正常工作",
+  ", starts using it": "，开始使用",
+  ", starts using it and turns face recognition on": "，开始使用，并开启人脸识别",
+  "DNG of": "DNG 格式的",
+  "Raw data": "原始数据",
+  "Rendered photo": "渲染后的照片"
 }

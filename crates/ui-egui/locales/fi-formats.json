@@ -322,5 +322,11 @@
   "View › Detail View ({keys}).": "Näytä › Tarkastelunäkymä ({keys}).",
   "File › Export… · File › Print… ({keys}).": "Tiedosto › Vie… · Tiedosto › Tulosta… ({keys}).",
   "{n} folder{} could not be read": "Kansiot, joita ei voitu lukea: {n}{:.0}",
-  "{n} file{} skipped (not a supported photo type)": "Ohitetut tiedostot (ei tuettu valokuvatyyppi): {n}{:.0}"
+  "{n} file{} skipped (not a supported photo type)": "Ohitetut tiedostot (ei tuettu valokuvatyyppi): {n}{:.0}",
+  "Faces are found by {} ({}, included).": "Kasvot löytää {} ({}, mukana).",
+  "{faces} faces learned.": "{faces} kasvoa opittu.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Kuvien kasvojen skannaus: {left} jäljellä · {faces} kasvoa tähän mennessä",
+  "Works · {s}": "Toimii · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Näyttää mallin ehdot, lataa sitten {} palvelusta {host} ja asentaa sen{}. Mitään muuta ei lähetetä.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "Ladataan palvelusta {host}. Kun lataus on valmis ja tarkistettu, Luz asentaa sen{}."
 }

@@ -6,5 +6,12 @@
   "{month} {year}": "{month:02}-{year}",
   "{weekday}, {day}": "{weekday} {day}",
   "{weekday}, {day} {month} {year}": "{weekday} {day}-{month:02}-{year}",
-  "{year}": "{year}"
+  "{year}": "{year}",
+  "Faces are found by {} ({}, included).": "Gezichten worden gevonden door {} ({}, inbegrepen).",
+  "{faces} faces learned.": "{faces} gezichten geleerd.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Foto’s scannen op gezichten: {left} te gaan · {faces} gezichten tot nu toe",
+  "Works · {s}": "Werkt · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Toont de voorwaarden van het model, downloadt daarna {} van {host} en installeert het{}. Er wordt verder niets verzonden.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "Downloadt van {host}. Zodra het binnen is en gecontroleerd, installeert Luz het{}.",
+  "{} of {} from {host}": "{} van {} van {host}"
 }

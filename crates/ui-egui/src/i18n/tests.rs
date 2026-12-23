@@ -1348,3 +1348,24 @@ fn polish_switches_formats_dates_and_reads_every_count() {
     assert_polish_glyphs(&ctx);
     set_language(Locale::En);
 }
+
+/// The Face Models settings and the export note: every language has its own wording, not the English.
+#[test]
+fn face_model_and_export_note_strings_are_in_every_catalog() {
+    let plain = [
+        "Try again",
+        "Nothing is fetched until you accept. The model is kept on this computer only; Luz never uploads or shares it.",
+        "Raw photos as DNG, with the edits embedded. Size, color and output options don't apply.",
+    ];
+    for locale in Locale::for_picker() {
+        if locale == Locale::En {
+            continue;
+        }
+        for source in plain {
+            assert_ne!(locale.tr(source), source, "{locale:?}: {source}");
+        }
+    }
+    set_language(Locale::Es);
+    assert_eq!(crate::i18n::tr_format!("{faces} faces learned.", faces = 3), "Se han aprendido 3 rostros.");
+    set_language(Locale::En);
+}

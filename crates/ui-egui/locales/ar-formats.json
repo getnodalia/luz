@@ -6,5 +6,12 @@
   "{month} {year}": "{month:02}/{year}",
   "{weekday}, {day}": "{weekday}، {day}",
   "{weekday}, {day} {month} {year}": "{weekday}، {day}/{month:02}/{year}",
-  "{year}": "{year}"
+  "{year}": "{year}",
+  "Faces are found by {} ({}, included).": "يتم العثور على الوجوه بواسطة {} ({}، مُضمَّن).",
+  "{faces} faces learned.": "تم تعلّم {faces} وجهًا.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "جارٍ فحص الصور بحثًا عن الوجوه: المتبقي {left} · {faces} وجهًا حتى الآن",
+  "Works · {s}": "يعمل · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "يعرض شروط النموذج، ثم يُنزّل {} من {host} ويُثبّته{}. لا يُرسل أي شيء آخر.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "يُنزَّل من {host}. بعد وصوله والتحقق منه، يُثبّته Luz{}.",
+  "{} of {} from {host}": "{} من {} من {host}"
 }

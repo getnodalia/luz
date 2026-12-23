@@ -326,5 +326,11 @@
   "{name} is installed and in use: face recognition is on": "{name} 已安裝並在使用中：臉部辨識已開啟",
   "Bring photos in with File › Import Photos… ({keys}).": "透過 檔案 › 匯入照片… ({keys}) 匯入照片。",
   "View › Detail View ({keys}).": "檢視 › 詳細檢視 ({keys})。",
-  "File › Export… · File › Print… ({keys}).": "檔案 › 匯出… · 檔案 › 列印… ({keys})。"
+  "File › Export… · File › Print… ({keys}).": "檔案 › 匯出… · 檔案 › 列印… ({keys})。",
+  "Faces are found by {} ({}, included).": "人臉由 {} 偵測（{}，已包含）。",
+  "{faces} faces learned.": "已學習 {faces} 張人臉。",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "正在掃描照片中的人臉：剩餘 {left} 張 · 目前已找到 {faces} 張人臉",
+  "Works · {s}": "運作中 · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "先顯示模型的條款，然後下載 {}（來自 {host}）並安裝{}。不會傳送其他任何內容。",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "從 {host} 下載。下載完成並通過檢查後，Luz 會將其安裝{}。"
 }

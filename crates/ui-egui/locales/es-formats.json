@@ -336,5 +336,11 @@
   "{n} selected photos · {pages} pages": "{n} fotos seleccionadas · {pages} páginas",
   "{title}: {line}": "{title}: {line}",
   "Version {}": "Versión {}",
-  "MIT OR Apache-2.0. Fonts: {} (OFL).": "MIT OR Apache-2.0. Fuentes: {} (OFL)."
+  "MIT OR Apache-2.0. Fonts: {} (OFL).": "MIT OR Apache-2.0. Fuentes: {} (OFL).",
+  "Faces are found by {} ({}, included).": "Los rostros los detecta {} ({}, incluido).",
+  "{faces} faces learned.": "Se han aprendido {faces} rostros.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Buscando rostros en tus fotos: quedan {left} · {faces} rostros hasta ahora",
+  "Works · {s}": "Funciona · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Muestra los términos del modelo, luego descarga {} desde {host} y lo instala{}. No se envía nada más.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "Se descarga desde {host}. Cuando llegue y se verifique, Luz lo instalará{}."
 }

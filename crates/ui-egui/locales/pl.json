@@ -2798,5 +2798,11 @@
   "⌘-drag to straighten, ⇧G Guided Upright, a grid while transforming.": "⌘ i przeciągnij, aby wyprostować, ⇧G: korekcja perspektywy z liniami pomocniczymi; podczas przekształcania wyświetlana jest siatka.",
   "★ Favorites": "★ Ulubione",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Works": "Działa",
+  ", starts using it": ", zaczyna z niego korzystać",
+  ", starts using it and turns face recognition on": ", zaczyna z niego korzystać i włącza rozpoznawanie twarzy",
+  "DNG of": "DNG z",
+  "Raw data": "Dane surowe",
+  "Rendered photo": "Wyrenderowane zdjęcie"
 }

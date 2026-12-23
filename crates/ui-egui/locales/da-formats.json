@@ -6,5 +6,12 @@
   "{month} {year}": "{month:02}/{year}",
   "{weekday}, {day}": "{weekday} {day}.",
   "{weekday}, {day} {month} {year}": "{weekday} {day}.{month:02}.{year}",
-  "{year}": "{year}"
+  "{year}": "{year}",
+  "Faces are found by {} ({}, included).": "Ansigter findes med {} ({}, inkluderet).",
+  "{faces} faces learned.": "{faces} ansigter lært.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Skanner billeder for ansigter: {left} tilbage · {faces} ansigter indtil videre",
+  "Works · {s}": "Virker · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Viser modellens vilkår, henter derefter {} fra {host} og installerer den{}. Intet andet sendes.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "Henter fra {host}. Når den er kommet frem og kontrolleret, installerer Luz den{}.",
+  "{} of {} from {host}": "{} af {} fra {host}"
 }

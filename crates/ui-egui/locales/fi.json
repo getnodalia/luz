@@ -2798,5 +2798,11 @@
   "⌘-drag to straighten, ⇧G Guided Upright, a grid while transforming.": "⌘-veto suoristukseen, ⇧G Ohjattu suoristus, ruudukko muunnettaessa.",
   "★ Favorites": "★ Suosikit",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Works": "Toimii",
+  ", starts using it": ", aloittaa sen käytön",
+  ", starts using it and turns face recognition on": ", aloittaa sen käytön ja ottaa kasvojentunnistuksen käyttöön",
+  "DNG of": "DNG-",
+  "Raw data": "Raakadata",
+  "Rendered photo": "Renderöity valokuva"
 }

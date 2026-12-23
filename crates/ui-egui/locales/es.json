@@ -2798,5 +2798,11 @@
   "Width × Height": "Ancho × Alto",
   "A clean-room, pure-Rust photo library and raw developer.": "Una fototeca y revelador de raw escritos íntegramente en Rust y desarrollados desde cero.",
   "Part of the Nodalia suite of open creative tools.": "Parte de la suite de herramientas creativas abiertas de Nodalia.",
-  "Includes work by other open-source authors (see NOTICE).": "Incluye trabajo de otros autores de código abierto (véase NOTICE)."
+  "Includes work by other open-source authors (see NOTICE).": "Incluye trabajo de otros autores de código abierto (véase NOTICE).",
+  "Works": "Funciona",
+  ", starts using it": ", empieza a usarlo",
+  ", starts using it and turns face recognition on": ", empieza a usarlo y activa el reconocimiento facial",
+  "DNG of": "DNG de",
+  "Raw data": "Datos sin procesar",
+  "Rendered photo": "Foto renderizada"
 }

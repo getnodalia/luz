@@ -325,5 +325,11 @@
   "View › Detail View ({keys}).": "Widok › Widok szczegółów ({keys}).",
   "File › Export… · File › Print… ({keys}).": "Plik › Eksportuj… · Plik › Drukuj… ({keys}).",
   "{n} folder{} could not be read": "Nie udało się odczytać folderów: {n}{:.0}",
-  "{n} file{} skipped (not a supported photo type)": "Pominięte pliki (nieobsługiwany typ zdjęcia): {n}{:.0}"
+  "{n} file{} skipped (not a supported photo type)": "Pominięte pliki (nieobsługiwany typ zdjęcia): {n}{:.0}",
+  "Faces are found by {} ({}, included).": "Twarze są wykrywane przez {} ({}, włączone).",
+  "{faces} faces learned.": "Nauczono się {faces} twarzy.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Skanowanie zdjęć pod kątem twarzy: pozostało {left} · dotąd {faces} twarzy",
+  "Works · {s}": "Działa · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Pokazuje warunki modelu, następnie pobiera {} z {host} i instaluje{}. Nic więcej nie jest wysyłane.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "Pobieranie z {host}. Po dotarciu i sprawdzeniu Luz instaluje{}."
 }

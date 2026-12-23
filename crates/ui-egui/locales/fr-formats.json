@@ -326,5 +326,11 @@
   "{name} is installed and in use: face recognition is on": "{name} est installé et utilisé : la reconnaissance des visages est activée",
   "Bring photos in with File › Import Photos… ({keys}).": "Importez des photos avec Fichier › Importer des photos… ({keys}).",
   "View › Detail View ({keys}).": "Affichage › Vue de détail ({keys}).",
-  "File › Export… · File › Print… ({keys}).": "Fichier › Exporter… · Fichier › Imprimer… ({keys})."
+  "File › Export… · File › Print… ({keys}).": "Fichier › Exporter… · Fichier › Imprimer… ({keys}).",
+  "Faces are found by {} ({}, included).": "Les visages sont détectés par {} ({}, inclus).",
+  "{faces} faces learned.": "{faces} visages appris.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Analyse des photos à la recherche de visages : {left} restantes · {faces} visages jusqu’ici",
+  "Works · {s}": "Fonctionne · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Affiche les conditions du modèle, puis télécharge {} depuis {host} et l’installe{}. Rien d’autre n’est envoyé.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "Téléchargement depuis {host}. Une fois reçu et vérifié, Luz l’installe{}."
 }

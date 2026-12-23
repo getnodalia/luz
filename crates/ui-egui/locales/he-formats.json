@@ -6,5 +6,12 @@
   "{month} {year}": "{month:02}/{year}",
   "{weekday}, {day}": "{weekday}, {day}",
   "{weekday}, {day} {month} {year}": "{weekday}, {day}.{month:02}.{year}",
-  "{year}": "{year}"
+  "{year}": "{year}",
+  "Faces are found by {} ({}, included).": "פנים מזוהים באמצעות {} ({}, כלול).",
+  "{faces} faces learned.": "נלמדו {faces} פנים.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "סריקת תמונות לאיתור פנים: נותרו {left} · {faces} פנים עד כה",
+  "Works · {s}": "עובד · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "מציג את תנאי המודל, ואז מוריד את {} מ-{host} ומתקין אותו{}. שום דבר אחר לא נשלח.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "מוריד מ-{host}. לאחר שההורדה הושלמה והאימות עבר, Luz מתקין אותו{}.",
+  "{} of {} from {host}": "{} מתוך {} מ-{host}"
 }

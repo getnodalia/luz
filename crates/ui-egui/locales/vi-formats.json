@@ -322,5 +322,11 @@
   "View › Detail View ({keys}).": "Xem › Chế độ xem chi tiết ({keys}).",
   "File › Export… · File › Print… ({keys}).": "Tệp › Xuất… · Tệp › In… ({keys}).",
   "{n} folder{} could not be read": "Thư mục không đọc được: {n}{:.0}",
-  "{n} file{} skipped (not a supported photo type)": "Đã bỏ qua tệp (không phải loại ảnh được hỗ trợ): {n}{:.0}"
+  "{n} file{} skipped (not a supported photo type)": "Đã bỏ qua tệp (không phải loại ảnh được hỗ trợ): {n}{:.0}",
+  "Faces are found by {} ({}, included).": "Khuôn mặt được tìm bằng {} ({}, đã bao gồm).",
+  "{faces} faces learned.": "Đã học {faces} khuôn mặt.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Đang quét khuôn mặt trong ảnh: còn {left} · {faces} khuôn mặt đến lúc này",
+  "Works · {s}": "Hoạt động · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Hiển thị điều khoản của mô hình, sau đó tải {} từ {host} và cài đặt{}. Không gửi thông tin nào khác.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "Tải xuống từ {host}. Khi đã tải xong và kiểm tra xong, Luz sẽ cài đặt{}."
 }

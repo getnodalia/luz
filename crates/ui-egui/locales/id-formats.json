@@ -325,5 +325,11 @@
   "View › Detail View ({keys}).": "Tampilan › Tampilan Detail ({keys}).",
   "File › Export… · File › Print… ({keys}).": "File › Ekspor… · File › Cetak… ({keys}).",
   "{n} folder{} could not be read": "Folder yang tidak bisa dibaca: {n}{:.0}",
-  "{n} file{} skipped (not a supported photo type)": "File yang dilewati (bukan jenis foto yang didukung): {n}{:.0}"
+  "{n} file{} skipped (not a supported photo type)": "File yang dilewati (bukan jenis foto yang didukung): {n}{:.0}",
+  "Faces are found by {} ({}, included).": "Wajah ditemukan oleh {} ({}, termasuk).",
+  "{faces} faces learned.": "{faces} wajah telah dipelajari.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Memindai foto untuk wajah: {left} tersisa · {faces} wajah sejauh ini",
+  "Works · {s}": "Berfungsi · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Menampilkan ketentuan model, lalu mengunduh {} dari {host} dan memasangnya{}. Tidak ada hal lain yang dikirim.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "Mengunduh dari {host}. Setelah tiba dan diperiksa, Luz akan memasangnya{}."
 }

@@ -326,5 +326,11 @@
   "{name} is installed and in use: face recognition is on": "Модель {name} установлена и используется: распознавание лиц включено",
   "Bring photos in with File › Import Photos… ({keys}).": "Фотографии добавляются через Файл › Импорт фото… ({keys}).",
   "View › Detail View ({keys}).": "Вид › Режим детализации ({keys}).",
-  "File › Export… · File › Print… ({keys}).": "Файл › Экспорт… · Файл › Печать… ({keys})."
+  "File › Export… · File › Print… ({keys}).": "Файл › Экспорт… · Файл › Печать… ({keys}).",
+  "Faces are found by {} ({}, included).": "Лица находятся с помощью {} ({}, включено).",
+  "{faces} faces learned.": "Изучено лиц: {faces}.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Поиск лиц на фото: осталось {left} · найдено лиц: {faces}",
+  "Works · {s}": "Работает · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Показывает условия модели, затем загружает {} с {host} и устанавливает его{}. Больше ничего не отправляется.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "Загружается с {host}. Когда файл поступит и будет проверен, Luz установит его{}."
 }

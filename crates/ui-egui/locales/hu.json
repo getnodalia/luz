@@ -2798,5 +2798,11 @@
   "⌘-drag to straighten, ⇧G Guided Upright, a grid while transforming.": "⌘-húzás az egyenesítéshez, ⇧G Irányított egyenesítés, rács az átalakítás közben.",
   "★ Favorites": "★ Kedvencek",
   "日本語": "日本語",
-  "繁體中文（台灣）": "繁體中文（台灣）"
+  "繁體中文（台灣）": "繁體中文（台灣）",
+  "Works": "Működik",
+  ", starts using it": ", elkezdi használni",
+  ", starts using it and turns face recognition on": ", elkezdi használni, és bekapcsolja az arcfelismerést",
+  "DNG of": "DNG:",
+  "Raw data": "Nyers adatok",
+  "Rendered photo": "Renderelt fotó"
 }

@@ -24,6 +24,7 @@ rawnind-model = ["denoise", "luz-engine/rawnind-model"]
 heif = ["luz-codecs/heif"]
 
 [dependencies]
+nodalia-region.workspace = true
 luz-engine = { workspace = true, features = ["sam"] }
 luz-sysmem = { workspace = true }
 luz-ui-egui = { workspace = true }

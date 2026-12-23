@@ -397,6 +397,8 @@ fn main() -> eframe::Result {
             "Luz",
             options,
             Box::new(move |cc| {
+                // Number fields and sliders follow the system's decimal mark.
+                cc.egui_ctx.options_mut(|o| o.decimal_separator = nodalia_region::system().decimal);
                 // the window's renderer is up (eframe calls this after creating it)
                 win_files_app.started(window_renderer);
                 came_up_app.store(true, std::sync::atomic::Ordering::Relaxed);

@@ -141,6 +141,10 @@ pub struct AppSettings {
     /// Linux: the desktop's own window title bar and controls instead of Nodalia's round ones;
     /// applies at next launch (the window is created with or without decorations).
     pub system_window_controls: bool,
+    /// The desktop app shows its loading banner while it gets ready.
+    pub loading_banner: bool,
+    /// Seconds the loading banner stays at least: "0", "1", "2", "3" or "5".
+    pub loading_banner_stay: String,
     /// Largest long edge (pixels) the user lets the loupe render at; 0 = Automatic (the size it is
     /// drawn at, up to the photo's own pixels and [`LOUPE_EDGE_CEILING`]). Not the old
     /// `previewEdge` key: its 2560 px default was the soft-image bug (issue #323).
@@ -239,6 +243,8 @@ impl Default for AppSettings {
             gpu: true,
             compose_window: false,
             system_window_controls: false,
+            loading_banner: true,
+            loading_banner_stay: "0".into(),
             preview_limit: 0,
             external_editor: String::new(),
             external_file: EditFile::default(),

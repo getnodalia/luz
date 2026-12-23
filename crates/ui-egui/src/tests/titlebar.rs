@@ -358,7 +358,7 @@ fn the_title_bar_handle_stays_below_a_dropdown_open_in_the_dialog() {
     assert!(handle_at(&mut h), "the handle is back");
 }
 
-/// Given Luz with Nodalia's own title bar and window controls (Linux) in a 1200×800 window.
+/// Given Luz with its own title bar and window controls (Linux and Windows) in a 1200×800 window.
 fn nodalia_frame() -> Headless {
     let services = Services { png: None, ..Default::default() };
     let mut app = LuzApp::new(luz_engine::Session::with_demo(), services);
@@ -368,16 +368,18 @@ fn nodalia_frame() -> Headless {
     h
 }
 
-// Scenario: on Linux the round close button closes the window, and the empty bar still moves it
+// Scenario: the close button Luz draws (round on Linux, Windows' style on Windows) closes the
+// window, and the empty bar still moves it
 #[test]
 fn nodalia_window_controls_close_and_the_bar_moves_the_window() {
     let mut h = nodalia_frame();
     let close = widget(&h, "button:windowClose");
-    assert!(close.right() <= 1200.0 - 8.0 + 0.5, "the controls keep their gap to the window's edge: {close:?}");
-    assert!(
-        widget(&h, "icon:menu").right() < close.left() - nodalia_theme::window_controls::WIDTH + 28.0,
-        "the menu sits left of all three controls"
-    );
+    if cfg!(windows) {
+        assert_eq!((close.right(), close.top()), (1200.0, 0.0), "Close fills the window's corner");
+    } else {
+        assert!(close.right() <= 1200.0 - 8.0 + 0.5, "the controls keep their gap to the window's edge: {close:?}");
+    }
+    assert!(widget(&h, "icon:menu").right() < 1200.0 - crate::titlebar::WIDTH, "the menu sits left of all three controls");
     // empty bar right of the filter button (the left end holds the sidebar button and the menus)
     let p = egui::pos2(widget(&h, "icon:filter").right() + 30.0, widget(&h, "region:titlebar").center().y);
     h.request("ui.drag", json!({"x": p.x, "y": p.y, "toX": p.x + 150.0, "toY": p.y + 30.0}), T);

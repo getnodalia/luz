@@ -2,21 +2,19 @@
 
 **Figure:** Louis Daguerre. A pioneer of photography, the craft a RAW developer serves.
 
-**Style:** a black-and-white portrait cut out over a full-bleed colour field, head and shoulders, in
-the Nodalia icon family (one historical figure per app, one colour per app).
+**Style:** the figure drawn in four flat tones, head and shoulders, full colour, over one big shape in a second colour taken from rays of light. Pure vector:
+no raster, no gradients. Nodalia icon family: one historical figure per app, one treatment per suite.
 
 **Tile:** 512 × 512 viewBox, rounded square `rx=112`, clipped; no border or roundel.
 
 **Provenance:** the portrait is "Louis Daguerre 2.jpg" from
-[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Louis_Daguerre_2.jpg) (public domain). The figure was separated from its
-background, converted to black and white and placed over the app colour.
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Louis_Daguerre_2.jpg) (public domain). It was redrawn as flat tone planes.
 Licence: see [LICENSE.txt](LICENSE.txt).
 
 **Linux:** the hicolor icons (`hicolor/scalable` and every PNG size) put the tile on the Nodalix
 app grid, like the Colloid icons around it: a 224 px tile inside a 256 px canvas (16 px margin),
-a 51.5 px corner radius and a soft shadow. The scalable SVG is made by `tools/nodalia-app-icon.py`
-in [nodalix-icon-theme](https://github.com/danielmigueltejedor/nodalix-icon-theme) and
-`packaging/icons.sh` renders the PNG sizes from it. macOS, the Windows `.ico` and the
+a 51.5 px corner radius and a soft shadow. Every file is made by
+`tools/app-icon` in [nodalia-design](https://github.com/getnodalia/nodalia-design). macOS, the Windows `.ico` and the
 1024 px render keep the full-bleed tile. The window and taskbar icon on Windows is the 256 px
 hicolor PNG, so it has the Linux margin and shadow.
 
@@ -24,7 +22,7 @@ hicolor PNG, so it has the Linux margin and shadow.
 
 | File | What |
 |---|---|
-| `luz.svg` | master: the portrait as a 1024 px image embedded in an SVG with the tile clip (canonical) |
+| `luz.svg` | master: the vector drawing on the full-bleed tile (canonical) |
 | `luz-small.svg` | lighter 512 px version; also the web favicon where there is one |
 | `luz-1024.png` | 1024 px render (store listings, docs) |
 | `luz-macos-512.png` | runtime window/Dock icon on macOS (embedded by `apps/luz/src/main.rs`) |
@@ -42,7 +40,10 @@ the `.desktop` file into `applications/`.
 
 ## Regenerate
 
-The icon is a raster portrait, so the SVG files embed an image instead of traced paths. The
-derived files in this directory were rendered directly from the portrait. `packaging/icons.sh`
-still works on `luz.svg` (resvg renders embedded images), but its output will differ slightly
-from the committed files in resampling.
+From a checkout of [nodalia-design](https://github.com/getnodalia/nodalia-design):
+
+```bash
+python3 tools/app-icon/apply.py luz PATH/TO/luz --old PATH/TO/luz/assets/app-icon/luz-1024.png
+```
+
+It writes every file here again, each in its own format, size and grid.

@@ -266,7 +266,9 @@ fn paint_with(p: &Painter, rect: Rect, icon: Icon, color: Color32, turn: Option<
     if turn.is_none()
         && let Some(glyph) = ndl_name(icon).and_then(nodalia_theme::icons::get)
     {
-        nodalia_theme::icons::paint(p, r, glyph, nodalia_theme::icons::Style::bold(color));
+        let t = crate::theme::Tokens::get(p.ctx());
+        let accent = if color == t.text_disabled { color } else { t.accent };
+        nodalia_theme::icons::suite::paint_tool(p, r, glyph, color, accent);
         return;
     }
     let k = side / 20.0;

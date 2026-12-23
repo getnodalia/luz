@@ -1448,7 +1448,7 @@ dependencies = [
 [[package]]
 name = "ecolor"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=385be78aa19234b17c4528a0d0a690377fe1c32c#385be78aa19234b17c4528a0d0a690377fe1c32c"
 dependencies = [
  "bytemuck",
  "emath",
@@ -1481,7 +1481,7 @@ dependencies = [
 [[package]]
 name = "eframe"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=385be78aa19234b17c4528a0d0a690377fe1c32c#385be78aa19234b17c4528a0d0a690377fe1c32c"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1517,7 +1517,7 @@ dependencies = [
 [[package]]
 name = "egui"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=385be78aa19234b17c4528a0d0a690377fe1c32c#385be78aa19234b17c4528a0d0a690377fe1c32c"
 dependencies = [
  "accesskit",
  "ahash",
@@ -1536,7 +1536,7 @@ dependencies = [
 [[package]]
 name = "egui-wgpu"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=385be78aa19234b17c4528a0d0a690377fe1c32c#385be78aa19234b17c4528a0d0a690377fe1c32c"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1555,7 +1555,7 @@ dependencies = [
 [[package]]
 name = "egui-winit"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=385be78aa19234b17c4528a0d0a690377fe1c32c#385be78aa19234b17c4528a0d0a690377fe1c32c"
 dependencies = [
  "accesskit_winit",
  "arboard",
@@ -1580,7 +1580,7 @@ dependencies = [
 [[package]]
 name = "egui_extras"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=385be78aa19234b17c4528a0d0a690377fe1c32c#385be78aa19234b17c4528a0d0a690377fe1c32c"
 dependencies = [
  "ahash",
  "egui",
@@ -1593,7 +1593,7 @@ dependencies = [
 [[package]]
 name = "egui_glow"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=385be78aa19234b17c4528a0d0a690377fe1c32c#385be78aa19234b17c4528a0d0a690377fe1c32c"
 dependencies = [
  "bytemuck",
  "egui",
@@ -1606,7 +1606,7 @@ dependencies = [
 [[package]]
 name = "egui_kittest"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=385be78aa19234b17c4528a0d0a690377fe1c32c#385be78aa19234b17c4528a0d0a690377fe1c32c"
 dependencies = [
  "dify",
  "eframe",
@@ -1653,7 +1653,7 @@ dependencies = [
 [[package]]
 name = "emath"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=385be78aa19234b17c4528a0d0a690377fe1c32c#385be78aa19234b17c4528a0d0a690377fe1c32c"
 dependencies = [
  "bytemuck",
 ]
@@ -1720,7 +1720,7 @@ dependencies = [
 [[package]]
 name = "epaint"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=385be78aa19234b17c4528a0d0a690377fe1c32c#385be78aa19234b17c4528a0d0a690377fe1c32c"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -1746,7 +1746,7 @@ dependencies = [
 [[package]]
 name = "epaint_default_fonts"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=385be78aa19234b17c4528a0d0a690377fe1c32c#385be78aa19234b17c4528a0d0a690377fe1c32c"
 
 [[package]]
 name = "equator"
@@ -3521,7 +3521,7 @@ dependencies = [
 
 [[package]]
 name = "luz"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "chrono",
  "eframe",
@@ -3551,7 +3551,7 @@ dependencies = [
 
 [[package]]
 name = "luz-catalog"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "chrono",
  "crc32fast",
@@ -3572,7 +3572,7 @@ dependencies = [
 
 [[package]]
 name = "luz-cli"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "dhat",
  "luz-codecs",
@@ -3589,7 +3589,7 @@ dependencies = [
 
 [[package]]
 name = "luz-codecs"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "avif-serialize",
  "bytemuck",
@@ -3620,7 +3620,7 @@ dependencies = [
 
 [[package]]
 name = "luz-color"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "luz-geom",
  "proptest",
@@ -3629,7 +3629,7 @@ dependencies = [
 
 [[package]]
 name = "luz-denoise"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "faer-core",
  "luz-denoise-core",
@@ -3646,7 +3646,7 @@ dependencies = [
 
 [[package]]
 name = "luz-denoise-core"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "dhat",
  "luz-raster",
@@ -3662,7 +3662,7 @@ dependencies = [
 
 [[package]]
 name = "luz-develop"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "luz-color",
  "luz-geom",
@@ -3674,7 +3674,7 @@ dependencies = [
 
 [[package]]
 name = "luz-engine"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "ab_glyph",
  "chrono",
@@ -3721,7 +3721,7 @@ dependencies = [
 
 [[package]]
 name = "luz-faces"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "luz-testkit",
  "matrixmultiply",
@@ -3736,7 +3736,7 @@ dependencies = [
 
 [[package]]
 name = "luz-fetch"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "log",
  "rustls",
@@ -3747,14 +3747,14 @@ dependencies = [
 
 [[package]]
 name = "luz-film"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "libm",
 ]
 
 [[package]]
 name = "luz-geocode"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "miniz_oxide 0.9.1",
  "serde",
@@ -3762,7 +3762,7 @@ dependencies = [
 
 [[package]]
 name = "luz-geom"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "proptest",
  "serde",
@@ -3770,7 +3770,7 @@ dependencies = [
 
 [[package]]
 name = "luz-gpu"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "bytemuck",
  "log",
@@ -3790,7 +3790,7 @@ dependencies = [
 
 [[package]]
 name = "luz-heif"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "heic-rs",
  "rayon",
@@ -3798,14 +3798,14 @@ dependencies = [
 
 [[package]]
 name = "luz-inpaint"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "rayon",
 ]
 
 [[package]]
 name = "luz-lensdb"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "luz-develop",
  "luz-geom",
@@ -3814,7 +3814,7 @@ dependencies = [
 
 [[package]]
 name = "luz-mcp"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "log",
  "luz-codecs",
@@ -3825,7 +3825,7 @@ dependencies = [
 
 [[package]]
 name = "luz-merge"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "luz-codecs",
  "luz-color",
@@ -3841,7 +3841,7 @@ dependencies = [
 
 [[package]]
 name = "luz-meta"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "chrono",
  "luz-geom",
@@ -3855,7 +3855,7 @@ dependencies = [
 
 [[package]]
 name = "luz-pipeline"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "dhat",
  "image",
@@ -3874,7 +3874,7 @@ dependencies = [
 
 [[package]]
 name = "luz-preview"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "jpeg-encoder",
  "log",
@@ -3886,7 +3886,7 @@ dependencies = [
 
 [[package]]
 name = "luz-raster"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "libc",
  "luz-color",
@@ -3898,7 +3898,7 @@ dependencies = [
 
 [[package]]
 name = "luz-raw"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "chrono",
  "dhat",
@@ -3924,7 +3924,7 @@ dependencies = [
 
 [[package]]
 name = "luz-scenes"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "image",
  "luz-color",
@@ -3937,7 +3937,7 @@ dependencies = [
 
 [[package]]
 name = "luz-segment"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "candle-core",
  "candle-nn",
@@ -3951,7 +3951,7 @@ dependencies = [
 
 [[package]]
 name = "luz-slideshow"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "luz-raster",
  "serde",
@@ -3960,15 +3960,15 @@ dependencies = [
 
 [[package]]
 name = "luz-sysmem"
-version = "0.5.2"
+version = "0.7.0"
 
 [[package]]
 name = "luz-testkit"
-version = "0.5.2"
+version = "0.7.0"
 
 [[package]]
 name = "luz-tiff"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "proptest",
  "serde",
@@ -3977,7 +3977,7 @@ dependencies = [
 
 [[package]]
 name = "luz-ui-egui"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "egui",
  "egui_extras",
@@ -4012,7 +4012,7 @@ dependencies = [
 
 [[package]]
 name = "luz-web"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "crc32fast",
  "eframe",
@@ -4035,7 +4035,7 @@ dependencies = [
 
 [[package]]
 name = "luz-wincolor"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "luz-testkit",
  "windows-sys 0.61.2",
@@ -7616,7 +7616,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/getnodalia/foundation?rev=a517b3846ee8457d84ee4975110bfda6797c44dc#a517b3846ee8457d84ee4975110bfda6797c44dc"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=385be78aa19234b17c4528a0d0a690377fe1c32c#385be78aa19234b17c4528a0d0a690377fe1c32c"
 dependencies = [
  "ahash",
  "android-activity",
@@ -7653,6 +7653,7 @@ dependencies = [
  "wasm-bindgen-futures",
  "wayland-backend",
  "wayland-client",
+ "wayland-cursor",
  "wayland-protocols",
  "wayland-protocols-plasma",
  "web-sys",
@@ -7797,7 +7798,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.5.2"
+version = "0.7.0"
 dependencies = [
  "brotli",
  "flate2",
@@ -8154,14 +8155,14 @@ dependencies = [
 [[patch.unused]]
 name = "egui_demo_lib"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=385be78aa19234b17c4528a0d0a690377fe1c32c#385be78aa19234b17c4528a0d0a690377fe1c32c"
 
 [[patch.unused]]
 name = "egui_inspection"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=385be78aa19234b17c4528a0d0a690377fe1c32c#385be78aa19234b17c4528a0d0a690377fe1c32c"
 
 [[patch.unused]]
 name = "egui_system_font_provider"
 version = "0.37.0"
-source = "git+https://github.com/getnodalia/nodalia-ui?rev=3d30ea12fb3d5168fb85093ca5ebc742848f526a#3d30ea12fb3d5168fb85093ca5ebc742848f526a"
+source = "git+https://github.com/getnodalia/nodalia-ui?rev=385be78aa19234b17c4528a0d0a690377fe1c32c#385be78aa19234b17c4528a0d0a690377fe1c32c"

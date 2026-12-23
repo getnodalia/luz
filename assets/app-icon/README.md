@@ -2,13 +2,14 @@
 
 **Figure:** Louis Daguerre. A pioneer of photography, the craft a RAW developer serves.
 
-**Style:** the figure drawn in four flat tones, head and shoulders, full colour, over one big shape in a second colour taken from rays of light. Pure vector:
+**Style:** the figure in flat colours, head and shoulders, with skin, hair and clothes each in
+their own tones and the features in a layer of ink, full colour, over one big drawing of its trade: the blades of a camera shutter. Pure vector:
 no raster, no gradients. Nodalia icon family: one historical figure per app, one treatment per suite.
 
 **Tile:** 512 × 512 viewBox, rounded square `rx=112`, clipped; no border or roundel.
 
 **Provenance:** the portrait is "Louis Daguerre 2.jpg" from
-[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Louis_Daguerre_2.jpg) (public domain). It was redrawn as flat tone planes.
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Louis_Daguerre_2.jpg) (public domain). It was redrawn in flat pieces.
 Licence: see [LICENSE.txt](LICENSE.txt).
 
 **Linux:** the hicolor icons (`hicolor/scalable` and every PNG size) put the tile on the Nodalix

@@ -62,6 +62,8 @@ pub fn window_controls(ui: &mut Ui, t: &Tokens, bar: Rect) {
         (crate::i18n::tr("Minimize"), crate::i18n::tr("Maximize"), crate::i18n::tr("Restore"), crate::i18n::tr("Close"));
     if nodalia_caption::WANTED {
         let labels = nodalia_caption::Labels { minimize, maximize, restore, close };
+        let close = Rect::from_min_max(pos2(bar.right() - nodalia_caption::BUTTON_WIDTH, bar.top()), bar.right_bottom());
+        crate::widgets::register(ui, "button:windowClose", close);
         if let Some(command) = nodalia_caption::show(ui, bar, labels) {
             ctx.send_viewport_cmd(command);
         }

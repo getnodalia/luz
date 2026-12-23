@@ -2805,5 +2805,11 @@
   "At least 1 s": "Alespoň 1 s",
   "At least 2 s": "Alespoň 2 s",
   "At least 3 s": "Alespoň 3 s",
-  "At least 5 s": "Alespoň 5 s"
+  "At least 5 s": "Alespoň 5 s",
+  "Works": "Funguje",
+  ", starts using it": ", začíná jej používat",
+  ", starts using it and turns face recognition on": ", začíná jej používat a zapíná rozpoznávání obličejů",
+  "DNG of": "DNG z",
+  "Raw data": "Surová data",
+  "Rendered photo": "Vykreslená fotografie"
 }

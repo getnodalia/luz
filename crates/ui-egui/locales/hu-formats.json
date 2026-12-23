@@ -6,5 +6,12 @@
   "{month} {year}": "{year}. {month:02}.",
   "{weekday}, {day}": "{weekday}, {day}.",
   "{weekday}, {day} {month} {year}": "{year}. {month:02}. {day}., {weekday}",
-  "{year}": "{year}"
+  "{year}": "{year}",
+  "Faces are found by {} ({}, included).": "Az arcokat a(z) {} találja meg ({}, beleértve).",
+  "{faces} faces learned.": "{faces} arc megtanulva.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Fotók átvizsgálása arcok után: {left} hátra · eddig {faces} arc",
+  "Works · {s}": "Működik · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Megjeleníti a modell feltételeit, majd letölti a(z) {} modellt a(z) {host} címről, és telepíti{}. Mást nem küld el.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "Letöltés innen: {host}. Miután megérkezett és ellenőrzésen ment át, a Luz telepíti{}.",
+  "{} of {} from {host}": "{} / {} – {host}"
 }

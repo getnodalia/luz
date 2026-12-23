@@ -303,7 +303,15 @@ pub fn settings_tab(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens) {
     }
     if let Some(d) = all.iter().find(|m| m["role"] == "detector") {
         ui.add_space(4.0);
-        hint(ui, t, &format!("Faces are found by {} ({}, included).", d["name"].as_str().unwrap_or("the detector"), mb(d["sizeBytes"].as_u64())));
+        hint(
+            ui,
+            t,
+            &crate::i18n::tr_format!(
+                "Faces are found by {} ({}, included).",
+                d["name"].as_str().unwrap_or("the detector"),
+                mb(d["sizeBytes"].as_u64())
+            ),
+        );
     }
 }
 
@@ -311,11 +319,46 @@ pub fn settings_tab(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens) {
 fn scan_progress(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens) {
     let (left, peak, faces) = (app.caches.faces_pending, app.caches.faces_peak.max(1), app.caches.faces_indexed);
     if left == 0 {
-        hint(ui, t, &format!("{faces} faces learned."));
+        hint(ui, t, &crate::i18n::tr_format!("{faces} faces learned.", faces = faces));
         return;
     }
-    let text = format!("Scanning photos for faces: {left} left · {faces} faces so far");
+    let text = crate::i18n::tr_format!("Scanning photos for faces: {left} left · {faces} faces so far", left = left, faces = faces);
     crate::progress::Progress::new(Some(1.0 - left as f32 / peak as f32)).label(text).widget("faces:scanProgress").show(ui);
+}
+
+/// How fast a model is, with whether it passed its test when installed. `false` marks a failed test.
+fn speed_line(m: &Value) -> (Option<String>, bool) {
+    let speed = m["speedText"].as_str().filter(|s| !s.is_empty());
+    match m["accepted"]["selfTest"].as_object() {
+        Some(test) if test.get("ok").and_then(Value::as_bool) == Some(true) => {
+            let works = speed.map_or_else(|| crate::i18n::tr("Works").to_string(), |s| crate::i18n::tr_format!("Works · {s}", s = s));
+            (Some(works), true)
+        }
+        Some(_) => (Some(crate::i18n::tr("Failed its last test").to_string()), false),
+        None => (speed.map(str::to_string), true),
+    }
+}
+
+fn progress_text(got: u64, total: u64, host: &str) -> String {
+    if total > 0 && got >= total {
+        return crate::i18n::tr("Checking…").to_string();
+    }
+    crate::i18n::tr_format!("{} of {} from {host}", mb(Some(got)), mb(Some(total)), host = host)
+}
+
+fn download_tip(m: &Value, host: &str, detector: bool) -> String {
+    let then = if detector { "" } else { crate::i18n::tr(", starts using it") };
+    crate::i18n::tr_format!(
+        "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.",
+        mb(m["sizeBytes"].as_u64()),
+        then,
+        host = host
+    )
+}
+
+fn download_note(host: &str, detector: bool) -> String {
+    let then = if detector { "" } else { crate::i18n::tr(", starts using it and turns face recognition on") };
+    crate::i18n::tr_format!("Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.", then, host = host)
 }
 
 fn model_row(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, m: &Value, dl: Option<&Value>, can_run: bool) {
@@ -347,25 +390,14 @@ fn model_row(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, m: &Value, dl: Opt
                 }));
                 // how fast it is, as times faster than a ResNet-100 model (milliseconds would depend on the computer),
                 // with whether it passed its test when it has been installed
-                let speed = m["speedText"].as_str().filter(|s| !s.is_empty());
-                let (line, ok) = match m["accepted"]["selfTest"].as_object() {
-                    Some(test) if test.get("ok").and_then(Value::as_bool) == Some(true) => {
-                        (Some(speed.map_or("Works".to_string(), |s| format!("Works · {s}"))), true)
-                    }
-                    Some(_) => (Some("Failed its last test".to_string()), false),
-                    None => (speed.map(str::to_string), true),
-                };
+                let (line, ok) = speed_line(m);
                 if let Some(line) = line {
                     ui.label(RichText::new(line).font(t.font(11.5)).color(if ok { t.text_dim } else { t.caution }));
                 }
                 match (dl_state, dl) {
                     (Some("running"), Some(d)) => {
                         let (got, total) = (d["bytes"].as_u64().unwrap_or(0), d["total"].as_u64().unwrap_or(0));
-                        let text = if total > 0 && got >= total {
-                            "Checking…".to_string()
-                        } else {
-                            format!("{} of {} from {host}", mb(Some(got)), mb(Some(total)))
-                        };
+                        let text = progress_text(got, total, &host);
                         crate::progress::Progress::new(crate::progress::fraction_of(got, total))
                             .label(text)
                             .width(crate::progress::ROW_WIDTH.min(ui.available_width()))
@@ -394,7 +426,7 @@ fn model_row(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, m: &Value, dl: Opt
                         app.caches.faces_epoch += 1;
                     }
                     if !selected && !detector {
-                        let r = ui.button("Use");
+                        let r = ui.button(crate::i18n::tr("Use"));
                         register(ui, format!("faces:use:{id}"), r.rect);
                         if r.clicked() {
                             let _ = app.run("faces.models.select", json!({"id": id}));
@@ -424,12 +456,8 @@ fn model_row(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, m: &Value, dl: Opt
                                 }
                             }
                             if !host.is_empty() {
-                                let label = if dl_state == Some("failed") { "Try again" } else { "Download" };
-                                let tip = format!(
-                                    "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.",
-                                    mb(m["sizeBytes"].as_u64()),
-                                    if detector { "" } else { ", starts using it" }
-                                );
+                                let label = crate::i18n::tr(if dl_state == Some("failed") { "Try again" } else { "Download" });
+                                let tip = download_tip(m, &host, detector);
                                 let r = ui.button(label).on_hover_text(tip);
                                 register(ui, format!("faces:download:{id}"), r.rect);
                                 if r.clicked() {
@@ -472,16 +500,7 @@ pub fn model_dialog(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, info: &Valu
     let detector = m["role"] == "detector";
     if download {
         let host = info["host"].as_str().unwrap_or("its own repository");
-        ui.add(
-            egui::Label::new(
-                RichText::new(format!(
-                    "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.",
-                    if detector { "" } else { ", starts using it and turns face recognition on" }
-                ))
-                .color(t.text_label),
-            )
-            .wrap(),
-        );
+        ui.add(egui::Label::new(RichText::new(download_note(host, detector)).color(t.text_label)).wrap());
     }
     let commercial = m["licence"]["commercial"].as_str().unwrap_or("unknown");
     ui.label(RichText::new(licence_line(m)).font(t.semibold(12.5)).color(if commercial == "yes" { t.text } else { t.caution }));
@@ -503,7 +522,7 @@ pub fn model_dialog(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, info: &Valu
         }
     }
     if let Some(url) = m["source"].as_str().or(m["licence"]["url"].as_str()) {
-        let r = ui.link("Open the model's page");
+        let r = ui.link(crate::i18n::tr("Open the model's page"));
         register(ui, "faceModel:page", r.rect);
         if r.clicked() {
             open_page(app, url);
@@ -516,7 +535,7 @@ pub fn model_dialog(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, info: &Valu
     } else {
         "The model is kept on this computer only. Luz never uploads or shares it."
     };
-    ui.label(RichText::new(closing).font(t.font(11.5)).color(t.text_dim));
+    ui.label(RichText::new(crate::i18n::tr(closing)).font(t.font(11.5)).color(t.text_dim));
 }
 
 /// Pressing Download: the model's terms first, in the same dialog as a model file. Accepting them starts the download;

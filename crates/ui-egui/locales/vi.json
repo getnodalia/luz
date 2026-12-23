@@ -2805,5 +2805,11 @@
   "At least 1 s": "Ít nhất 1 giây",
   "At least 2 s": "Ít nhất 2 giây",
   "At least 3 s": "Ít nhất 3 giây",
-  "At least 5 s": "Ít nhất 5 giây"
+  "At least 5 s": "Ít nhất 5 giây",
+  "Works": "Hoạt động",
+  ", starts using it": ", bắt đầu sử dụng",
+  ", starts using it and turns face recognition on": ", bắt đầu sử dụng và bật nhận diện khuôn mặt",
+  "DNG of": "DNG của",
+  "Raw data": "Dữ liệu thô",
+  "Rendered photo": "Ảnh đã kết xuất"
 }

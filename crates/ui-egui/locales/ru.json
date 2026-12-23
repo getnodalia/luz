@@ -2805,5 +2805,11 @@
   "At least 1 s": "Не менее 1 с",
   "At least 2 s": "Не менее 2 с",
   "At least 3 s": "Не менее 3 с",
-  "At least 5 s": "Не менее 5 с"
+  "At least 5 s": "Не менее 5 с",
+  "Works": "Работает",
+  ", starts using it": ", начинает использовать",
+  ", starts using it and turns face recognition on": ", начинает использовать и включает распознавание лиц",
+  "DNG of": "DNG из",
+  "Raw data": "Исходные данные",
+  "Rendered photo": "Готовое фото"
 }

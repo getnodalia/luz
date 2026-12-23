@@ -2805,5 +2805,11 @@
   "At least 1 s": "Minimal 1 dtk",
   "At least 2 s": "Minimal 2 dtk",
   "At least 3 s": "Minimal 3 dtk",
-  "At least 5 s": "Minimal 5 dtk"
+  "At least 5 s": "Minimal 5 dtk",
+  "Works": "Berfungsi",
+  ", starts using it": ", mulai menggunakannya",
+  ", starts using it and turns face recognition on": ", mulai menggunakannya dan mengaktifkan pengenalan wajah",
+  "DNG of": "DNG dari",
+  "Raw data": "Data mentah",
+  "Rendered photo": "Foto yang dirender"
 }

@@ -2805,5 +2805,11 @@
   "At least 1 s": "1 秒以上",
   "At least 2 s": "2 秒以上",
   "At least 3 s": "3 秒以上",
-  "At least 5 s": "5 秒以上"
+  "At least 5 s": "5 秒以上",
+  "Works": "動作中",
+  ", starts using it": "、使用を開始",
+  ", starts using it and turns face recognition on": "、使用を開始し、顔認識をオンにする",
+  "DNG of": "DNG の",
+  "Raw data": "生データ",
+  "Rendered photo": "レンダリング済みの写真"
 }

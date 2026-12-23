@@ -387,6 +387,7 @@ pub fn show(app: &mut crate::LuzApp, ui: &mut egui::Ui) {
     style.float_hint_label = crate::i18n::tr("Hold {key} to undock").into();
     // Nodalia's islands: each docked group sits apart from the next on the window colour
     style.gap = crate::theme::ISLAND_GAP;
+    style.stack_gap = crate::theme::ISLAND_GAP;
     style.background = t.chrome;
     style.tab_background = t.chrome;
     style.floating_background = t.chrome;

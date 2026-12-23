@@ -3698,5 +3698,11 @@
   "At least 1 s": "Au moins 1 s",
   "At least 2 s": "Au moins 2 s",
   "At least 3 s": "Au moins 3 s",
-  "At least 5 s": "Au moins 5 s"
+  "At least 5 s": "Au moins 5 s",
+  "Works": "Fonctionne",
+  ", starts using it": ", commence à l’utiliser",
+  ", starts using it and turns face recognition on": ", commence à l’utiliser et active la reconnaissance faciale",
+  "DNG of": "DNG de",
+  "Raw data": "Données brutes",
+  "Rendered photo": "Photo rendue"
 }

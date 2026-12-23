@@ -2805,5 +2805,11 @@
   "At least 1 s": "1 ث على الأقل",
   "At least 2 s": "2 ث على الأقل",
   "At least 3 s": "3 ث على الأقل",
-  "At least 5 s": "5 ث على الأقل"
+  "At least 5 s": "5 ث على الأقل",
+  "Works": "يعمل",
+  ", starts using it": "، تبدأ باستخدامه",
+  ", starts using it and turns face recognition on": "، تبدأ باستخدامه وتفعّل التعرف على الوجوه",
+  "DNG of": "DNG لـ",
+  "Raw data": "البيانات الخام",
+  "Rendered photo": "صورة مُعالجة"
 }

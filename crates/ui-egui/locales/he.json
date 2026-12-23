@@ -2805,5 +2805,11 @@
   "At least 1 s": "לפחות 1 שנ׳",
   "At least 2 s": "לפחות 2 שנ׳",
   "At least 3 s": "לפחות 3 שנ׳",
-  "At least 5 s": "לפחות 5 שנ׳"
+  "At least 5 s": "לפחות 5 שנ׳",
+  "Works": "עובד",
+  ", starts using it": ", מתחיל להשתמש בו",
+  ", starts using it and turns face recognition on": ", מתחיל להשתמש בו ומפעיל זיהוי פנים",
+  "DNG of": "DNG של",
+  "Raw data": "נתונים גולמיים",
+  "Rendered photo": "תמונה מעובדת"
 }

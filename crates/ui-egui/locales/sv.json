@@ -2805,5 +2805,11 @@
   "At least 1 s": "Minst 1 s",
   "At least 2 s": "Minst 2 s",
   "At least 3 s": "Minst 3 s",
-  "At least 5 s": "Minst 5 s"
+  "At least 5 s": "Minst 5 s",
+  "Works": "Fungerar",
+  ", starts using it": ", börjar använda den",
+  ", starts using it and turns face recognition on": ", börjar använda den och slår på ansiktsigenkänning",
+  "DNG of": "DNG av",
+  "Raw data": "Rådata",
+  "Rendered photo": "Renderat foto"
 }

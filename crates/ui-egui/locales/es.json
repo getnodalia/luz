@@ -2806,5 +2806,11 @@
   "At least 2 s": "Al menos 2 s",
   "At least 3 s": "Al menos 3 s",
   "At least 5 s": "Al menos 5 s",
-  "Use the desktop's window controls (applies at next launch)": "Usar los controles de ventana del escritorio (se aplica en el próximo inicio)"
+  "Use the desktop's window controls (applies at next launch)": "Usar los controles de ventana del escritorio (se aplica en el próximo inicio)",
+  "Works": "Funciona",
+  ", starts using it": ", empieza a usarlo",
+  ", starts using it and turns face recognition on": ", empieza a usarlo y activa el reconocimiento facial",
+  "DNG of": "DNG de",
+  "Raw data": "Datos sin procesar",
+  "Rendered photo": "Foto renderizada"
 }

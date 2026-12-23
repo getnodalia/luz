@@ -326,5 +326,11 @@
   "{name} is installed and in use: face recognition is on": "{name} установлено й використовується: розпізнавання облич увімкнено",
   "Bring photos in with File › Import Photos… ({keys}).": "Фотографії імпортуйте через Файл › Імпортувати фото… ({keys}).",
   "View › Detail View ({keys}).": "Вигляд › Детальне подання ({keys}).",
-  "File › Export… · File › Print… ({keys}).": "Файл › Експортувати… · Файл › Друк… ({keys})."
+  "File › Export… · File › Print… ({keys}).": "Файл › Експортувати… · Файл › Друк… ({keys}).",
+  "Faces are found by {} ({}, included).": "Обличчя знаходяться за допомогою {} ({}, включено).",
+  "{faces} faces learned.": "Вивчено облич: {faces}.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Пошук облич у фото: залишилося {left} · знайдено облич: {faces}",
+  "Works · {s}": "Працює · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Показує умови моделі, потім завантажує {} з {host} і встановлює його{}. Нічого іншого не надсилається.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "Завантажується з {host}. Щойно файл надійде і буде перевірено, Luz встановить його{}."
 }

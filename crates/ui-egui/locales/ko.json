@@ -2805,5 +2805,11 @@
   "At least 1 s": "최소 1초",
   "At least 2 s": "최소 2초",
   "At least 3 s": "최소 3초",
-  "At least 5 s": "최소 5초"
+  "At least 5 s": "최소 5초",
+  "Works": "작동함",
+  ", starts using it": ", 사용을 시작함",
+  ", starts using it and turns face recognition on": ", 사용을 시작하고 얼굴 인식을 켬",
+  "DNG of": "DNG",
+  "Raw data": "원시 데이터",
+  "Rendered photo": "렌더링된 사진"
 }

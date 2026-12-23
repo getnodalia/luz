@@ -2805,5 +2805,11 @@
   "At least 1 s": "Legalább 1 mp",
   "At least 2 s": "Legalább 2 mp",
   "At least 3 s": "Legalább 3 mp",
-  "At least 5 s": "Legalább 5 mp"
+  "At least 5 s": "Legalább 5 mp",
+  "Works": "Működik",
+  ", starts using it": ", elkezdi használni",
+  ", starts using it and turns face recognition on": ", elkezdi használni, és bekapcsolja az arcfelismerést",
+  "DNG of": "DNG:",
+  "Raw data": "Nyers adatok",
+  "Rendered photo": "Renderelt fotó"
 }

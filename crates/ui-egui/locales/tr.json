@@ -2805,5 +2805,11 @@
   "At least 1 s": "En az 1 sn",
   "At least 2 s": "En az 2 sn",
   "At least 3 s": "En az 3 sn",
-  "At least 5 s": "En az 5 sn"
+  "At least 5 s": "En az 5 sn",
+  "Works": "Çalışıyor",
+  ", starts using it": ", kullanmaya başlar",
+  ", starts using it and turns face recognition on": ", kullanmaya başlar ve yüz tanımayı açar",
+  "DNG of": "DNG",
+  "Raw data": "Ham veri",
+  "Rendered photo": "İşlenmiş fotoğraf"
 }

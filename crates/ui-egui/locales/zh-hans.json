@@ -2805,5 +2805,11 @@
   "At least 1 s": "至少 1 秒",
   "At least 2 s": "至少 2 秒",
   "At least 3 s": "至少 3 秒",
-  "At least 5 s": "至少 5 秒"
+  "At least 5 s": "至少 5 秒",
+  "Works": "正常工作",
+  ", starts using it": "，开始使用",
+  ", starts using it and turns face recognition on": "，开始使用，并开启人脸识别",
+  "DNG of": "DNG 格式的",
+  "Raw data": "原始数据",
+  "Rendered photo": "渲染后的照片"
 }

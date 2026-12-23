@@ -6,5 +6,12 @@
   "{month} {year}": "{month:02}.{year}",
   "{weekday}, {day}": "{weekday}, {day}",
   "{weekday}, {day} {month} {year}": "{weekday}, {day}.{month:02}.{year}",
-  "{year}": "{year}"
+  "{year}": "{year}",
+  "Faces are found by {} ({}, included).": "Fețele sunt găsite de {} ({}, inclus).",
+  "{faces} faces learned.": "{faces} fețe învățate.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Scanare fotografii pentru fețe: {left} rămase · {faces} fețe până acum",
+  "Works · {s}": "Funcționează · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Afișează termenii modelului, apoi descarcă {} de la {host} și o instalează{}. Nu se trimite nimic altceva.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "Se descarcă de la {host}. Odată ajuns și verificat, Luz o instalează{}.",
+  "{} of {} from {host}": "{} din {} de la {host}"
 }

@@ -6,5 +6,12 @@
   "{month} {year}": "{month:02}.{year}",
   "{weekday}, {day}": "{weekday}, {day}",
   "{weekday}, {day} {month} {year}": "{day}.{month:02}.{year} {weekday}",
-  "{year}": "{year}"
+  "{year}": "{year}",
+  "Faces are found by {} ({}, included).": "Yüzler {} ile bulunur ({}, dahil).",
+  "{faces} faces learned.": "{faces} yüz öğrenildi.",
+  "Scanning photos for faces: {left} left · {faces} faces so far": "Fotoğraflarda yüz taranıyor: {left} kaldı · şimdiye kadar {faces} yüz",
+  "Works · {s}": "Çalışıyor · {s}",
+  "Shows the model's terms, then downloads {} from {host} and installs it{}. Nothing else is sent.": "Modelin koşullarını gösterir, ardından {} dosyasını {host} adresinden indirip kurar{}. Başka hiçbir şey gönderilmez.",
+  "Downloads from {host}. Once it has arrived and checked out, Luz installs it{}.": "{host} adresinden indiriliyor. Dosya gelip doğrulandıktan sonra Luz onu kurar{}.",
+  "{} of {} from {host}": "{}/{} · {host}"
 }

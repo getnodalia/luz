@@ -2805,5 +2805,11 @@
   "At least 1 s": "Mindst 1 sek.",
   "At least 2 s": "Mindst 2 sek.",
   "At least 3 s": "Mindst 3 sek.",
-  "At least 5 s": "Mindst 5 sek."
+  "At least 5 s": "Mindst 5 sek.",
+  "Works": "Virker",
+  ", starts using it": ", begynder at bruge det",
+  ", starts using it and turns face recognition on": ", begynder at bruge det og slår ansigtsgenkendelse til",
+  "DNG of": "DNG af",
+  "Raw data": "Rådata",
+  "Rendered photo": "Renderet foto"
 }

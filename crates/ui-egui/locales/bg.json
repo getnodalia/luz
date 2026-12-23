@@ -2805,5 +2805,11 @@
   "At least 1 s": "Поне 1 сек",
   "At least 2 s": "Поне 2 сек",
   "At least 3 s": "Поне 3 сек",
-  "At least 5 s": "Поне 5 сек"
+  "At least 5 s": "Поне 5 сек",
+  "Works": "Работи",
+  ", starts using it": ", започва да го използва",
+  ", starts using it and turns face recognition on": ", започва да го използва и включва разпознаването на лица",
+  "DNG of": "DNG от",
+  "Raw data": "Сурови данни",
+  "Rendered photo": "Рендирана снимка"
 }

@@ -107,10 +107,19 @@ pub(super) fn remove_overlay(app: &mut LuzApp, ui: &mut egui::Ui, resp: &egui::R
     if let Some(q) = resp.interact_pointer_pos()
         && (resp.drag_started() || resp.dragged() || resp.clicked())
     {
-        let n = map.norm(q);
-        match &mut app.gesture {
-            Some(Gesture::Spot { points }) => points.push(n),
-            _ => app.gesture = Some(Gesture::Spot { points: vec![n] }),
+        let begins = !matches!(app.gesture, Some(Gesture::Spot { .. }));
+        if begins {
+            app.gesture = Some(Gesture::Spot { points: Vec::new() });
+        }
+        if let Some(Gesture::Spot { points }) = &mut app.gesture {
+            // asked before `input`, which holds the context's lock: asking inside it would freeze the app
+            let click = resp.clicked();
+            for (at, _) in ui.input(|i| super::masks::stroke_points(i, begins, click, q)) {
+                let n = map.norm(at);
+                if points.last() != Some(&n) {
+                    points.push(n);
+                }
+            }
         }
     }
     if let Some(Gesture::Spot { points }) = &app.gesture {

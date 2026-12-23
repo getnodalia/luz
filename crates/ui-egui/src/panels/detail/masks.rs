@@ -662,19 +662,21 @@ fn brush_tool(app: &mut LuzApp, ui: &mut egui::Ui, resp: &egui::Response, map: &
     if let Some(q) = resp.interact_pointer_pos()
         && (resp.drag_started() || resp.dragged() || resp.clicked())
     {
-        let n = map.norm(q);
-        let force = if app.ui.brush_pressure { ui.input(pen_force) } else { None };
-        match &mut app.gesture {
-            // a held, unmoving pointer records nothing: coverage builds by passes, not time (#518)
-            Some(Gesture::Brush { points, .. }) if points.last() == Some(&n) => {}
-            Some(Gesture::Brush { points, pressure }) => {
-                record_pressure(pressure, points.len(), force);
-                points.push(n);
-            }
-            _ => {
-                let mut pressure = Vec::new();
-                record_pressure(&mut pressure, 0, force);
-                app.gesture = Some(Gesture::Brush { points: vec![n], pressure });
+        let by_pressure = app.ui.brush_pressure;
+        let begins = !matches!(app.gesture, Some(Gesture::Brush { .. }));
+        if begins {
+            app.gesture = Some(Gesture::Brush { points: Vec::new(), pressure: Vec::new() });
+        }
+        if let Some(Gesture::Brush { points, pressure }) = &mut app.gesture {
+            // asked before `input`, which holds the context's lock: asking inside it would freeze the app
+            let click = resp.clicked();
+            for (at, force) in ui.input(|i| stroke_points(i, begins, click, q)) {
+                let n = map.norm(at);
+                // a held, unmoving pointer records nothing: coverage builds by passes, not time (#518)
+                if points.last() != Some(&n) {
+                    record_pressure(pressure, points.len(), force.filter(|_| by_pressure));
+                    points.push(n);
+                }
             }
         }
     }
@@ -715,7 +717,9 @@ fn brush_tool(app: &mut LuzApp, ui: &mut egui::Ui, resp: &egui::Response, map: &
         let pts: Vec<[f64; 2]> = points.iter().map(|q| [q.x, q.y]).collect();
         // holding ⌥ (Alt) paints with the other mode: Erase while adding, Add while erasing
         let (alt, shift) = resp.ctx.input(|i| (i.modifiers.alt, i.modifiers.shift));
-        let erase = app.ui.brush_erase != alt;
+        // and the eraser end of a pen always erases
+        let eraser = resp.ctx.input(|i| i.pointer_press_path().first().is_some_and(|p| p.is_eraser()));
+        let erase = eraser || app.ui.brush_erase != alt;
         // a ⇧-click draws a straight line from where the last stroke ended, as in Lightroom
         let connect = shift && resp.clicked() && pts.len() == 1;
         let _ = app.run(
@@ -882,13 +886,18 @@ pub(super) fn pin(p: &egui::Painter, c: Pos2, sel: bool) {
     p.circle_stroke(c, 6.0, Stroke::new(1.5, Color32::WHITE));
 }
 
-/// The pen pressure (0..1) reported this frame: the force of the latest touch or pen event that carries one (winit
-/// reports a pen's pressure as a touch force, on the platforms that give it), `None` for a mouse.
-pub(crate) fn pen_force(i: &egui::InputState) -> Option<f32> {
-    i.events.iter().rev().find_map(|e| match e {
-        egui::Event::Touch { force: Some(f), .. } if f.is_finite() => Some(f.clamp(0.0, 1.0)),
-        _ => None,
-    })
+/// The points a stroke gets this frame, each with the pen's pressure there: every one the tablet reported, as the last
+/// alone would leave corners. A stroke that `begins` starts at the press, some points before it was known to be a drag;
+/// a click is one point (`at`), as hard as the pen pressed.
+pub(crate) fn stroke_points(i: &egui::InputState, begins: bool, click: bool, at: Pos2) -> Vec<(Pos2, Option<f32>)> {
+    use egui::PointerPathKind::Released;
+    if click {
+        let hardest = i.pointer_press_path().iter().filter_map(|p| p.pressure()).reduce(f32::max);
+        return vec![(at, hardest)];
+    }
+    let path = if begins { i.pointer_press_path().to_vec() } else { i.pointer_path() };
+    // the pen lifts with no pressure left: that is not a point of the stroke
+    path.into_iter().take_while(|p| !matches!(p.kind, Released(egui::PointerButton::Primary))).map(|p| (p.pos, p.pressure())).collect()
 }
 
 /// Record the pressure of the stroke's point `index`: `force` when the pen reported one this frame, else the last
@@ -917,20 +926,6 @@ mod pen_tests {
         record_pressure(&mut p, 3, None);
         record_pressure(&mut p, 4, Some(0.9));
         assert_eq!(p, vec![0.4, 0.4, 0.4, 0.4, 0.9]);
-
-        let mut i = egui::InputState::default();
-        assert_eq!(pen_force(&i), None);
-        let touch = |force| egui::Event::Touch {
-            device_id: egui::TouchDeviceId(1),
-            id: egui::TouchId(1),
-            phase: egui::TouchPhase::Move,
-            pos: egui::pos2(1.0, 1.0),
-            force,
-        };
-        i.events = vec![touch(Some(0.3)), touch(Some(f32::NAN)), touch(None)];
-        assert_eq!(pen_force(&i), Some(0.3), "the latest usable force");
-        i.events = vec![touch(Some(4.0))];
-        assert_eq!(pen_force(&i), Some(1.0));
     }
 }
 

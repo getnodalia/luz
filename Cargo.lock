@@ -4184,7 +4184,6 @@ dependencies = [
  "nodalia-ui",
  "nodalia-update",
  "nodalia-window",
- "png",
  "pollster 1.0.1",
  "serde",
  "serde_json",

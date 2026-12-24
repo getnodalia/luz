@@ -22,7 +22,6 @@ luz-raster = { workspace = true }
 luz-develop = { workspace = true }
 luz-pipeline = { workspace = true }
 luz-catalog = { workspace = true }
-png = { workspace = true }
 web-time = { workspace = true }
 luz-engine = { workspace = true }
 luz-slideshow = { workspace = true }

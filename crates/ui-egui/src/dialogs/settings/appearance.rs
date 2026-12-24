@@ -33,9 +33,21 @@ pub(super) fn appearance(ui: &mut egui::Ui, t: &Tokens, s: &mut crate::state::Ap
         ui.horizontal_top(|ui| cards(ui, ((available - 12.0) / 2.0).floor()));
     }
     ui.add_space(2.0);
-    #[cfg(target_os = "linux")]
+    #[cfg(not(target_arch = "wasm32"))]
     {
         ui.add_space(6.0);
+        super::widgets::check(ui, "settings.loadingBanner", &mut s.loading_banner, "Show the loading banner");
+        super::widgets::row(ui, t, "Keep the banner on screen", |ui| {
+            const STAYS: [(u8, &str); 5] =
+                [(0, "Until the app is ready"), (1, "At least 1 s"), (2, "At least 2 s"), (3, "At least 3 s"), (5, "At least 5 s")];
+            let mut seconds = s.loading_banner_stay.parse::<u8>().unwrap_or(0);
+            if super::widgets::choices(ui, "settings.loadingBannerStay", &STAYS, &mut seconds) {
+                s.loading_banner_stay = seconds.to_string();
+            }
+        });
+    }
+    #[cfg(target_os = "linux")]
+    {
         super::widgets::check(
             ui,
             "settings.systemWindowControls",

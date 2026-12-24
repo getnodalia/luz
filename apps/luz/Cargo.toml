@@ -24,6 +24,7 @@ rawnind-model = ["denoise", "luz-engine/rawnind-model"]
 heif = ["luz-codecs/heif"]
 
 [dependencies]
+nodalia-region.workspace = true
 luz-engine = { workspace = true, features = ["sam"] }
 luz-sysmem = { workspace = true }
 luz-ui-egui = { workspace = true }
@@ -40,6 +41,8 @@ pollster = { workspace = true }
 log = { workspace = true }
 # files handed over by the file manager
 nodalia-open = { workspace = true }
+# The loading banner (NDL), shared by the Engineering and Creator apps.
+nodalia-splash = { workspace = true, features = ["glow", "jpeg"] }
 
 [build-dependencies]
 # Icon + VERSIONINFO for luz.exe; build.rs only uses it when targeting Windows.

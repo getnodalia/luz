@@ -62,7 +62,7 @@ cargo run --release -p luz
 
 ## App icon
 
-Nodalia app icons are black-and-white portraits of historical figures over the app colour.
+Nodalia app icons are drawings of historical figures, each suite with its own treatment.
 Luz's is Louis Daguerre, a pioneer of photography. Provenance and licence are in [`assets/app-icon/`](assets/app-icon/).
 
 ## The Nodalia suite

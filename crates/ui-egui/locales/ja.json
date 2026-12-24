@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "途中で失敗した保存（ディスクの空き不足、切断されたネットワーク共有）が、壊れたカタログのように見えなくなりました",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "スリープ中の NAS、切断されたネットワーク共有、起動中の USB ドライブでウィンドウが固まらなくなりました（issue #104）：",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "スライドはフェードインを含めて表示時間のあいだ表示されます。フェード 0 は切り替えです。",
+  "Assistant": "アシスタント",
   "AI Denoise": "AIノイズ除去",
   "AI Denoise Model": "AIノイズ除去モデル",
   "AI Mask Model Status": "AIマスクモデルの状態",

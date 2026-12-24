@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "Spremanje koje ne uspije na pola puta (pun disk, mrežni dio koji pukne) više ne izgleda kao oštećen katalog",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "NAS u stanju mirovanja, prekinut mrežni dio ili USB disk koji se pokreće više ne zamrzava prozor (problem #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "Slajd ostaje prikazan koliko traje, uključujući njegovo pretapanje. Pretapanje od 0 je rez.",
+  "Assistant": "Asistent",
   "AI Denoise": "AI uklanjanje šuma",
   "AI Denoise Model": "Model za AI uklanjanje šuma",
   "AI Mask Model Status": "Status modela za AI maske",

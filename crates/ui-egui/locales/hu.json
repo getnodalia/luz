@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "A menet közben meghiúsuló mentés (megtelt lemez, megszakadó hálózati megosztás) már nem tűnik sérült katalógusnak",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "Az alvó NAS, a megszakadó hálózati megosztás vagy a felpörgő USB-meghajtó már nem fagyasztja le az ablakot (issue #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "A dia az időtartamáig látható, az áttűnést is beleértve. A 0 értékű áttűnés vágást jelent.",
+  "Assistant": "Asszisztens",
   "AI Denoise": "MI zajcsökkentés",
   "AI Denoise Model": "MI zajcsökkentési modell",
   "AI Mask Model Status": "AI-maszkmodell állapota",

@@ -39,6 +39,8 @@ chrono = { workspace = true }
 # probing the window's renderer before it opens (`window_gpu`)
 pollster = { workspace = true }
 log = { workspace = true }
+# the AI assistant's stdio pipe (`luz --mcp`)
+nodalia-assistant = { workspace = true }
 # files handed over by the file manager
 nodalia-open = { workspace = true }
 # The loading banner (NDL), shared by the Engineering and Creator apps.

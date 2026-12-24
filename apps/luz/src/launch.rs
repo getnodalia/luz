@@ -14,6 +14,8 @@ OPTIONS:
   --memory         throwaway in-memory session (alias --demo); nothing is saved
   --control PORT   serve the JSON-lines control channel on 127.0.0.1:PORT (env LUZ_CONTROL_PORT;
                    see docs/control-protocol.md)
+  --mcp            talk to the open window over stdio for your own AI agent (allow it first in
+                   Settings ▸ Assistant)
   --version, --help
 
 ENVIRONMENT:

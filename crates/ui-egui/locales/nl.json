@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "Een opslagactie die halverwege mislukt (een volle schijf, een netwerkshare die wegvalt) lijkt niet langer op een beschadigde catalogus",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "Een slapende NAS, een weggevallen netwerkshare of een USB-schijf die opstart laat het venster niet langer vastlopen (issue #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "Een dia blijft zichtbaar gedurende zijn duur, inclusief de overgang. Bij een overgang van 0 wordt er gesneden.",
+  "Assistant": "Assistent",
   "AI Denoise": "AI-ruisonderdrukking",
   "AI Denoise Model": "AI-ruisonderdrukkingsmodel",
   "AI Mask Model Status": "Status AI-maskermodel",

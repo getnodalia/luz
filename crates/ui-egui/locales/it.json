@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "Un salvataggio che fallisce a metà (disco pieno, condivisione di rete che cade) non sembra più un catalogo danneggiato",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "Un NAS in sospensione, una condivisione di rete caduta o un'unità USB che si avvia non blocca più la finestra (issue #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "Una diapositiva resta visibile per la sua durata, dissolvenza d'ingresso compresa. Con una dissolvenza di 0 il passaggio è netto.",
+  "Assistant": "Assistente",
   "AI Denoise": "Riduzione disturbo IA",
   "AI Denoise Model": "Modello di riduzione disturbo IA",
   "AI Mask Model Status": "Stato del modello IA per le maschere",

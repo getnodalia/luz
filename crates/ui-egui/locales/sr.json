@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "Чување које пропадне на пола (пун диск, мрежни ресурс који нестане) више не изгледа као оштећен каталог",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "NAS у стању мировања, прекинут мрежни ресурс или USB диск који се покреће више не замрзавају прозор (проблем #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "Слајд остаје на екрану током свог трајања, укључујући његов прелив. Прелив 0 значи оштар рез.",
+  "Assistant": "Асистент",
   "AI Denoise": "AI смањење шума",
   "AI Denoise Model": "Модел за AI смањење шума",
   "AI Mask Model Status": "Стање модела за AI маске",

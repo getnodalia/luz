@@ -55,6 +55,9 @@ pub const TABS: &[(&str, &str)] = &[
     ("slideshow", "Slideshow"),
     ("faces", "Faces"),
     ("denoise", "AI Denoise"),
+    // a browser build has no assistant
+    #[cfg(not(target_arch = "wasm32"))]
+    ("assistant", "Assistant"),
 ];
 
 /// Preview cache sizes offered (MB; 0 = automatic: room for every photo of the library).
@@ -73,6 +76,8 @@ pub fn body(app: &mut LuzApp, ui: &mut egui::Ui, tab: &str) {
         "slideshow" => slideshow_tab(app, ui, &t, true),
         "faces" => crate::panels::faces::settings_tab(app, ui, &t),
         "denoise" => crate::panels::denoise::settings_tab(app, ui, &t),
+        #[cfg(not(target_arch = "wasm32"))]
+        "assistant" => app.assistant_preferences(ui),
         _ => general_tab(app, ui, &t),
     }
 }

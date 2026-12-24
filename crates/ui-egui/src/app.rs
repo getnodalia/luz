@@ -27,6 +27,8 @@ impl LuzApp {
         // AI mask requests run on the model's worker; frames apply their results (never wait)
         session.segmenter.background = true;
         Self {
+            #[cfg(not(target_arch = "wasm32"))]
+            assistant_rt: Default::default(),
             session,
             ui: UiState::default(),
             services,

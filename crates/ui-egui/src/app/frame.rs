@@ -71,6 +71,8 @@ impl LuzApp {
         }
         let now = self.tick_now();
         self.drain_control(ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.tick_assistant(ctx);
         self.apply_settings(ctx);
         if self.queued_input_needs_repaint() {
             ctx.request_repaint();
@@ -471,6 +473,8 @@ impl LuzApp {
         // Order matters: earlier panels take the full edge (top bar spans the window; the tool strip,
         // right panels and left panel run to the bottom; the bottom bar sits between them).
         panels::topbar::show(self, ui);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.assistant_panel(ui);
         panels::library_problem::banner(self, ui);
         panels::strip::show(self, ui);
         // filled: the gaps the dock leaves between its islands show the window colour, not the

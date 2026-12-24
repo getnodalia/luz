@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "שמירה שנכשלת באמצע (דיסק מלא, תיקיית רשת שמתנתקת) כבר אינה נראית כקטלוג פגום",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "NAS ישן, תיקיית רשת שנותקה או כונן USB שמתעורר כבר אינם מקפיאים את החלון (בעיה #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "שקופית נשארת מוצגת למשך הזמן שלה, כולל הדהייה. דהייה של 0 היא חיתוך.",
+  "Assistant": "עוזר",
   "AI Denoise": "הסרת רעש AI",
   "AI Denoise Model": "מודל הסרת רעש AI",
   "AI Mask Model Status": "סטטוס מודל מסכות הבינה המלאכותית",

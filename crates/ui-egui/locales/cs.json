@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "Uložení, které selže uprostřed (plný disk, síťové sdílení, které vypadne), už nevypadá jako poškozený katalog",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "Uspaný NAS, vypadlé síťové sdílení nebo roztáčející se jednotka USB už nezamrazí okno (problém #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "Snímek se zobrazuje po nastavenou dobu včetně úvodního prolnutí. Prolnutí o délce 0 znamená střih.",
+  "Assistant": "Asistent",
   "AI Denoise": "Redukce šumu pomocí AI",
   "AI Denoise Model": "Model pro redukci šumu pomocí AI",
   "AI Mask Model Status": "Stav modelu pro maskování pomocí AI",

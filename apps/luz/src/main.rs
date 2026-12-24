@@ -258,7 +258,36 @@ impl eframe::App for App {
 /// a second; anything slower gives way to quitting.
 const EXIT_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
 
-fn main() -> eframe::Result {
+/// `luz --mcp` answers the person's own agents over stdio, through the open window. They must
+/// have allowed it in Settings ▸ Assistant.
+fn agent_pipe() -> Option<std::process::ExitCode> {
+    if !nodalia_assistant::live::wanted() {
+        return None;
+    }
+    Some(match nodalia_assistant::live::stdio("luz", "Luz") {
+        Ok(()) => std::process::ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("luz: {e}");
+            std::process::ExitCode::FAILURE
+        }
+    })
+}
+
+fn main() -> std::process::ExitCode {
+    // Before anything is read or started: stdout carries only the protocol.
+    if let Some(code) = agent_pipe() {
+        return code;
+    }
+    match run() {
+        Ok(()) => std::process::ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("luz: {e}");
+            std::process::ExitCode::FAILURE
+        }
+    }
+}
+
+fn run() -> eframe::Result {
     // First, so every start-up record is kept for the log file (`logging`).
     let logger = logging::install();
     luz_engine::guard::install_hook(panic_log_path_with(|name| std::env::var_os(name), std::env::temp_dir()));
@@ -432,6 +461,7 @@ fn main() -> eframe::Result {
                     luz_ui_egui::i18n::set_language(app.ui.language);
                     app.integrated_titlebar = cfg!(target_os = "macos");
                     app.custom_titlebar = nodalia_frame;
+                    app.enable_assistant();
                     app.notices.extend(prefs_warning);
                     app.notices.extend(launch_notices);
                     app.notices.extend(window_notice);

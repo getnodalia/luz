@@ -367,3 +367,12 @@ an input error, even when output fails.
 
 Connect mode and exports inside `command_batch` remain synchronous and do not report MCP
 progress or cancellation. Use a direct headless export call for this behavior.
+
+## The open window: `luz --mcp`
+
+The desktop app has its own door, the one its AI assistant uses. In Settings ▸ Assistant allow
+other programs, then point your agent at `luz --mcp` (stdio). It answers through the window that
+is open, on the library that is on screen, with a narrower set than `luz-cli mcp`: it lists,
+selects, renders and develops photos, rates and organises them, and runs the matching commands.
+It never imports or exports, reads or writes files, deletes photos, albums or keywords, or
+changes preferences. Each change is an undo step.

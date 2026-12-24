@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "لم يعد الحفظ الذي يفشل في منتصفه (قرص ممتلئ، أو مشاركة شبكية تنقطع) يبدو كأنه كتالوج تالف",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "لم يعد خادم NAS في وضع السكون أو مشاركة شبكية منقطعة أو قرص USB قيد التشغيل يجمّد النافذة (المشكلة #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "تبقى الشريحة معروضة طوال مدتها، بما فيها تلاشي ظهورها. التلاشي بقيمة 0 يعني قطعًا مباشرًا.",
+  "Assistant": "المساعد",
   "AI Denoise": "إزالة الضوضاء بالذكاء الاصطناعي",
   "AI Denoise Model": "نموذج إزالة الضوضاء بالذكاء الاصطناعي",
   "AI Mask Model Status": "حالة نموذج قناع الذكاء الاصطناعي",

@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "Zapis przerwany w połowie (pełny dysk, zerwane połączenie z udziałem sieciowym) nie sprawia już wrażenia uszkodzonego katalogu",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "Uśpiony NAS, niedostępny udział sieciowy albo uruchamiający się dysk USB nie blokują już okna (zgłoszenie #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "Slajd pozostaje na ekranie przez swój czas trwania, wliczając pojawianie się. Przejście 0 oznacza cięcie.",
+  "Assistant": "Asystent",
   "AI Denoise": "Odszumianie AI",
   "AI Denoise Model": "Model odszumiania AI",
   "AI Mask Model Status": "Stan modelu masek AI",

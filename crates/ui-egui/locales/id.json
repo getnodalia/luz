@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "Penyimpanan yang gagal di tengah jalan (disk penuh, berbagi jaringan yang terputus) tidak lagi tampak seperti katalog yang rusak",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "NAS yang tertidur, berbagi jaringan yang terputus, atau drive USB yang mulai berputar tidak lagi membekukan jendela (issue #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "Slide tetap tampil selama durasinya, termasuk saat muncul perlahan. Transisi 0 berarti potongan langsung.",
+  "Assistant": "Asisten",
   "AI Denoise": "Pengurangan noise AI",
   "AI Denoise Model": "Model pengurangan noise AI",
   "AI Mask Model Status": "Status model masker AI",

@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "O salvare care eșuează pe parcurs (disc plin, resursă de rețea care se deconectează) nu mai arată ca un catalog deteriorat",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "Un NAS în repaus, o resursă de rețea deconectată sau o unitate USB care pornește nu mai îngheață fereastra (issue #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "Un diapozitiv rămâne afișat pe durata sa, inclusiv estomparea de intrare. O estompare de 0 înseamnă tăiere directă.",
+  "Assistant": "Asistent",
   "AI Denoise": "Reducere zgomot IA",
   "AI Denoise Model": "Model de reducere zgomot IA",
   "AI Mask Model Status": "Starea modelului de mască IA",

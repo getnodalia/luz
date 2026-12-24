@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "Невдале часткове збереження (повний диск, розрив мережевого підключення) більше не виглядає як пошкоджений каталог",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "Сплячий NAS, розірване мережеве підключення або USB-диск, що розкручується, більше не заморожують вікно (проблема #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "Слайд показується впродовж своєї тривалості разом із появою. Поява 0 — різка зміна.",
+  "Assistant": "Асистент",
   "AI Denoise": "ШІ: усунення шуму",
   "AI Denoise Model": "Модель усунення шуму ШІ",
   "AI Mask Model Status": "Стан моделі масок ШІ",

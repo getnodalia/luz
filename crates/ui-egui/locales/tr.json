@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "Yarıda başarısız olan bir kayıt (dolu disk, bağlantısı kopan ağ paylaşımı) artık hasarlı bir katalog gibi görünmüyor",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "Uyuyan bir NAS, kopan bir ağ paylaşımı veya devrine çıkan bir USB sürücü artık pencereyi dondurmuyor (sorun #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "Bir slayt, içindeki geçiş dahil, süresi boyunca ekranda kalır. 0 olan bir geçiş doğrudan keser.",
+  "Assistant": "Yardımcı",
   "AI Denoise": "Yapay Zekâ Gürültü Azaltma",
   "AI Denoise Model": "Yapay Zekâ Gürültü Azaltma Modeli",
   "AI Mask Model Status": "Yapay Zekâ Maske Modeli Durumu",

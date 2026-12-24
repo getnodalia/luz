@@ -48,7 +48,11 @@ pub fn show(app: &mut LuzApp, ui: &mut egui::Ui) {
             // The field stops short of the filter icon and the seven icons on the right; centred,
             // it is twice the room between the window's centre and them.
             let controls_w = if app.custom_titlebar { crate::titlebar::WIDTH } else { 0.0 };
-            let mut sw = 640.0f32.min(2.0 * (full.right() - controls_w - 310.0 - bar.center().x)).max(190.0);
+            #[cfg(not(target_arch = "wasm32"))]
+            let right = if app.assistant_offered() { 350.0 } else { 310.0 };
+            #[cfg(target_arch = "wasm32")]
+            let right = 310.0;
+            let mut sw = 640.0f32.min(2.0 * (full.right() - controls_w - right - bar.center().x)).max(190.0);
             if !app.native_menu {
                 // leave room for the in-window menus left of the (centred) search field
                 let menus_right = full.left() + 140.0 + crate::menubar::bar_width(ui) + 24.0;
@@ -231,6 +235,19 @@ fn right_icons(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, full: Rect) {
         }
         x -= 40.0;
     }
+    #[cfg(not(target_arch = "wasm32"))]
+    assistant_icon(app, ui, pos2(x, full.center().y));
+}
+
+/// The assistant's button, left of the other icons.
+#[cfg(not(target_arch = "wasm32"))]
+fn assistant_icon(app: &mut LuzApp, ui: &mut egui::Ui, at: egui::Pos2) {
+    if !app.assistant_offered() {
+        return;
+    }
+    let r = Rect::from_center_size(at, vec2(28.0, 28.0));
+    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(r).layout(egui::Layout::centered_and_justified(egui::Direction::LeftToRight)));
+    app.assistant_button(&mut child, 28.0);
 }
 
 /// The app menu at `x`: Preferences, Keyboard shortcuts and About (Nodalia's ≡ menu). The theme

@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "Tallennus, joka epäonnistuu kesken (täysi levy, katkeava verkkojako), ei enää näytä vahingoittuneelta katalogilta",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "Nukkuva NAS, katkennut verkkojako tai käynnistyvä USB-asema ei enää jäädytä ikkunaa (ongelma #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "Dia pysyy näkyvillä kestonsa ajan, häivytys mukaan lukien. Häivytys 0 vaihtaa suoraan.",
+  "Assistant": "Avustaja",
   "AI Denoise": "Tekoälykohinanpoisto",
   "AI Denoise Model": "Tekoälykohinanpoiston malli",
   "AI Mask Model Status": "Tekoälymaskin mallin tila",

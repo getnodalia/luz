@@ -53,3 +53,6 @@ serde_json = { workspace = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 nodalia-update = { workspace = true }
+# the AI assistant: its keychain, sockets and MCP tools
+nodalia-assistant = { workspace = true }
+luz-mcp = { workspace = true }

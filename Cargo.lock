@@ -3535,6 +3535,7 @@ dependencies = [
  "luz-ui-egui",
  "luz-wincolor",
  "muda",
+ "nodalia-app-icon",
  "nodalia-global-menu",
  "nodalia-open",
  "nodalia-region",
@@ -4000,6 +4001,7 @@ dependencies = [
  "luz-raster",
  "luz-slideshow",
  "luz-testkit",
+ "nodalia-app-icon",
  "nodalia-caption",
  "nodalia-theme",
  "nodalia-ui",
@@ -4278,6 +4280,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "418abd1b6d34fbf6cae440dc874771b0525a604428704c76e48b29a5e67b8003"
 dependencies = [
  "memchr",
+]
+
+[[package]]
+name = "nodalia-app-icon"
+version = "0.1.0-alpha.1"
+source = "git+https://github.com/getnodalia/nodalia-design?rev=2b2b30e6b1f6b7330fb17d3b338e4d3593668240#2b2b30e6b1f6b7330fb17d3b338e4d3593668240"
+dependencies = [
+ "egui",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "png",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]

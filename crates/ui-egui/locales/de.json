@@ -136,6 +136,7 @@
   "A thumbnail of the photo open in Detail is made from its already decoded preview instead of decoding the file": "Eine Miniatur des in Detail geöffneten Fotos entsteht aus seiner bereits dekodierten Vorschau, statt die Datei",
   "A view can hold its photos until you refresh it": "Eine Ansicht kann ihre Fotos bis zum Aktualisieren behalten",
   "A zoomed view keeps the GPU copy of the original while it is on screen: pausing for a few seconds between pans no": "Eine gezoomte Ansicht behält die GPU-Kopie des Originals, solange es zu sehen ist: Ein paar Sekunden Pause zwischen zwei Verschiebungen",
+  "Assistant": "Assistent",
   "AI Denoise": "KI-Entrauschen",
   "AI Denoise Model": "KI-Entrauschungsmodell",
   "AI Denoise and Find Missing Photos. Each row has the task's name, a progress bar, the count and what it is working": "KI-Entrauschen und Fehlende Fotos suchen. Jede Zeile zeigt den Namen der Aufgabe, einen Fortschrittsbalken, die Anzahl und woran",

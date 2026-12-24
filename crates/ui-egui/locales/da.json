@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "En lagring, der fejler undervejs (fuld disk, et netværksdrev der falder ud), ligner ikke længere et beskadiget katalog",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "En NAS i dvale, et netværksdrev der falder ud eller et USB-drev der kører op fryser ikke længere vinduet (issue #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "Et dias bliver stående i sin varighed, overtoningen inkluderet. En overtoning på 0 er et hårdt klip.",
+  "Assistant": "Assistent",
   "AI Denoise": "AI-støjreduktion",
   "AI Denoise Model": "AI-støjreduktionsmodel",
   "AI Mask Model Status": "Status for AI-maskemodel",

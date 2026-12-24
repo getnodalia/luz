@@ -138,6 +138,7 @@
   "A thumbnail of the photo open in Detail is made from its already decoded preview instead of decoding the file": "Une miniature de la photo ouverte dans Détail est créée à partir de son aperçu déjà décodé au lieu de décoder le fichier",
   "A view can hold its photos until you refresh it": "Une vue peut conserver ses photos jusqu'à son actualisation",
   "A zoomed view keeps the GPU copy of the original while it is on screen: pausing for a few seconds between pans no": "Une vue zoomée garde la copie GPU de l'original tant qu'elle est à l'écran : faire une pause de quelques secondes entre deux déplacements ne",
+  "Assistant": "Assistant",
   "AI Denoise": "Débruitage IA",
   "AI Denoise Model": "Modèle de débruitage IA",
   "AI Denoise and Find Missing Photos. Each row has the task's name, a progress bar, the count and what it is working": "Débruitage IA et Rechercher les photos manquantes. Chaque ligne indique le nom de la tâche, une barre de progression, le compte et ce sur quoi elle",

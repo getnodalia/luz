@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "Lưu thất bại giữa chừng (đĩa đầy, ổ mạng bị ngắt) không còn trông như catalog bị hỏng",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "NAS đang ngủ, ổ mạng bị ngắt hoặc ổ USB đang quay lên không còn làm đóng băng cửa sổ (issue #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "Mỗi trang trình chiếu hiển thị trong thời lượng đã đặt, tính cả lúc hiện dần. Đặt chuyển mờ bằng 0 để chuyển cảnh ngay.",
+  "Assistant": "Trợ lý",
   "AI Denoise": "Khử nhiễu AI",
   "AI Denoise Model": "Mô hình khử nhiễu AI",
   "AI Mask Model Status": "Trạng thái mô hình mặt nạ AI",

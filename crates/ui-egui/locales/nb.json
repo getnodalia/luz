@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "En lagring som mislykkes underveis (full disk, en nettverksressurs som faller ut) ser ikke lenger ut som en skadet katalog",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "En sovende NAS, en nettverksressurs som faller ut eller en USB-stasjon som starter opp fryser ikke lenger vinduet (sak #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "Et lysbilde vises i sin varighet, inkludert innfadingen. En toning på 0 klipper rett over.",
+  "Assistant": "Assistent",
   "AI Denoise": "AI-støyfjerning",
   "AI Denoise Model": "Modell for AI-støyfjerning",
   "AI Mask Model Status": "Status for KI-maskemodell",

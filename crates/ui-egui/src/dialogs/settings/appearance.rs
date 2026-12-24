@@ -33,6 +33,13 @@ pub(super) fn appearance(ui: &mut egui::Ui, t: &Tokens, s: &mut crate::state::Ap
         ui.horizontal_top(|ui| cards(ui, ((available - 12.0) / 2.0).floor()));
     }
     ui.add_space(2.0);
+    // The web build installs no icon to choose.
+    if nodalia_app_icon::installed(ui.ctx()) {
+        let language = crate::i18n::language().code();
+        ui.add_space(6.0);
+        ui.label(RichText::new(nodalia_app_icon::texts(language).title).color(t.text_label));
+        nodalia_app_icon::preferences(ui, language);
+    }
     #[cfg(not(target_arch = "wasm32"))]
     {
         ui.add_space(6.0);

@@ -55,7 +55,7 @@ cargo run --release -p luz
 | Area | State |
 |---|---|
 | Package and binary names | Done: the desktop binary is called `luz` |
-| App icon | Done: portrait of Louis Daguerre |
+| App icon | Done: the face of Louis Daguerre, with two more drawings to choose in Preferences |
 | Nodalia interface | Done: rounded islands, Nodalia window controls on Linux (native on macOS and Windows), flat Nodalia icons, light and dark theme in Preferences, menu in the desktop's top bar on Linux |
 | Shared interface resources | The Nodalia Design components and icons are shared with the other Nodalia apps |
 | Installable packages | Linux, macOS and Windows, from 0.1.0 |

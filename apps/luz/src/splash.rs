@@ -1,4 +1,4 @@
-//! The loading banner: Luz's portrait beside Ansel Adams' *The Tetons and the Snake River* while the
+//! The loading banner: Luz's icon beside Ansel Adams' *The Tetons and the Snake River* while the
 //! window gets ready. The Nodalia apps share it (`nodalia-splash`).
 
 use luz_ui_egui::state::AppSettings;
@@ -18,7 +18,7 @@ pub(crate) fn banner(ctx: &egui::Context, settings: Option<&AppSettings>, langua
     }
     let (t, status) = Tokens::for_loading(settings, ctx.system_theme());
     let colors = Colors::new(t.window, t.chrome, t.text, t.text_label, t.accent, t.track);
-    let icon = crate::app_icon();
+    let icon = crate::app_icon().picture(256);
     let mut splash = Splash::new("Luz", env!("CARGO_PKG_VERSION"), colors).with_status(status).with_backdrop_jpeg(BACKDROP).with_credit(CREDIT);
     if icon.width > 0 && icon.height > 0 {
         splash = splash.with_icon_rgba(icon.rgba, icon.width, icon.height);

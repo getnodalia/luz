@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "儲存中途失敗（磁碟已滿、網路共享中斷）不再表現為圖庫損毀",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "休眠的 NAS、中斷的網路共享或正在啟動的 USB 硬碟不再讓視窗卡住（問題 #104）：",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "幻燈片會在其時間長度內持續顯示，包括淡入。淡入為 0 即直接切換。",
+  "Assistant": "助理",
   "AI Denoise": "AI 降噪",
   "AI Denoise Model": "AI 降噪模型",
   "AI Mask Model Status": "AI 遮色片模型狀態",

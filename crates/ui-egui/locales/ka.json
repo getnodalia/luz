@@ -155,6 +155,7 @@
   "A thumbnail of the photo open in Detail is made from its already decoded preview instead of decoding the file": "დეტალურ ხედში გახსნილი ფოტოს ესკიზი მისი უკვე დეკოდირებული წინასწარი ხედიდან კეთდება, ნაცვლად იმისა, რომ ფაილი",
   "A view can hold its photos until you refresh it": "ხედს შეუძლია ფოტოების შენარჩუნება, სანამ მას არ განაახლებთ",
   "A zoomed view keeps the GPU copy of the original while it is on screen: pausing for a few seconds between pans no": "გადიდებული ხედი ორიგინალის GPU ასლს ინარჩუნებს, სანამ ის ეკრანზეა: გადაადგილებებს შორის რამდენიმეწამიანი პაუზა",
+  "Assistant": "ასისტენტი",
   "AI Denoise": "AI ხმაურის მოცილება",
   "AI Denoise Model": "AI ხმაურის მოცილების მოდელი",
   "AI Denoise and Find Missing Photos. Each row has the task's name, a progress bar, the count and what it is working": "AI ხმაურის მოცილება და დაკარგული ფოტოების მოძებნა. თითოეულ სტრიქონს აქვს ამოცანის სახელი, პროგრესის ზოლი, რაოდენობა და ის, რაზეც",

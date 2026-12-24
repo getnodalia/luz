@@ -11,6 +11,8 @@
 pub const UPDATE_APP: nodalia_update::App =
     nodalia_update::App { name: "Luz", repo: "getnodalia/luz", bundle: "Luz.app", version: env!("CARGO_PKG_VERSION"), edition: None };
 
+#[cfg(not(target_arch = "wasm32"))]
+pub mod assistant;
 pub mod brand;
 pub mod brush_live;
 pub mod canvas_keys;
@@ -144,6 +146,8 @@ impl QuitPrompt {
 }
 
 pub struct LuzApp {
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) assistant_rt: assistant::Runtime,
     /// Per-catalog-revision caches of library-wide results the panels show every frame
     /// (expensive on big libraries).
     pub caches: Caches,

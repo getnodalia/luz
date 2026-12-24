@@ -46,6 +46,7 @@
   "A save that fails part-way (a full disk, a network share that drops) no longer looks like a damaged catalog": "도중에 실패한 저장(가득 찬 디스크, 끊어진 네트워크 공유)은 더 이상 손상된 카탈로그처럼 보이지 않습니다",
   "A sleeping NAS, a dropped network share or a USB drive spinning up no longer freezes the window (issue #104):": "절전 중인 NAS, 끊어진 네트워크 공유, 회전을 시작하는 USB 드라이브가 더 이상 창을 멈추게 하지 않습니다(이슈 #104):",
   "A slide stays up for its duration, its fade in included. A fade of 0 cuts.": "슬라이드는 페이드인을 포함한 지속 시간 동안 표시됩니다. 페이드가 0이면 바로 전환됩니다.",
+  "Assistant": "어시스턴트",
   "AI Denoise": "AI 노이즈 제거",
   "AI Denoise Model": "AI 노이즈 제거 모델",
   "AI Mask Model Status": "AI 마스크 모델 상태",

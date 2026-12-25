@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*", "apps/*", "xtask"]
 
 [workspace.package]
-version = "0.9.0"
+version = "0.9.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
@@ -12,7 +12,7 @@ repository = "https://github.com/getnodalia/luz"
 [workspace.dependencies]
 nodalia-region = { git = "https://github.com/getnodalia/nodalia-design", rev = "52cb30424ba9668129deaf54a210c6ba4ea83802" }
 nodalia-ui = { git = "https://github.com/getnodalia/foundation", rev = "6a35cec83c84a4bf75caf1c62bd61070e2123957", features = ["serde"] }
-nodalia-docpath = { version = "0.1.0", git = "https://github.com/getnodalia/foundation", rev = "6a35cec83c84a4bf75caf1c62bd61070e2123957" }
+nodalia-docpath = { version = "1.0.0", git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12" }
 # Canon CRW decoder shared with the other Nodalia apps
 nodalia-crw = { git = "https://github.com/getnodalia/foundation", rev = "510c67b0d02ec63e31c4a0cc4761366ce54b26b6" }
 # In-app updates from this app's GitHub releases, with the update windows for egui.

@@ -12,7 +12,7 @@ workspace = true
 luz-tiff = { workspace = true }
 luz-geom = { workspace = true }
 serde = { workspace = true }
-quick-xml = { workspace = true }
+nodalia-xml = { workspace = true }
 chrono = { workspace = true }
 
 [dev-dependencies]

@@ -1,6 +1,6 @@
 //! A small, bounded XML tree reader for lensfun-format database files.
 
-use quick_xml::events::Event;
+use nodalia_xml::{Event, Limits, Options};
 
 use crate::Error;
 
@@ -33,98 +33,47 @@ impl Node {
     }
 }
 
-fn entity(name: &str) -> Option<char> {
-    Some(match name {
-        "amp" => '&',
-        "lt" => '<',
-        "gt" => '>',
-        "quot" => '"',
-        "apos" => '\'',
-        _ => {
-            let n = name.strip_prefix('#')?;
-            let v = match n.strip_prefix('x') {
-                Some(h) if h.bytes().all(|b| b.is_ascii_hexdigit()) => u32::from_str_radix(h, 16).ok()?,
-                Some(_) => return None,
-                None if n.bytes().all(|b| b.is_ascii_digit()) => n.parse().ok()?,
-                None => return None,
-            };
-            char::from_u32(v)?
-        }
-    })
-}
-
-fn unescape(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    let mut rest = s;
-    while let Some(i) = rest.find('&') {
-        out.push_str(rest.get(..i).unwrap_or_default());
-        let tail = rest.get(i..).unwrap_or_default();
-        match tail.find(';').and_then(|j| entity(tail.get(1..j)?).map(|c| (c, j))) {
-            Some((c, j)) => {
-                out.push(c);
-                rest = tail.get(j + 1..).unwrap_or_default();
-            }
-            None => {
-                out.push('&');
-                rest = tail.get(1..).unwrap_or_default();
-            }
-        }
-    }
-    out.push_str(rest);
-    out
-}
-
 pub(crate) fn parse(s: &str) -> Result<Node, Error> {
-    let mut reader = quick_xml::Reader::from_str(s);
+    // Events enforce depth and attribute budgets. Input bytes and the number of
+    // retained elements are the responsibility of the consumer.
+    if s.len() as u64 > crate::MAX_FILE_BYTES {
+        return Err(Error::TooLarge);
+    }
+    let mut reader =
+        Options { limits: Limits { max_depth: MAX_DEPTH, ..Limits::DEFAULT }, strict_end_tags: true, ..Options::default() }.events(s.as_bytes());
     let mut stack = vec![Node { name: "#root".into(), ..Default::default() }];
     let mut count = 0usize;
     loop {
-        let ev = reader.read_event().map_err(|e| Error::Xml(e.to_string()))?;
-        match ev {
-            Event::Start(ref e) | Event::Empty(ref e) => {
+        let event = match reader.next() {
+            Ok(Some(event)) => event,
+            Ok(None) => break,
+            // LensDb accepts a file cut off between complete tokens. Never
+            // recover a mismatched tag or a token truncated in its middle.
+            Err(nodalia_xml::Error::Syntax { at, msg }) if at == s.len() && msg == "an element is not closed" => break,
+            Err(e) if e.is_limit() => return Err(Error::TooLarge),
+            Err(e) => return Err(Error::Xml(e.to_string())),
+        };
+        match event {
+            Event::Start { name, attrs } => {
                 count += 1;
-                if count > MAX_NODES || stack.len() > MAX_DEPTH {
+                if count > MAX_NODES {
                     return Err(Error::TooLarge);
                 }
-                let attrs = e
-                    .attributes()
-                    .with_checks(false)
-                    .flatten()
-                    .map(|a| (String::from_utf8_lossy(a.key.as_ref()).into_owned(), unescape(&String::from_utf8_lossy(&a.value))))
-                    .collect();
-                let node = Node { name: String::from_utf8_lossy(e.name().as_ref()).into_owned(), attrs, ..Default::default() };
-                if matches!(ev, Event::Empty(_)) {
-                    if let Some(p) = stack.last_mut() {
-                        p.children.push(node);
-                    }
-                } else {
-                    stack.push(node);
-                }
+                stack.push(Node { name, attrs, ..Default::default() });
             }
-            Event::End(_) => close(&mut stack),
-            Event::Text(t) => {
+            Event::End { .. } => close(&mut stack),
+            Event::Text(text) | Event::CData(text) => {
                 if let Some(top) = stack.last_mut() {
-                    top.text.push_str(&t.decode().map_err(|e| Error::Xml(e.to_string()))?);
+                    top.text.push_str(&text);
                 }
             }
-            Event::CData(t) => {
-                if let Some(top) = stack.last_mut() {
-                    top.text.push_str(&String::from_utf8_lossy(&t));
-                }
-            }
-            Event::GeneralRef(r) => {
-                if let (Some(top), Some(c)) = (stack.last_mut(), entity(&String::from_utf8_lossy(&r))) {
-                    top.text.push(c);
-                }
-            }
-            Event::Eof => break,
-            _ => {}
+            Event::Pi { .. } | Event::Comment(_) => {}
         }
     }
     while stack.len() > 1 {
         close(&mut stack);
     }
-    stack.pop().ok_or(Error::Xml("empty document".into()))
+    stack.pop().ok_or_else(|| Error::Xml("empty document".into()))
 }
 
 fn close(stack: &mut Vec<Node>) {
@@ -141,10 +90,39 @@ mod tests {
     use super::*;
 
     #[test]
+    fn references_and_cdata_are_decoded_once() {
+        let root = parse(r#"<lens maker="A &amp; B">X&#65;<![CDATA[&amp;]]>&#x41;</lens>"#).unwrap();
+        let lens = root.kid("lens").unwrap();
+        assert_eq!(lens.attr("maker"), Some("A & B"));
+        assert_eq!(lens.text, "XA&amp;A");
+    }
+
+    #[test]
     fn entity_rejects_signed_numeric_references() {
+        use nodalia_xml::entity;
         assert_eq!(entity("#+65"), None);
         assert_eq!(entity("#x+41"), None);
         assert_eq!(entity("#65"), Some('A'));
         assert_eq!(entity("#x41"), Some('A'));
+        // A malformed reference stays literal and must never turn into an extra A.
+        let root = parse("<a>&#+65;:&#x+41;:&#65;:&#x41;</a>").unwrap();
+        assert_eq!(root.kid_text("a"), Some("&#+65;:&#x+41;:A:A"));
+    }
+
+    #[test]
+    fn rejects_excess_attributes_and_oversized_memory_inputs() {
+        let attributes = " a='1'".repeat(Limits::DEFAULT.max_attrs + 1);
+        assert!(matches!(parse(&format!("<a{attributes}/>")), Err(Error::TooLarge)));
+        let oversized = " ".repeat(crate::MAX_FILE_BYTES as usize + 1);
+        assert!(matches!(parse(&oversized), Err(Error::TooLarge)));
+    }
+
+    #[test]
+    fn capped_reader_distinguishes_truncation_from_mismatched_tags() {
+        assert!(parse("<lens><model>Test").is_ok());
+        assert!(matches!(parse("<lens><model></lens>"), Err(Error::Xml(_))));
+        assert!(matches!(parse("<lens><model"), Err(Error::Xml(_))));
+        assert!(parse(&"<a>".repeat(MAX_DEPTH)).is_ok());
+        assert!(matches!(parse(&"<a>".repeat(MAX_DEPTH + 1)), Err(Error::TooLarge)));
     }
 }

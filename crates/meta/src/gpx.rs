@@ -8,7 +8,7 @@
 //! continuous span of logging, so positions are only interpolated *within* a segment, never across
 //! the gap where reception was lost or the logger was off.
 
-use quick_xml::events::Event;
+use nodalia_xml::{Event, Limits, Options};
 
 use crate::{DateTime, Gps};
 
@@ -70,8 +70,8 @@ impl std::fmt::Display for GpxError {
 impl std::error::Error for GpxError {}
 
 /// Local name of a possibly prefixed XML name (`gpx:trkpt` → `trkpt`).
-fn local(name: &[u8]) -> &[u8] {
-    name.rsplit(|&b| b == b':').next().unwrap_or(name)
+fn local(name: &str) -> &str {
+    name.rsplit(':').next().unwrap_or(name)
 }
 
 /// An `xsd:dateTime` as seconds since the Unix epoch; no zone = UTC (the GPX schema's convention).
@@ -93,108 +93,99 @@ struct Pending {
     time: Option<f64>,
 }
 
+// Classify a tag only if it is in its GPX context. Extension subtrees may
+// contain identically named fields and must never mutate the current point.
+#[derive(Clone, Copy)]
+enum Tag {
+    Root,
+    Track,
+    Segment,
+    Point,
+    Time,
+    Elevation,
+    Other,
+}
+
+fn tag(parent: Option<Tag>, name: &str) -> Tag {
+    match (parent, local(name)) {
+        (None, "gpx") => Tag::Root,
+        (Some(Tag::Root), "trk") => Tag::Track,
+        (Some(Tag::Track), "trkseg") => Tag::Segment,
+        (Some(Tag::Segment), "trkpt") => Tag::Point,
+        (Some(Tag::Point), "time") => Tag::Time,
+        (Some(Tag::Point), "ele") => Tag::Elevation,
+        _ => Tag::Other,
+    }
+}
+
+fn coordinates(attrs: &[(String, String)]) -> Pending {
+    let mut point = Pending::default();
+    for (name, value) in attrs {
+        match local(name) {
+            "lat" => point.lat = value.trim().parse().ok(),
+            "lon" => point.lon = value.trim().parse().ok(),
+            _ => {}
+        }
+    }
+    point
+}
+
 /// Parse a GPX document.
 pub fn parse_gpx(s: &str) -> Result<Tracklog, GpxError> {
-    let mut reader = quick_xml::Reader::from_str(s);
-    // Mismatched end tags must be rejected; otherwise the path stack can
-    // attribute a point's time or segment to the wrong enclosing element.
-    reader.config_mut().check_end_names = true;
-    let mut path: Vec<Vec<u8>> = Vec::new();
+    let options = Options::default().strict().with_limits(Limits { max_depth: MAX_DEPTH, ..Limits::DEFAULT });
+    let mut reader = options.events(s.as_bytes());
+    let mut path = Vec::new();
     let mut seen_gpx = false;
-    let mut seen_root = false;
     let mut log = Tracklog::default();
     let mut segment: u32 = 0;
     let mut pt: Option<Pending> = None;
     let mut text = String::new();
-    loop {
-        let ev = reader.read_event().map_err(|e| GpxError::Xml(e.to_string()))?;
-        match ev {
-            Event::Start(ref e) | Event::Empty(ref e) => {
-                let name = local(e.name().as_ref()).to_vec();
-                let parent = path.last().map(Vec::as_slice);
+    while let Some(event) = reader.next().map_err(|e| if e.is_limit() { GpxError::TooComplex } else { GpxError::Xml(e.to_string()) })? {
+        match event {
+            Event::Start { name, attrs } => {
+                let current = tag(path.last().copied(), &name);
                 if path.is_empty() {
-                    if seen_root {
+                    if seen_gpx {
                         return Err(GpxError::Xml("multiple document elements".into()));
                     }
-                    seen_root = true;
-                }
-                match name.as_slice() {
-                    b"gpx" if path.is_empty() => seen_gpx = true,
-                    b"trk" if parent == Some(b"gpx") => log.tracks += 1,
-                    b"trkseg" if parent == Some(b"trk") && log.points.last().is_some_and(|p| p.segment == segment) => segment += 1,
-                    b"trkpt" if parent == Some(b"trkseg") => {
-                        let mut p = Pending::default();
-                        for a in e.attributes().with_checks(false).flatten() {
-                            match local(a.key.as_ref()) {
-                                b"lat" => {
-                                    let v = a
-                                        .decoded_and_normalized_value(quick_xml::XmlVersion::Implicit1_0, reader.decoder())
-                                        .map_err(|e| GpxError::Xml(e.to_string()))?;
-                                    p.lat = v.trim().parse().ok();
-                                }
-                                b"lon" => {
-                                    let v = a
-                                        .decoded_and_normalized_value(quick_xml::XmlVersion::Implicit1_0, reader.decoder())
-                                        .map_err(|e| GpxError::Xml(e.to_string()))?;
-                                    p.lon = v.trim().parse().ok();
-                                }
-                                _ => {}
-                            }
-                        }
-                        pt = Some(p);
+                    if !matches!(current, Tag::Root) {
+                        return Err(GpxError::NotGpx);
                     }
+                    seen_gpx = true;
+                }
+                match current {
+                    Tag::Track => log.tracks += 1,
+                    Tag::Segment if log.points.last().is_some_and(|p| p.segment == segment) => segment += 1,
+                    Tag::Point => pt = Some(coordinates(&attrs)),
+                    Tag::Elevation | Tag::Time => text.clear(),
                     _ => {}
                 }
-                text.clear();
-                if matches!(ev, Event::Start(_)) {
-                    if path.len() >= MAX_DEPTH {
-                        return Err(GpxError::TooComplex);
-                    }
-                    path.push(name);
-                } else if name == b"trkpt" {
-                    finish_point(&mut log, pt.take(), segment)?;
+                path.push(current);
+            }
+            Event::Text(value) | Event::CData(value) => {
+                if matches!(path.last(), Some(Tag::Elevation | Tag::Time)) {
+                    text.push_str(&value);
                 }
             }
-            Event::Text(t) => text.push_str(&t.decode().map_err(|e| GpxError::Xml(e.to_string()))?),
-            Event::CData(t) => text.push_str(&String::from_utf8_lossy(&t)),
-            Event::GeneralRef(r) => {
-                if let Some(c) = r.resolve_char_ref().map_err(|e| GpxError::Xml(e.to_string()))? {
-                    text.push(c);
-                } else {
-                    let name = r.decode().map_err(|e| GpxError::Xml(e.to_string()))?;
-                    let entity = format!("&{name};");
-                    let value = quick_xml::escape::unescape(&entity).map_err(|e| GpxError::Xml(e.to_string()))?;
-                    text.push_str(value.as_ref());
-                }
-            }
-            Event::End(_) => {
-                let Some(name) = path.pop() else { continue };
-                let parent = path.last().map(Vec::as_slice);
-                match name.as_slice() {
-                    b"ele" if parent == Some(b"trkpt") => {
-                        if let Some(p) = pt.as_mut() {
-                            p.ele = text.trim().parse().ok().filter(|v: &f64| v.is_finite());
-                        }
+            Event::End { .. } => match path.pop() {
+                Some(Tag::Elevation) => {
+                    if let Some(p) = pt.as_mut() {
+                        p.ele = text.trim().parse().ok().filter(|v: &f64| v.is_finite());
                     }
-                    b"time" if parent == Some(b"trkpt") => {
-                        if let Some(p) = pt.as_mut() {
-                            p.time = parse_time(text.trim());
-                        }
-                    }
-                    b"trkpt" => finish_point(&mut log, pt.take(), segment)?,
-                    _ => {}
                 }
-                text.clear();
-            }
-            Event::Eof => break,
-            _ => {}
+                Some(Tag::Time) => {
+                    if let Some(p) = pt.as_mut() {
+                        p.time = parse_time(text.trim());
+                    }
+                }
+                Some(Tag::Point) => finish_point(&mut log, pt.take(), segment)?,
+                _ => {}
+            },
+            Event::Pi { .. } | Event::Comment(_) => {}
         }
     }
     if !seen_gpx {
         return Err(GpxError::NotGpx);
-    }
-    if !path.is_empty() {
-        return Err(GpxError::Xml("unclosed GPX elements".into()));
     }
     // stable: points logged at the same second keep their file order
     log.points.sort_by(|a, b| a.time.total_cmp(&b.time));
@@ -462,6 +453,22 @@ mod tests {
         let b = TrackPoint { time: 10.0, latitude: 0.0, longitude: -179.0, elevation: None, segment: 0 };
         let g = lerp(&a, &b, 0.75);
         assert!((g.longitude - -179.5).abs() < 1e-9, "{g:?}");
+    }
+
+    #[test]
+    fn extensions_cannot_inject_or_finish_a_track_point() {
+        let doc = r#"<gpx><trk><trkseg><trkpt lat="45" lon="7">
+            <time>2026-01-01T00:00:00Z</time>
+            <extensions><trk><trkseg><trkpt lat="2" lon="1">
+                <time>2026-01-02T00:00:00Z</time>
+            </trkpt></trkseg></trk></extensions>
+            <ele>123</ele>
+        </trkpt></trkseg></trk></gpx>"#;
+        let log = parse_gpx(doc).unwrap();
+        assert_eq!(log.tracks, 1);
+        assert_eq!(log.points.len(), 1);
+        assert_eq!(log.points[0].latitude, 45.0);
+        assert_eq!(log.points[0].elevation, Some(123.0));
     }
 
     #[test]

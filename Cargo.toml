@@ -81,6 +81,7 @@ libc = "0.2" # dev-only: process CPU time in benches
 dhat = "0.3" # opt-in heap profiling (luz-cli --features dhat-heap) and heap tests; never in product builds
 
 # formats
+nodalia-xml = { git = "https://github.com/getnodalia/foundation", rev = "98a42a44e8260daa522c950fb3f2a79a62761b12", version = "=1.0.0" }
 quick-xml = "0.41"
 miniz_oxide = "0.9"
 

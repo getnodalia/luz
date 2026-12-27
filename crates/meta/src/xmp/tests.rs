@@ -1,4 +1,5 @@
 use super::*;
+use nodalia_xml::entity;
 
 fn full() -> Metadata {
     Metadata {
@@ -555,4 +556,21 @@ fn malformed_capture_time_without_fallback_is_not_projected() {
     let parsed = parse_xmp(packet).unwrap();
     assert_eq!(parsed.metadata.capture_time, None);
     assert_eq!(parsed.properties["exif:DateTimeOriginal"], vec!["2026-01-01T".to_string()]);
+}
+
+#[test]
+fn empty_elements_close_their_namespace_scope() {
+    let doc = r#"<root xmlns:d="http://purl.org/dc/elements/1.1/"><d:title xmlns:d="urn:other"/><d:title d:id="A&amp;B">a&#98;<![CDATA[&amp;]]>&unknown;</d:title></root>"#;
+    let tree = parse_tree(doc).unwrap();
+    let children = &tree.children[0].children;
+    assert_eq!(children.len(), 2);
+    assert_eq!(children[1].name, "dc:title");
+    assert_eq!(children[1].attr("dc:id"), Some("A&B"));
+    assert_eq!(children[1].text, "ab&amp;&unknown;");
+}
+
+#[test]
+fn writer_filters_controls_and_preserves_quote_spelling() {
+    assert_eq!(escape("a\0'\"<&"), "a&apos;&quot;&lt;&amp;");
+    assert_eq!(unescape_attr("a&amp;lt;"), "a&lt;");
 }

@@ -1,6 +1,6 @@
 //! XMP packets (ISO 16684-1 / Adobe XMP Specification Part 1–2): read and write.
 //!
-//! Reading builds a small namespace-resolved tree with `quick-xml`, then collects every property of every
+//! Reading builds a small namespace-resolved tree with `nodalia-xml`, then collects every property of every
 //! `rdf:Description` (attribute form, element form, `rdf:Seq`/`rdf:Bag`/`rdf:Alt` arrays, `rdf:parseType="Resource"`
 //! and nested-description structs, flattened as `parent/field`). Prefixes are canonicalised by namespace URI, so
 //! a packet that binds `http://purl.org/dc/elements/1.1/` to `foo:` still yields `dc:title`.
@@ -10,8 +10,8 @@
 
 use crate::{DateTime, Flash, Gps, Metadata, Orientation, Region, RegionKind, parse_number};
 use luz_geom::{Point, Rect};
-use quick_xml::escape::{escape, partial_escape};
-use quick_xml::events::Event;
+pub(crate) use nodalia_xml::unescape as unescape_attr;
+use nodalia_xml::{Event, Limits, Options, UnknownEntity, esc};
 use std::collections::BTreeMap;
 
 /// Luz's XMP namespace URI (prefix `lc`).
@@ -209,79 +209,36 @@ fn canonical(qname: &str, scopes: &[Vec<(String, String)>], opaque_budget: &mut 
     })
 }
 
-fn entity(name: &str) -> Option<char> {
-    Some(match name {
-        "lt" => '<',
-        "gt" => '>',
-        "amp" => '&',
-        "quot" => '"',
-        "apos" => '\'',
-        _ => {
-            let n = name.strip_prefix('#')?;
-            let v = match n.strip_prefix(['x', 'X']) {
-                Some(h) if h.bytes().all(|b| b.is_ascii_hexdigit()) => u32::from_str_radix(h, 16).ok()?,
-                Some(_) => return None,
-                None if n.bytes().all(|b| b.is_ascii_digit()) => n.parse().ok()?,
-                None => return None,
-            };
-            char::from_u32(v).filter(|&c| is_xml_char(c))?
-        }
-    })
-}
-
-/// The XML 1.0 `Char` production (the surrogate range can't occur in a `char`).
-fn is_xml_char(c: char) -> bool {
-    matches!(c, '\t' | '\n' | '\r') || (c >= '\u{20}' && c != '\u{FFFE}' && c != '\u{FFFF}')
-}
-
-/// Drop the characters XML 1.0 forbids, which strict parsers (Adobe XMP Toolkit, expat, libxml2) reject the
-/// whole document for.
-fn xml_safe(s: &str) -> String {
-    s.chars().filter(|&c| is_xml_char(c)).collect()
-}
-
-/// Unescape attribute values (predefined + numeric references; unknown references kept verbatim).
-pub(crate) fn unescape_attr(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    let mut rest = s;
-    while let Some(i) = rest.find('&') {
-        out.push_str(&rest[..i]);
-        rest = &rest[i..];
-        match rest.find(';').and_then(|j| entity(&rest[1..j]).map(|c| (c, j))) {
-            Some((c, j)) => {
-                out.push(c);
-                rest = &rest[j + 1..];
-            }
-            None => {
-                out.push('&');
-                rest = &rest[1..];
-            }
-        }
-    }
-    out.push_str(rest);
-    out
+// Preserve the writer's quote spelling for ordinary XMP values. Develop
+// settings use plain XML text escaping so their JSON quotes stay readable.
+fn escape(s: &str) -> String {
+    let text = esc(s);
+    if text.contains(['"', '\'']) { text.replace('"', "&quot;").replace('\'', "&apos;") } else { text }
 }
 
 fn parse_tree(s: &str) -> Result<Node, XmpError> {
-    let mut reader = quick_xml::Reader::from_str(s);
-    reader.config_mut().check_end_names = false;
+    // Metadata extraction tolerates partial packets. The lossless merge path
+    // separately validates the source and retains its exact attribute bytes.
+    let options = Options {
+        unknown_entity: UnknownEntity::Literal,
+        limits: Limits { max_depth: MAX_DEPTH, max_attrs: 250_000, ..Limits::DEFAULT },
+        ..Options::default()
+    };
+    let mut reader = options.events(s.as_bytes());
     let mut stack: Vec<Node> = vec![Node { name: "#root".into(), ..Default::default() }];
     let mut scopes: Vec<Vec<(String, String)>> = vec![vec![("xml".into(), "http://www.w3.org/XML/1998/namespace".into())]];
     let mut count = 0usize;
     let mut opaque_budget = MAX_OPAQUE_NAME_BYTES;
-    loop {
-        let ev = reader.read_event().map_err(|e| XmpError::Xml(e.to_string()))?;
-        match ev {
-            Event::Start(ref e) | Event::Empty(ref e) => {
+    while let Some(event) = reader.next().map_err(|e| if e.is_limit() { XmpError::TooComplex } else { XmpError::Xml(e.to_string()) })? {
+        match event {
+            Event::Start { name, attrs } => {
                 count += 1;
-                if count > MAX_NODES || stack.len() > MAX_DEPTH {
+                if count > MAX_NODES {
                     return Err(XmpError::TooComplex);
                 }
                 let mut scope = Vec::new();
                 let mut raw_attrs = Vec::new();
-                for a in e.attributes().with_checks(false).flatten() {
-                    let k = String::from_utf8_lossy(a.key.as_ref()).into_owned();
-                    let v = unescape_attr(&String::from_utf8_lossy(&a.value));
+                for (k, v) in attrs {
                     if k == "xmlns" {
                         scope.push((String::new(), v));
                     } else if let Some(p) = k.strip_prefix("xmlns:") {
@@ -291,50 +248,23 @@ fn parse_tree(s: &str) -> Result<Node, XmpError> {
                     }
                 }
                 scopes.push(scope);
-                let name = canonical(&String::from_utf8_lossy(e.name().as_ref()), &scopes, &mut opaque_budget)?;
+                let name = canonical(&name, &scopes, &mut opaque_budget)?;
                 let attrs =
                     raw_attrs.into_iter().map(|(k, v)| Ok((canonical(&k, &scopes, &mut opaque_budget)?, v))).collect::<Result<_, XmpError>>()?;
-                let node = Node { name, attrs, ..Default::default() };
-                if matches!(ev, Event::Empty(_)) {
-                    scopes.pop();
-                    if let Some(parent) = stack.last_mut() {
-                        parent.children.push(node);
-                    }
-                } else {
-                    stack.push(node);
-                }
+                stack.push(Node { name, attrs, ..Default::default() });
             }
-            Event::End(_) if stack.len() > 1 => {
+            Event::End { .. } if stack.len() > 1 => {
                 let Some(n) = stack.pop() else { return Err(XmpError::Xml("end tag without an open element".into())) };
                 scopes.pop();
                 if let Some(parent) = stack.last_mut() {
                     parent.children.push(n);
                 }
             }
-            Event::Text(t) => {
+            Event::Text(t) | Event::CData(t) => {
                 if let Some(top) = stack.last_mut() {
-                    top.text.push_str(&t.decode().map_err(|e| XmpError::Xml(e.to_string()))?);
+                    top.text.push_str(&t);
                 }
             }
-            Event::CData(t) => {
-                if let Some(top) = stack.last_mut() {
-                    top.text.push_str(&String::from_utf8_lossy(&t));
-                }
-            }
-            Event::GeneralRef(r) => {
-                let name = String::from_utf8_lossy(&r).into_owned();
-                if let Some(top) = stack.last_mut() {
-                    match entity(&name) {
-                        Some(c) => top.text.push(c),
-                        None => {
-                            top.text.push('&');
-                            top.text.push_str(&name);
-                            top.text.push(';');
-                        }
-                    }
-                }
-            }
-            Event::Eof => break,
             _ => {}
         }
     }
@@ -704,12 +634,12 @@ pub fn write_xmp_lc(meta: &Metadata, lc: &[(&str, &str)]) -> String {
     }
     x.push_str(">\n");
     for (k, v) in &simple {
-        x.push_str(&format!("   <{k}>{}</{k}>\n", escape(xml_safe(v))));
+        x.push_str(&format!("   <{k}>{}</{k}>\n", escape(v)));
     }
     for (k, v) in lc {
         if !k.is_empty() && k.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
             // element content: quotes needn't be escaped, which keeps the JSON readable
-            x.push_str(&format!("   <lc:{k}>{}</lc:{k}>\n", partial_escape(xml_safe(v))));
+            x.push_str(&format!("   <lc:{k}>{}</lc:{k}>\n", esc(v)));
         }
     }
     let array = |x: &mut String, k: &str, kind: &str, items: &[String], lang: bool| {
@@ -719,9 +649,9 @@ pub fn write_xmp_lc(meta: &Metadata, lc: &[(&str, &str)]) -> String {
         x.push_str(&format!("   <{k}>\n    <rdf:{kind}>\n"));
         for it in items {
             if lang {
-                x.push_str(&format!("     <rdf:li xml:lang=\"x-default\">{}</rdf:li>\n", escape(xml_safe(it))));
+                x.push_str(&format!("     <rdf:li xml:lang=\"x-default\">{}</rdf:li>\n", escape(it)));
             } else {
-                x.push_str(&format!("     <rdf:li>{}</rdf:li>\n", escape(xml_safe(it))));
+                x.push_str(&format!("     <rdf:li>{}</rdf:li>\n", escape(it)));
             }
         }
         x.push_str(&format!("    </rdf:{kind}>\n   </{k}>\n"));

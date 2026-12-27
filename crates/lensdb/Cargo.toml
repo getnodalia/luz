@@ -11,4 +11,4 @@ workspace = true
 [dependencies]
 luz-develop = { workspace = true }
 luz-geom = { workspace = true }
-quick-xml = { workspace = true }
+nodalia-xml = { workspace = true }

@@ -3996,7 +3996,7 @@ version = "0.9.0"
 dependencies = [
  "luz-develop",
  "luz-geom",
- "quick-xml",
+ "nodalia-xml",
 ]
 
 [[package]]
@@ -4034,6 +4034,7 @@ dependencies = [
  "luz-geom",
  "luz-heif",
  "luz-tiff",
+ "nodalia-xml",
  "proptest",
  "quick-xml",
  "serde",
@@ -4656,6 +4657,15 @@ dependencies = [
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
  "wayland-client",
+]
+
+[[package]]
+name = "nodalia-xml"
+version = "1.0.0"
+source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
+dependencies = [
+ "memchr",
+ "serde",
 ]
 
 [[package]]

@@ -572,6 +572,7 @@ fn empty_elements_close_their_namespace_scope() {
 #[test]
 fn writer_filters_controls_and_preserves_quote_spelling() {
     assert_eq!(escape("a\0'\"<&"), "a&apos;&quot;&lt;&amp;");
+    assert_eq!(escape_text("x&#13;\r\n\"y\""), "x&amp;#13;\r\n\"y\"");
     let tree = parse_tree("<r title='a&amp;lt;'/>").unwrap();
     assert_eq!(tree.children[0].attr("title"), Some("a&lt;"));
 }

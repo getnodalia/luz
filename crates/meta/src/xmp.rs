@@ -242,10 +242,18 @@ fn canonical(qname: &str, scopes: &[HashMap<String, String>], opaque_budget: &mu
     })
 }
 
+// Foundation escapes carriage returns as numeric references. The XMP writer
+// historically uses literal line endings. An input reference is already
+// escaped as &amp;#13; and cannot be mistaken for an inserted reference.
+fn escape_text(s: &str) -> String {
+    let text = esc(s);
+    if s.contains('\r') { text.replace("&#13;", "\r") } else { text }
+}
+
 // Preserve the writer's quote spelling for ordinary XMP values. Develop
 // settings use plain XML text escaping so their JSON quotes stay readable.
 fn escape(s: &str) -> String {
-    let text = esc(s);
+    let text = escape_text(s);
     if text.contains(['"', '\'']) { text.replace('"', "&quot;").replace('\'', "&apos;") } else { text }
 }
 
@@ -665,7 +673,7 @@ pub fn write_xmp_lc(meta: &Metadata, lc: &[(&str, &str)]) -> String {
     for (k, v) in lc {
         if !k.is_empty() && k.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
             // element content: quotes needn't be escaped, which keeps the JSON readable
-            x.push_str(&format!("   <lc:{k}>{}</lc:{k}>\n", esc(v)));
+            x.push_str(&format!("   <lc:{k}>{}</lc:{k}>\n", escape_text(v)));
         }
     }
     let array = |x: &mut String, k: &str, kind: &str, items: &[String], lang: bool| {

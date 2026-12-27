@@ -4036,7 +4036,6 @@ dependencies = [
  "luz-tiff",
  "nodalia-xml",
  "proptest",
- "quick-xml",
  "serde",
  "serde_json",
 ]
@@ -4662,7 +4661,7 @@ dependencies = [
 [[package]]
 name = "nodalia-xml"
 version = "1.0.0"
-source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
+source = "git+https://github.com/getnodalia/foundation?rev=4697f08c0f6c29288bafd048a4d60d69c20ed948#4697f08c0f6c29288bafd048a4d60d69c20ed948"
 dependencies = [
  "memchr",
  "serde",

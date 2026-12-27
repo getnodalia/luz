@@ -10,9 +10,8 @@
 
 use crate::{DateTime, Flash, Gps, Metadata, Orientation, Region, RegionKind, parse_number};
 use luz_geom::{Point, Rect};
-pub(crate) use nodalia_xml::unescape as unescape_attr;
 use nodalia_xml::{Event, Limits, Options, UnknownEntity, esc};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 
 /// Luz's XMP namespace URI (prefix `lc`).
 pub const LC_NS: &str = "http://ns.luz.app/lc/1.0/";
@@ -163,24 +162,58 @@ impl Node {
 const MAX_DEPTH: usize = 64;
 const MAX_NODES: usize = 200_000;
 // Expanding a long namespace URI on many short names must not amplify a small packet without bound.
-pub(crate) const MAX_OPAQUE_NAME_BYTES: usize = 8 * 1024 * 1024;
+const MAX_OPAQUE_NAME_BYTES: usize = 8 * 1024 * 1024;
 
 /// Most text a converter's flattened property keys may add up to. Keys repeat their whole ancestor
 /// path (`parent/field`), so a document with a long nested name and a wide child fan-out otherwise
 /// retains its prefix once per property: node limits alone cannot bound that duplication.
 const MAX_KEY_BYTES: usize = 1 << 20;
 
-/// Names canonicalised by namespace URI (see [`NAMESPACES`]); conflicting foreign prefixes are opaque.
-pub(crate) fn canonical_name(qname: &str, scopes: &[Vec<(String, String)>], opaque_budget: &mut usize) -> Result<String, XmpError> {
-    canonical(qname, scopes, opaque_budget)
+/// Use the same namespace bindings and expansion budgets for extraction and lossless edits.
+pub(crate) struct XmpNames {
+    scopes: Vec<HashMap<String, String>>,
+    remaining: usize,
+    opaque_budget: usize,
 }
 
-fn canonical(qname: &str, scopes: &[Vec<(String, String)>], opaque_budget: &mut usize) -> Result<String, XmpError> {
+impl XmpNames {
+    pub(crate) fn new() -> Self {
+        Self { scopes: Vec::new(), remaining: MAX_NODES, opaque_budget: MAX_OPAQUE_NAME_BYTES }
+    }
+
+    pub(crate) fn start(&mut self, name: &str, attrs: &[(String, String)]) -> Result<String, XmpError> {
+        self.remaining = self.remaining.checked_sub(1).ok_or(XmpError::TooComplex)?;
+        let mut scope = HashMap::new();
+        for (key, value) in attrs {
+            if key == "xmlns" {
+                scope.insert(String::new(), value.clone());
+            } else if let Some(prefix) = key.strip_prefix("xmlns:") {
+                scope.insert(prefix.to_string(), value.clone());
+            }
+        }
+        self.scopes.push(scope);
+        canonical(name, &self.scopes, &mut self.opaque_budget)
+    }
+
+    pub(crate) fn attribute(&mut self, key: String) -> Result<String, XmpError> {
+        // The default namespace applies only to element names.
+        if !key.contains(':') || key.starts_with("xmlns:") {
+            return Ok(key);
+        }
+        canonical(&key, &self.scopes, &mut self.opaque_budget)
+    }
+
+    pub(crate) fn end(&mut self) {
+        self.scopes.pop();
+    }
+}
+
+fn canonical(qname: &str, scopes: &[HashMap<String, String>], opaque_budget: &mut usize) -> Result<String, XmpError> {
     let (prefix, local) = qname.split_once(':').unwrap_or(("", qname));
     if prefix == "xml" || prefix == "xmlns" {
         return Ok(qname.to_string());
     }
-    let uri = scopes.iter().rev().flat_map(|s| s.iter().rev()).find(|(p, _)| p == prefix).map(|(_, u)| u.as_str());
+    let uri = scopes.iter().rev().find_map(|scope| scope.get(prefix)).map(String::as_str);
     Ok(match uri {
         Some(u) => match NAMESPACES.iter().find(|(_, nu)| *nu == u) {
             Some((p, _)) => format!("{p}:{local}"),
@@ -216,46 +249,38 @@ fn escape(s: &str) -> String {
     if text.contains(['"', '\'']) { text.replace('"', "&quot;").replace('\'', "&apos;") } else { text }
 }
 
-fn parse_tree(s: &str) -> Result<Node, XmpError> {
-    // Metadata extraction tolerates partial packets. The lossless merge path
-    // separately validates the source and retains its exact attribute bytes.
-    let options = Options {
+pub(crate) fn xmp_options() -> Options<'static> {
+    Options {
         unknown_entity: UnknownEntity::Literal,
         limits: Limits { max_depth: MAX_DEPTH, max_attrs: 250_000, ..Limits::DEFAULT },
         ..Options::default()
-    };
-    let mut reader = options.events(s.as_bytes());
+    }
+}
+
+pub(crate) fn xml_error(error: nodalia_xml::Error) -> XmpError {
+    if error.is_limit() { XmpError::TooComplex } else { XmpError::Xml(error.to_string()) }
+}
+
+fn parse_tree(s: &str) -> Result<Node, XmpError> {
+    // Extraction tolerates partial metadata. Merging opts into strict validation.
+    let mut reader = xmp_options().events(s.as_bytes());
     let mut stack: Vec<Node> = vec![Node { name: "#root".into(), ..Default::default() }];
-    let mut scopes: Vec<Vec<(String, String)>> = vec![vec![("xml".into(), "http://www.w3.org/XML/1998/namespace".into())]];
-    let mut count = 0usize;
-    let mut opaque_budget = MAX_OPAQUE_NAME_BYTES;
-    while let Some(event) = reader.next().map_err(|e| if e.is_limit() { XmpError::TooComplex } else { XmpError::Xml(e.to_string()) })? {
+    let mut names = XmpNames::new();
+    while let Some(event) = reader.next().map_err(xml_error)? {
         match event {
             Event::Start { name, attrs } => {
-                count += 1;
-                if count > MAX_NODES {
-                    return Err(XmpError::TooComplex);
-                }
-                let mut scope = Vec::new();
-                let mut raw_attrs = Vec::new();
-                for (k, v) in attrs {
-                    if k == "xmlns" {
-                        scope.push((String::new(), v));
-                    } else if let Some(p) = k.strip_prefix("xmlns:") {
-                        scope.push((p.to_string(), v));
-                    } else {
-                        raw_attrs.push((k, v));
+                let name = names.start(&name, &attrs)?;
+                let mut node = Node { name, ..Node::default() };
+                for (key, value) in attrs {
+                    if key != "xmlns" && !key.starts_with("xmlns:") {
+                        node.attrs.push((names.attribute(key)?, value));
                     }
                 }
-                scopes.push(scope);
-                let name = canonical(&name, &scopes, &mut opaque_budget)?;
-                let attrs =
-                    raw_attrs.into_iter().map(|(k, v)| Ok((canonical(&k, &scopes, &mut opaque_budget)?, v))).collect::<Result<_, XmpError>>()?;
-                stack.push(Node { name, attrs, ..Default::default() });
+                stack.push(node);
             }
             Event::End { .. } if stack.len() > 1 => {
                 let Some(n) = stack.pop() else { return Err(XmpError::Xml("end tag without an open element".into())) };
-                scopes.pop();
+                names.end();
                 if let Some(parent) = stack.last_mut() {
                     parent.children.push(n);
                 }
@@ -277,8 +302,9 @@ fn parse_tree(s: &str) -> Result<Node, XmpError> {
     stack.pop().ok_or_else(|| XmpError::Xml("xmp packet without a root element".into()))
 }
 
-fn is_rdf_meta_attr(k: &str) -> bool {
-    matches!(k, "rdf:about" | "rdf:ID" | "rdf:nodeID" | "xml:lang" | "rdf:parseType" | "rdf:resource" | "rdf:datatype") || k.starts_with("xmlns")
+pub(crate) fn is_rdf_meta_attr(k: &str) -> bool {
+    matches!(k, "xmlns" | "rdf:about" | "rdf:ID" | "rdf:nodeID" | "xml:lang" | "rdf:parseType" | "rdf:resource" | "rdf:datatype")
+        || k.starts_with("xmlns:")
 }
 
 fn collect_description(d: &Node, prefix: &str, props: &mut BTreeMap<String, Vec<String>>, budget: &mut usize) {

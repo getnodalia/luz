@@ -19,11 +19,12 @@
 //! by the removals is dropped, so repeated saves don't accumulate. The result is checked by
 //! parsing it again: every written property must read back as in the fresh packet.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::BTreeSet;
+use std::ops::Range;
 
-use quick_xml::events::Event;
+use nodalia_xml::{Doctype, Event, Options};
 
-use crate::xmp::{MAX_OPAQUE_NAME_BYTES, XmpError, canonical_name, parse_xmp, unescape_attr};
+use crate::xmp::{XmpError, XmpNames, is_rdf_meta_attr, parse_xmp, xml_error, xmp_options};
 
 /// Which properties [`merge_xmp`] takes from the fresh packet. Names are canonical
 /// `prefix:name` (prefixes as [`crate::parse_xmp`] reports them); `prefix:*` is a whole namespace.
@@ -44,10 +45,9 @@ fn listed(list: &[&str], name: &str) -> bool {
 
 #[derive(Debug)]
 struct Attr {
-    raw: String,
     name: String,
-    /// The value as written (still escaped).
-    value: String,
+    /// From the original name through the closing quote, without surrounding whitespace.
+    span: Range<usize>,
 }
 
 #[derive(Debug)]
@@ -60,13 +60,11 @@ struct Prop {
 #[derive(Debug, Default)]
 struct Desc {
     tag_start: usize,
-    tag_end: usize,
-    /// The element name as written (`rdf:Description`, or another prefix for the RDF namespace).
-    raw_name: String,
-    empty: bool,
+    /// A comment, instruction or other content survives even if we clear the last property.
+    keep_content: bool,
     attrs: Vec<Attr>,
     props: Vec<Prop>,
-    /// The end of `</rdf:Description>` (`tag_end` when self-closing).
+    /// Just past the closing tag (the start tag itself for a self-closing description).
     end: usize,
 }
 
@@ -84,104 +82,81 @@ enum Kind {
     Prop { desc: usize, start: usize, name: String },
 }
 
-fn is_meta_attr(name: &str) -> bool {
-    name.starts_with("xmlns")
-        || matches!(name, "rdf:about" | "rdf:ID" | "rdf:nodeID" | "xml:lang" | "rdf:parseType" | "rdf:resource" | "rdf:datatype")
-}
+impl Scan {
+    fn description(
+        &mut self,
+        start: usize,
+        attrs: Vec<(String, String)>,
+        mut ranges: impl Iterator<Item = Range<usize>>,
+        names: &mut XmpNames,
+    ) -> Result<Kind, XmpError> {
+        let mut desc = Desc { tag_start: start, ..Desc::default() };
+        for (key, _) in attrs {
+            let span = ranges.next().ok_or_else(|| XmpError::Xml("missing attribute span".into()))?;
+            desc.attrs.push(Attr { name: names.attribute(key)?, span });
+        }
+        let index = self.descs.len();
+        self.descs.push(desc);
+        Ok(Kind::Desc(index))
+    }
 
-fn pos(r: &quick_xml::Reader<&[u8]>) -> usize {
-    usize::try_from(r.buffer_position()).unwrap_or(usize::MAX)
+    fn close(&mut self, kind: Kind, span: Range<usize>) {
+        match kind {
+            Kind::Prop { desc, start, name } => {
+                if let Some(d) = self.descs.get_mut(desc) {
+                    d.props.push(Prop { name, start, end: span.end });
+                }
+            }
+            Kind::Desc(i) => {
+                if let Some(d) = self.descs.get_mut(i) {
+                    d.end = span.end;
+                }
+            }
+            Kind::Rdf => self.rdf_close = Some(span.start),
+            Kind::Other => {}
+        }
+    }
 }
 
 /// Locate the descriptions, their top-level properties and `</rdf:RDF>` in a packet.
+/// Every start gets an end event, including empty elements which reuse their start span.
 fn scan(s: &str) -> Result<Scan, XmpError> {
-    let mut reader = quick_xml::Reader::from_reader(s.as_bytes());
-    reader.config_mut().check_end_names = true;
+    let options = Options { doctype: Doctype::Reject, ..xmp_options().strict() };
+    let mut reader = options.events(s.as_bytes());
     let mut out = Scan::default();
-    let mut stack: Vec<Kind> = Vec::new();
-    let mut scopes: Vec<Vec<(String, String)>> = vec![vec![("xml".into(), "http://www.w3.org/XML/1998/namespace".into())]];
-    let mut count = 0usize;
-    let mut opaque_budget = MAX_OPAQUE_NAME_BYTES;
-    loop {
-        let before = pos(&reader);
-        let ev = reader.read_event().map_err(|e| XmpError::Xml(e.to_string()))?;
-        let after = pos(&reader);
-        match ev {
-            Event::Start(ref e) | Event::Empty(ref e) => {
-                count += 1;
-                if count > 200_000 || stack.len() > 64 {
-                    return Err(XmpError::TooComplex);
-                }
-                let empty = matches!(ev, Event::Empty(_));
-                let mut scope = Vec::new();
-                let mut raw_attrs = Vec::new();
-                // repeated names are refused with a set, in linear time (quick-xml's own check is quadratic)
-                let mut seen = HashSet::new();
-                for a in e.attributes().with_checks(false) {
-                    let a = a.map_err(|e| XmpError::Xml(e.to_string()))?;
-                    let k = String::from_utf8_lossy(a.key.as_ref()).into_owned();
-                    if !seen.insert(k.clone()) {
-                        return Err(XmpError::Xml(format!("repeated attribute {k}")));
-                    }
-                    let v = String::from_utf8_lossy(&a.value).into_owned();
-                    if k == "xmlns" {
-                        scope.push((String::new(), unescape_attr(&v)));
-                    } else if let Some(p) = k.strip_prefix("xmlns:") {
-                        scope.push((p.to_string(), unescape_attr(&v)));
-                    }
-                    raw_attrs.push((k, v));
-                }
-                scopes.push(scope);
-                let raw_name = String::from_utf8_lossy(e.name().as_ref()).into_owned();
-                let name = canonical_name(&raw_name, &scopes, &mut opaque_budget)?;
+    let mut stack = Vec::new();
+    let mut names = XmpNames::new();
+    let mut found_rdf = false;
+    while let Some(event) = reader.next().map_err(xml_error)? {
+        let span = reader.span();
+        match event {
+            Event::Start { name, attrs } => {
+                let name = names.start(&name, &attrs)?;
                 let kind = match stack.last() {
-                    Some(Kind::Rdf) if name == "rdf:Description" => {
-                        let attrs = raw_attrs
-                            .into_iter()
-                            .map(|(raw, value)| Ok(Attr { name: canonical_name(&raw, &scopes, &mut opaque_budget)?, raw, value }))
-                            .collect::<Result<_, XmpError>>()?;
-                        out.descs.push(Desc { tag_start: before, tag_end: after, raw_name, empty, attrs, props: Vec::new(), end: after });
-                        Kind::Desc(out.descs.len() - 1)
+                    Some(Kind::Rdf) if name == "rdf:Description" => out.description(span.start, attrs, reader.attribute_spans(), &mut names)?,
+                    Some(Kind::Desc(i)) => Kind::Prop { desc: *i, start: span.start, name },
+                    _ if name == "rdf:RDF" && !found_rdf && s.get(span).is_some_and(|tag| !tag.ends_with("/>")) => {
+                        found_rdf = true;
+                        Kind::Rdf
                     }
-                    Some(Kind::Desc(i)) => Kind::Prop { desc: *i, start: before, name },
-                    _ if name == "rdf:RDF" && out.rdf_close.is_none() => Kind::Rdf,
                     _ => Kind::Other,
                 };
-                if empty {
-                    scopes.pop();
-                    if let Kind::Prop { desc, start, name } = kind
-                        && let Some(d) = out.descs.get_mut(desc)
-                    {
-                        d.props.push(Prop { name, start, end: after });
-                    }
-                } else {
-                    stack.push(kind);
+                stack.push(kind);
+            }
+            Event::End { .. } => {
+                names.end();
+                let kind = stack.pop().ok_or_else(|| XmpError::Xml("unbalanced end tag".into()))?;
+                out.close(kind, span);
+            }
+            Event::Text(text) if text.chars().all(|c| matches!(c, ' ' | '\t' | '\r' | '\n')) => {}
+            _ => {
+                if let Some(Kind::Desc(i)) = stack.last()
+                    && let Some(d) = out.descs.get_mut(*i)
+                {
+                    d.keep_content = true;
                 }
             }
-            Event::End(_) => {
-                scopes.pop();
-                match stack.pop() {
-                    Some(Kind::Prop { desc, start, name }) => {
-                        if let Some(d) = out.descs.get_mut(desc) {
-                            d.props.push(Prop { name, start, end: after });
-                        }
-                    }
-                    Some(Kind::Desc(i)) => {
-                        if let Some(d) = out.descs.get_mut(i) {
-                            d.end = after;
-                        }
-                    }
-                    Some(Kind::Rdf) => out.rdf_close = out.rdf_close.or(Some(before)),
-                    Some(Kind::Other) => {}
-                    None => return Err(XmpError::Xml("unbalanced end tag".into())),
-                }
-            }
-            Event::Eof => break,
-            _ => {}
         }
-    }
-    if !stack.is_empty() {
-        return Err(XmpError::Xml("unclosed element".into()));
     }
     Ok(out)
 }
@@ -220,27 +195,24 @@ pub fn merge_xmp(existing: &str, fresh: &str, rules: MergeRules) -> Result<Strin
     let remove = |name: &str| listed(rules.owned, name) || (listed(rules.owned_if_present, name) && fresh_names.contains(name));
     let write = |name: &str| listed(rules.owned, name) || listed(rules.owned_if_present, name);
 
-    // edits on `old`: (start, end, replacement), applied back to front
+    // Non-overlapping edits in source order, applied in a single pass.
     let mut edits: Vec<(usize, usize, String)> = Vec::new();
     for d in &ex.descs {
-        let gone_attrs: Vec<&Attr> = d.attrs.iter().filter(|a| !is_meta_attr(&a.name) && remove(&a.name)).collect();
+        let gone_attrs: Vec<&Attr> = d.attrs.iter().filter(|a| !is_rdf_meta_attr(&a.name) && remove(&a.name)).collect();
         let gone_props: Vec<&Prop> = d.props.iter().filter(|p| remove(&p.name)).collect();
         if gone_attrs.is_empty() && gone_props.is_empty() {
             continue;
         }
-        let attrs_left = d.attrs.iter().any(|a| !is_meta_attr(&a.name) && !remove(&a.name));
-        if !attrs_left && gone_props.len() == d.props.len() {
+        let attrs_left = d.attrs.iter().any(|a| !is_rdf_meta_attr(&a.name) && !remove(&a.name));
+        if !d.keep_content && !attrs_left && gone_props.len() == d.props.len() {
             // nothing of its own left: drop the whole description
             edits.push((line_start(old, d.tag_start), d.end, String::new()));
             continue;
         }
-        if !gone_attrs.is_empty() {
-            let mut tag = format!("<{}", d.raw_name);
-            for a in d.attrs.iter().filter(|a| is_meta_attr(&a.name) || !remove(&a.name)) {
-                tag.push_str(&format!("\n    {}=\"{}\"", a.raw, a.value.replace('"', "&quot;")));
-            }
-            tag.push_str(if d.empty { "/>" } else { ">" });
-            edits.push((d.tag_start, d.tag_end, tag));
+        // Only remove owned byte ranges. Rebuilding the whole start tag changes
+        // unrelated attributes, including their whitespace and entity spellings.
+        for attr in gone_attrs {
+            edits.push((attr.span.start, attr.span.end, String::new()));
         }
         for p in gone_props {
             edits.push((line_start(old, p.start), p.end, String::new()));
@@ -248,8 +220,10 @@ pub fn merge_xmp(existing: &str, fresh: &str, rules: MergeRules) -> Result<Strin
     }
     // the new description: its own namespace declarations, the properties to write
     let mut block = String::from("\n  <rdf:Description rdf:about=\"\"\n    xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"");
-    for a in fresh_desc.attrs.iter().filter(|a| a.raw.starts_with("xmlns:") && a.raw != "xmlns:rdf") {
-        block.push_str(&format!("\n    {}=\"{}\"", a.raw, a.value));
+    for a in fresh_desc.attrs.iter().filter(|a| a.name.starts_with("xmlns:") && a.name != "xmlns:rdf") {
+        let declaration = fresh.get(a.span.clone()).ok_or_else(|| XmpError::Xml("bad namespace span".into()))?;
+        block.push_str("\n    ");
+        block.push_str(declaration);
     }
     block.push('>');
     let mut written = 0;
@@ -267,7 +241,7 @@ pub fn merge_xmp(existing: &str, fresh: &str, rules: MergeRules) -> Result<Strin
     edits.sort_by_key(|e| (e.0, e.1));
     // overlapping edits can't happen (properties sit inside their description, which is either
     // dropped whole or edited piecewise), but never splice blindly
-    let mut out = String::with_capacity(old.len() + 4096);
+    let mut out = String::with_capacity(old.len().saturating_add(4096));
     out.push_str(bom);
     let mut at = 0;
     for (s, e, r) in &edits {
@@ -462,6 +436,53 @@ mod tests {
         let took = t.elapsed();
         assert_eq!(found.descs[0].attrs.len(), n + 2, "every attribute is read");
         assert!(took < std::time::Duration::from_secs(5), "{n} attributes took {took:?}");
+    }
+
+    #[test]
+    fn only_the_owned_attribute_bytes_are_removed() {
+        let start = "\u{feff}<r:RDF xmlns:r='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>\r\n";
+        let left = "<r:Description xmlns:v='urn:vendor' v:title \t= 'café > \"&#38;\"'  ";
+        let right = "\r\n\tv:edit='&#x31;' xmlns:a='http://ns.adobe.com/xap/1.0&#47;'/>";
+        let old = format!("{start}{left}a:Rating = '2'{right}</r:RDF>");
+        let new = fresh(4, &["é"]);
+        let out = merge_xmp(&old, &new, RULES).unwrap();
+        assert!(out.starts_with(&format!("{start}{left}{right}")));
+        assert_eq!(parse_xmp(&out).unwrap().metadata.rating, Some(4));
+        assert_eq!(merge_xmp(&out, &new, RULES).unwrap(), out);
+    }
+
+    #[test]
+    fn empty_properties_do_not_swallow_comments_or_processing_instructions() {
+        let base = "<r:RDF xmlns:r='http://www.w3.org/1999/02/22-rdf-syntax-ns#' xmlns:a='http://ns.adobe.com/xap/1.0/'>";
+        let preserved = "<!--saved by another editor--><?vendor ok?>";
+        let old = format!("{base}<r:Description><a:Label/>{preserved}<a:Rating>2</a:Rating></r:Description></r:RDF>");
+        let out = merge_xmp(&old, &fresh(5, &[]), RULES).unwrap();
+        assert!(out.contains(&format!("<r:Description>{preserved}</r:Description>")));
+        assert_eq!(parse_xmp(&out).unwrap().metadata.rating, Some(5));
+    }
+
+    #[test]
+    fn default_namespaces_do_not_claim_unprefixed_attributes() {
+        let base = "<r:RDF xmlns:r='http://www.w3.org/1999/02/22-rdf-syntax-ns#' xmlns='http://ns.adobe.com/xap/1.0/'>";
+        let old = format!("{base}<r:Description Rating='5'><Rating>3</Rating></r:Description></r:RDF>");
+        assert_eq!(parse_xmp(&old).unwrap().metadata.rating, Some(3));
+        let out = merge_xmp(&old, &fresh(4, &[]), RULES).unwrap();
+        assert!(out.contains("Rating='5'"));
+        assert!(!out.contains("<Rating>3</Rating>"));
+        assert_eq!(parse_xmp(&out).unwrap().metadata.rating, Some(4));
+    }
+
+    #[test]
+    fn merge_refuses_ambiguous_or_incomplete_attributes() {
+        for bad in [
+            "xmp:Rating='1'foo:key='2'",
+            "xmp:Rating='1' xmlns:a='http://ns.adobe.com/xap/1.0/' a:Rating='2'",
+            "xmp:Rating='1' foo:key",
+            "xmp:Rating='1' foo:other='&undefined;'",
+        ] {
+            let old = foreign().replace("xmp:Rating=\"2\"", bad);
+            assert!(merge_xmp(&old, &fresh(4, &[]), RULES).is_err(), "{bad}");
+        }
     }
 
     #[test]

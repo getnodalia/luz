@@ -408,12 +408,13 @@ pub fn font_definitions_with_chinese(craft: &'static [luz_engine::NodaliaFont], 
         mono_fallback.push(WEB_CHINESE_FONT.into());
     }
     mono.extend(mono_fallback);
+    nodalia_arco::install!(egui, fonts, UI);
     fonts
 }
 
 /// The font families used by this app instance, including the browser's separately loaded face.
 pub fn font_credits(chinese_loaded: bool) -> String {
-    let mut families = vec!["Inter"];
+    let mut families = vec!["Nodalia Arco", "Nodalia Arco Mono", "Nodalia Emoji", "Inter"];
     for f in luz_engine::NODALIA_FONTS {
         if !families.contains(&f.family) {
             families.push(f.family);
@@ -755,13 +756,15 @@ mod tests {
         let chinese = "nodalia-fonts Noto Sans CJK SC Regular";
         for (family, primary) in [(FontFamily::Proportional, "Inter"), (FontFamily::Name(FONT_SEMIBOLD.into()), "Inter-SemiBold")] {
             let names = definitions.families.get(&family).expect("UI font family");
-            assert_eq!(names.first().map(String::as_str), Some(primary));
-            assert_eq!(names.get(1), default_prop.first());
+            assert_eq!(names[0], if primary == "Inter" { "Nodalia-UI-Regular" } else { "Nodalia-UI-SemiBold" });
+            assert_eq!(names.get(1).map(String::as_str), Some(primary));
+            assert_eq!(names.get(2), default_prop.first());
             assert!(names.iter().position(|name| name == chinese).is_some_and(|position| position > default_prop.len()));
         }
         let mono = definitions.families.get(&FontFamily::Monospace).expect("monospace font family");
         let default_mono = defaults.families.get(&FontFamily::Monospace).expect("default monospace fonts");
-        assert_eq!(mono.first(), default_mono.first());
+        assert_eq!(mono[0], "Nodalia-UI-Mono");
+        assert_eq!(mono.get(1), default_mono.first());
         assert!(mono.iter().position(|name| name == chinese).is_some_and(|position| position >= default_mono.len()));
         set_language(Locale::En);
     }
@@ -785,8 +788,11 @@ mod tests {
         let default_count = FontDefinitions::default().families.get(&FontFamily::Proportional).map_or(0, Vec::len);
         for (family, primary) in [(FontFamily::Proportional, "Inter"), (FontFamily::Name(FONT_SEMIBOLD.into()), "Inter-SemiBold")] {
             let names = definitions.families.get(&family).expect("UI font family");
-            assert_eq!(names.first().map(String::as_str), Some(primary));
-            assert_eq!(names.get(1 + default_count).map(String::as_str), Some(WEB_CHINESE_FONT));
+            assert_eq!(names[0], if primary == "Inter" { "Nodalia-UI-Regular" } else { "Nodalia-UI-SemiBold" });
+            assert_eq!(names.get(1).map(String::as_str), Some(primary));
+            let original: Vec<_> = names.iter().filter(|n| n.as_str() != nodalia_arco::EMOJI_NAME).collect();
+            assert_eq!(original.len() + 1, names.len());
+            assert_eq!(original.get(2 + default_count).map(|name| name.as_str()), Some(WEB_CHINESE_FONT));
         }
         assert!(definitions.families.get(&FontFamily::Monospace).is_some_and(|names| names.contains(&WEB_CHINESE_FONT.to_string())));
 
@@ -806,8 +812,10 @@ mod tests {
         set_language(Locale::Ja);
         let japanese = font_definitions_with_chinese(JAPANESE, Some(&chinese));
         let names = japanese.families.get(&FontFamily::Proportional).expect("proportional fonts");
-        assert_eq!(names.get(1 + default_count).map(String::as_str), Some("nodalia-fonts BIZ UDPGothic Regular"));
-        assert_eq!(names.get(2 + default_count).map(String::as_str), Some(WEB_CHINESE_FONT));
+        let original: Vec<_> = names.iter().filter(|n| n.as_str() != nodalia_arco::EMOJI_NAME).collect();
+        assert_eq!(original.len() + 1, names.len());
+        assert_eq!(original.get(2 + default_count).map(|name| name.as_str()), Some("nodalia-fonts BIZ UDPGothic Regular"));
+        assert_eq!(original.get(3 + default_count).map(|name| name.as_str()), Some(WEB_CHINESE_FONT));
         set_language(Locale::En);
     }
 
@@ -926,12 +934,14 @@ mod tests {
             // When the UI builds its fonts
             let definitions = font_definitions(craft);
             // Then no face is drawn at another weight than its file has, and the strong family
-            // holds what the regular one does after Inter
+            // holds what the regular one does after the Arco and Inter weights
             assert!(definitions.font_data.values().all(|data| data.tweak.coords == egui::epaint::text::VariationCoords::default()));
             let regular = definitions.families.get(&FontFamily::Proportional).expect("regular family");
             let strong = definitions.families.get(&semibold_family()).expect("strong family");
-            assert_eq!(regular.get(1..), strong.get(1..));
-            assert_eq!(definitions.font_data.len(), FontDefinitions::default().font_data.len() + 2 + craft.len());
+            assert_eq!(&regular[..2], ["Nodalia-UI-Regular", "Inter"]);
+            assert_eq!(&strong[..2], ["Nodalia-UI-SemiBold", "Inter-SemiBold"]);
+            assert_eq!(regular.get(2..), strong.get(2..));
+            assert_eq!(definitions.font_data.len(), FontDefinitions::default().font_data.len() + 3 + 2 + 1 + craft.len());
         }
     }
 }

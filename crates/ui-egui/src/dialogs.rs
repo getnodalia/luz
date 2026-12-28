@@ -309,6 +309,11 @@ pub fn show(app: &mut LuzApp, ctx: &egui::Context, blocked: bool) {
             _ => 380.0,
         })
         .show(ctx, |ui| {
+            // Keep the nine-format sheet at its design width even when a font has narrower labels.
+            if matches!(dlg, Dialog::Export { .. }) {
+                let outer = (screen.width() - 2.0 * DIALOG_SCREEN_MARGIN).clamp(0.0, 615.0);
+                ui.set_min_width((outer - frame.total_margin().sum().x).max(0.0));
+            }
             // Disabled, not skipped: the dialog keeps its layout and state, but a raw event in the
             // first prompt frame cannot toggle a checkbox or press a button underneath it. The
             // blocking library window gets the same treatment: it owns input while it is on screen,

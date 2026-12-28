@@ -930,12 +930,14 @@ mod tests {
             // When the UI builds its fonts
             let definitions = font_definitions(craft);
             // Then no face is drawn at another weight than its file has, and the strong family
-            // holds what the regular one does after Inter
+            // holds what the regular one does after the Arco and Inter weights
             assert!(definitions.font_data.values().all(|data| data.tweak.coords == egui::epaint::text::VariationCoords::default()));
             let regular = definitions.families.get(&FontFamily::Proportional).expect("regular family");
             let strong = definitions.families.get(&semibold_family()).expect("strong family");
-            assert_eq!(regular.get(1..), strong.get(1..));
-            assert_eq!(definitions.font_data.len(), FontDefinitions::default().font_data.len() + 2 + craft.len());
+            assert_eq!(&regular[..2], ["Nodalia-UI-Regular", "Inter"]);
+            assert_eq!(&strong[..2], ["Nodalia-UI-SemiBold", "Inter-SemiBold"]);
+            assert_eq!(regular.get(2..), strong.get(2..));
+            assert_eq!(definitions.font_data.len(), FontDefinitions::default().font_data.len() + 5 + 2 + craft.len());
         }
     }
 }

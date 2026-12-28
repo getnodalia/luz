@@ -937,7 +937,7 @@ mod tests {
             assert_eq!(&regular[..2], ["Nodalia-UI-Regular", "Inter"]);
             assert_eq!(&strong[..2], ["Nodalia-UI-SemiBold", "Inter-SemiBold"]);
             assert_eq!(regular.get(2..), strong.get(2..));
-            assert_eq!(definitions.font_data.len(), FontDefinitions::default().font_data.len() + 5 + 2 + craft.len());
+            assert_eq!(definitions.font_data.len(), FontDefinitions::default().font_data.len() + 3 + 2 + craft.len());
         }
     }
 }

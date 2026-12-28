@@ -4518,14 +4518,6 @@ source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c9
 
 [[package]]
 name = "nodalia-fonts-build"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=1dee88b886156b2c81a104b6a43820135b26ae7a#1dee88b886156b2c81a104b6a43820135b26ae7a"
-dependencies = [
- "nodalia-fonts-build 1.0.0",
-]
-
-[[package]]
-name = "nodalia-fonts-build"
 version = "1.0.0"
 source = "git+https://github.com/getnodalia/foundation?rev=98a42a44e8260daa522c950fb3f2a79a62761b12#98a42a44e8260daa522c950fb3f2a79a62761b12"
 
@@ -4536,14 +4528,6 @@ source = "git+https://github.com/getnodalia/nodalia-design?rev=fa9f561bd22930a4f
 dependencies = [
  "serde",
  "zbus",
-]
-
-[[package]]
-name = "nodalia-i18n"
-version = "0.1.0"
-source = "git+https://github.com/getnodalia/nodalia-design?rev=1dee88b886156b2c81a104b6a43820135b26ae7a#1dee88b886156b2c81a104b6a43820135b26ae7a"
-dependencies = [
- "nodalia-i18n 1.0.0",
 ]
 
 [[package]]
@@ -4618,14 +4602,14 @@ dependencies = [
 [[package]]
 name = "nodalia-ui"
 version = "0.1.0"
-source = "git+https://github.com/getnodalia/foundation?rev=6a35cec83c84a4bf75caf1c62bd61070e2123957#6a35cec83c84a4bf75caf1c62bd61070e2123957"
+source = "git+https://github.com/getnodalia/foundation?rev=96739bb6bb10250d24f6ec0ed292a3c6d30c6e92#96739bb6bb10250d24f6ec0ed292a3c6d30c6e92"
 dependencies = [
  "egui",
  "epaint",
  "js-sys",
  "log",
- "nodalia-fonts-build 0.1.0",
- "nodalia-i18n 0.1.0",
+ "nodalia-fonts-build",
+ "nodalia-i18n",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",

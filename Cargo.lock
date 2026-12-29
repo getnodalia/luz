@@ -3954,6 +3954,7 @@ name = "luz-geocode"
 version = "0.9.0"
 dependencies = [
  "miniz_oxide 0.9.1",
+ "nodalia-deflate",
  "nodalia-inflate",
  "serde",
 ]

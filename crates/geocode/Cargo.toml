@@ -9,6 +9,7 @@ description = "Luz offline reverse geocoding: GPS position to sublocation / city
 workspace = true
 
 [dependencies]
+nodalia-deflate = { workspace = true }
 nodalia-inflate = { workspace = true }
 serde = { workspace = true }
 

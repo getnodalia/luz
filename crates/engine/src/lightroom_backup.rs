@@ -12,7 +12,7 @@
 //!
 //! Written from the ZIP application note (PKWARE APPNOTE.TXT 6.3: end of central directory,
 //! ZIP64 end record and locator, central directory headers, local headers, the ZIP64 extra field
-//! 0x0001) and RFC 1951 (deflate, inflated by `miniz_oxide`); no third-party zip code was used.
+//! 0x0001) and RFC 1951 (deflate, inflated by Foundation); no third-party zip code was used.
 //! Every size and offset comes from the file and is checked before use.
 
 use std::fs::File;
@@ -276,67 +276,45 @@ pub fn extract(zip: &Path, root: &Path, cancel: &AtomicBool) -> Result<Extracted
     // created new: a file or a link already in its place is an error, never written through
     let file = std::fs::OpenOptions::new().write(true).create_new(true).open(&out.catalog).map_err(|e| format!("{}: {e}", out.catalog.display()))?;
     let mut writer = std::io::BufWriter::with_capacity(CHUNK, file);
-    let mut crc = crc32fast::Hasher::new();
+    let mut crc = 0u32;
     let mut written = 0u64;
-    let mut write = |bytes: &[u8], written: &mut u64| -> Result<(), String> {
-        *written = written.saturating_add(bytes.len() as u64);
-        if *written > entry.size {
-            return Err("damaged zip (the catalog is longer than the zip says)".into());
-        }
-        crc.update(bytes);
-        writer.write_all(bytes).map_err(|e| format!("writing {}: {e}", out.catalog.display()))
-    };
-    let mut buf = vec![0u8; CHUNK];
-    match entry.method {
-        0 => loop {
+    let mut copy = |reader: &mut dyn Read| -> Result<(), String> {
+        let mut buf = vec![0u8; 64 * 1024];
+        loop {
             if cancel.load(Ordering::Relaxed) {
                 return Err("cancelled".into());
             }
-            let n = input.read(&mut buf).map_err(|e| e.to_string())?;
+            let n = reader.read(&mut buf).map_err(|e| format!("damaged zip (catalog data: {e})"))?;
             if n == 0 {
-                break;
+                return Ok(());
             }
-            write(buf.get(..n).unwrap_or_default(), &mut written)?;
-        },
+            written = written.saturating_add(n as u64);
+            if written > entry.size {
+                return Err("damaged zip (the catalog is longer than the zip says)".into());
+            }
+            let chunk = buf.get(..n).ok_or("damaged zip (invalid read size)")?;
+            crc = nodalia_inflate::extend_crc32(crc, chunk);
+            writer.write_all(chunk).map_err(|e| format!("writing {}: {e}", out.catalog.display()))?;
+        }
+    };
+    match entry.method {
+        0 => copy(&mut input)?,
         8 => {
-            use miniz_oxide::inflate::stream::{InflateState, inflate};
-            use miniz_oxide::{DataFormat, MZFlush, MZStatus};
-            let mut state = InflateState::new_boxed(DataFormat::Raw);
-            let mut out_buf = vec![0u8; CHUNK];
-            let (mut start, mut end) = (0usize, 0usize);
-            loop {
-                if cancel.load(Ordering::Relaxed) {
-                    return Err("cancelled".into());
-                }
-                if start == end {
-                    end = input.read(&mut buf).map_err(|e| e.to_string())?;
-                    start = 0;
-                }
-                let flush = if end == 0 { MZFlush::Finish } else { MZFlush::None };
-                let r = inflate(&mut state, buf.get(start..end).unwrap_or_default(), &mut out_buf, flush);
-                start = start.saturating_add(r.bytes_consumed).min(end);
-                write(out_buf.get(..r.bytes_written).unwrap_or_default(), &mut written)?;
-                match r.status {
-                    Ok(MZStatus::StreamEnd) => break,
-                    Ok(_) => {}
-                    // no progress with all input given: the stream is cut short
-                    Err(miniz_oxide::MZError::Buf) if end == 0 && r.bytes_written == 0 => return Err("damaged zip (the catalog is cut short)".into()),
-                    Err(miniz_oxide::MZError::Buf) => {}
-                    Err(e) => return Err(format!("damaged zip (deflate: {e:?})")),
-                }
-                if r.bytes_consumed == 0 && r.bytes_written == 0 && start < end {
-                    return Err("damaged zip (the catalog's data does not inflate)".into());
-                }
-            }
+            let mut reader = nodalia_inflate::DeflateDecoder::new(&mut input);
+            copy(&mut reader)?;
+            reader.finish_exact().map_err(|e| format!("damaged zip (deflate: {e})"))?;
         }
         m => return Err(format!("this zip uses compression method {m}, which Luz does not read; unzip it and import the .lrcat")),
+    }
+    if input.limit() != 0 {
+        return Err("damaged zip (the catalog is cut short)".into());
     }
     writer.flush().map_err(|e| format!("writing {}: {e}", out.catalog.display()))?;
     drop(writer);
     if written != entry.size {
         return Err("damaged zip (the catalog is shorter than the zip says)".into());
     }
-    if crc.finalize() != entry.crc {
+    if crc != entry.crc {
         return Err("damaged zip (the catalog's checksum does not match)".into());
     }
     Ok(out)
@@ -493,6 +471,24 @@ pub(crate) mod tests {
         std::fs::write(dir.join("x.zip"), &good).unwrap();
         assert!(extract(&dir.join("x.zip"), &root, &AtomicBool::new(true)).is_err(), "cancel stops");
         assert!(leftovers(&root).is_empty(), "cancel cleans up");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn catalog_deflate_must_end_at_the_declared_boundary() {
+        let dir = temp("member-boundary");
+        let path = dir.join("x.zip");
+        let root = dir.join("tmp");
+        let bytes = zip(&[("Cat.lrcat", &[7u8; 65_537])], true, false);
+        let central = bytes.windows(4).rposition(|w| w == b"PK\x01\x02").unwrap();
+        let size = u32_at(&bytes, central + 20).unwrap();
+        for wrong in [size - 1, size + 1] {
+            let mut damaged = bytes.clone();
+            damaged[central + 20..central + 24].copy_from_slice(&wrong.to_le_bytes());
+            std::fs::write(&path, damaged).unwrap();
+            assert!(extract(&path, &root, &AtomicBool::new(false)).is_err());
+            assert!(leftovers(&root).is_empty());
+        }
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

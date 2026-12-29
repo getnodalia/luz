@@ -193,7 +193,7 @@ impl Writer {
 }
 
 fn deflate(data: &[u8]) -> Vec<u8> {
-    miniz_oxide::deflate::compress_to_vec_zlib(data, 6)
+    nodalia_zlib::compress(data, 6)
 }
 
 /// Write a document. Errors name the first page or image that can't be written.

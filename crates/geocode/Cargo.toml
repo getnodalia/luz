@@ -9,5 +9,8 @@ description = "Luz offline reverse geocoding: GPS position to sublocation / city
 workspace = true
 
 [dependencies]
-miniz_oxide = { workspace = true }
+nodalia-inflate = { workspace = true }
 serde = { workspace = true }
+
+[dev-dependencies]
+miniz_oxide = { workspace = true }

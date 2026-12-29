@@ -318,7 +318,7 @@ pub fn write_dng(raw: &RawImage, opts: &DngWriteOptions) -> Result<Vec<u8>> {
                         }
                         buf.extend_from_slice(&float_predict(&row, tile * cpp, bp, cpp));
                     }
-                    miniz_oxide::deflate::compress_to_vec_zlib(&buf, DEFLATE_LEVEL)
+                    nodalia_zlib::compress(&buf, DEFLATE_LEVEL)
                 })
                 .collect();
             ifd.set_image(ImageData::Tiles { tile_width: tile as u32, tile_height: tile as u32, tiles });
@@ -412,7 +412,7 @@ pub fn write_dng(raw: &RawImage, opts: &DngWriteOptions) -> Result<Vec<u8>> {
                                 }
                                 row.iter().for_each(|&x| opts.order.put_u16(&mut buf, x));
                             }
-                            miniz_oxide::deflate::compress_to_vec_zlib(&buf, DEFLATE_LEVEL)
+                            nodalia_zlib::compress(&buf, DEFLATE_LEVEL)
                         })
                         .collect();
                     ifd.set_image(ImageData::Tiles { tile_width: tile as u32, tile_height: tile as u32, tiles });

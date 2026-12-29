@@ -82,9 +82,13 @@ fn read_zip_limited(bytes: &[u8], max_entry: usize, max_total: usize) -> Result<
         let content = match method {
             0 if data.len() > limit => return Err(too_big()),
             0 => data.to_vec(),
-            8 => miniz_oxide::inflate::decompress_to_vec_with_limit(data, usize_.max(1).saturating_mul(2).saturating_add(1024).min(limit)).map_err(
-                |e| if matches!(e.status, miniz_oxide::inflate::TINFLStatus::HasMoreOutput) { too_big() } else { format!("{name}: {e:?}") },
-            )?,
+            8 => {
+                let cap = usize_.max(1).saturating_mul(2).saturating_add(1024).min(limit);
+                nodalia_inflate::read_deflate(data, cap as u64).map_err(|e| match e {
+                    nodalia_inflate::Error::Limit => too_big(),
+                    other => format!("{name}: {other}"),
+                })?
+            }
             m => return Err(format!("{name}: unsupported compression method {m}")),
         };
         total = total.saturating_add(content.len());

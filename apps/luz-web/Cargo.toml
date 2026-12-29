@@ -13,6 +13,7 @@ workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+nodalia-inflate = { workspace = true }
 luz-engine = { workspace = true }
 luz-ui-egui = { workspace = true }
 luz-codecs = { workspace = true }
@@ -21,7 +22,6 @@ luz-preview = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }
-crc32fast = { workspace = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 eframe = { workspace = true, features = ["default_fonts", "glow"] }
@@ -83,6 +83,7 @@ web-sys = { workspace = true, features = [
 heif = ["luz-codecs/heif"]
 
 [dev-dependencies]
+crc32fast = { workspace = true }
 egui = { workspace = true }
 luz-color = { workspace = true }
 luz-raw = { workspace = true }

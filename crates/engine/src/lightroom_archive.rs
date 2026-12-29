@@ -12,11 +12,6 @@ use std::fs::{self, File};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
-use miniz_oxide::deflate::{
-    core::{CompressorOxide, create_comp_flags_from_zip_params},
-    stream::deflate,
-};
-use miniz_oxide::{MZFlush, MZStatus};
 use serde::ser::{Serialize, SerializeMap, SerializeSeq, SerializeStruct, Serializer};
 use serde_json::Value;
 
@@ -257,47 +252,19 @@ fn limit_error() -> io::Error {
 
 struct ZlibWriter<'a, 'b> {
     sink: &'a mut BoundedWriter<'b>,
-    compressor: CompressorOxide,
+    compressor: nodalia_zlib::Encoder,
+    output: Vec<u8>,
     plain: u64,
 }
 
 impl<'a, 'b> ZlibWriter<'a, 'b> {
     fn new(sink: &'a mut BoundedWriter<'b>) -> ZlibWriter<'a, 'b> {
-        let flags = create_comp_flags_from_zip_params(6, 15, 0);
-        ZlibWriter { sink, compressor: CompressorOxide::new(flags), plain: 0 }
+        ZlibWriter { sink, compressor: nodalia_zlib::Encoder::new(6), output: Vec::new(), plain: 0 }
     }
 
-    fn run(&mut self, input: &[u8], flush: MZFlush) -> io::Result<()> {
-        let mut rest = input;
-        loop {
-            let mut output = [0u8; IO_BUFFER];
-            let result = deflate(&mut self.compressor, rest, &mut output, flush);
-            self.sink.write_all(&output[..result.bytes_written])?;
-            match result.status {
-                Ok(MZStatus::StreamEnd) => return Ok(()),
-                Ok(MZStatus::Ok) => {
-                    let consumed = result.bytes_consumed;
-                    if consumed > rest.len() {
-                        return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid compressor progress"));
-                    }
-                    rest = &rest[consumed..];
-                    if rest.is_empty() && flush == MZFlush::None {
-                        return Ok(());
-                    }
-                    if consumed == 0 && result.bytes_written == 0 {
-                        return Err(io::Error::new(io::ErrorKind::InvalidData, "compressor made no progress"));
-                    }
-                }
-                Ok(status) => {
-                    return Err(io::Error::new(io::ErrorKind::InvalidData, format!("unsupported compressor status: {status:?}")));
-                }
-                Err(error) => return Err(io::Error::new(io::ErrorKind::InvalidData, format!("compression failed: {error:?}"))),
-            }
-        }
-    }
-
-    fn finish(&mut self) -> io::Result<()> {
-        self.run(&[], MZFlush::Finish)
+    fn finish(mut self) -> io::Result<()> {
+        self.compressor.finish(&mut self.output);
+        self.sink.write_all(&self.output)
     }
 }
 
@@ -310,7 +277,14 @@ impl Write for ZlibWriter<'_, '_> {
         if next > MAX_ARCHIVE_BYTES {
             return Err(limit_error());
         }
-        self.run(bytes, MZFlush::None)?;
+        // Drain complete blocks even when Serde supplies a single very large string.
+        for chunk in bytes.chunks(IO_BUFFER) {
+            self.compressor.push(&mut self.output, chunk);
+            if !self.output.is_empty() {
+                self.sink.write_all(&self.output)?;
+                self.output.clear();
+            }
+        }
         self.plain = next;
         Ok(bytes.len())
     }
@@ -507,6 +481,24 @@ mod tests {
     use super::*;
     use crate::lightroom_catalog::{CatalogImport, CatalogPhoto};
     use std::sync::atomic::{AtomicU64, Ordering};
+
+    #[test]
+    fn streamed_archive_is_compatible_across_many_blocks_and_enforces_both_limits() {
+        let input: Vec<u8> = (0..196_613).map(|i| (i * 13 + i / 251) as u8).collect();
+        let mut bytes = Vec::new();
+        let mut sink = BoundedWriter { inner: &mut bytes, total: 0 };
+        let mut writer = ZlibWriter::new(&mut sink);
+        writer.write_all(&input[..3]).unwrap();
+        writer.write_all(&input[3..]).unwrap();
+        writer.finish().unwrap();
+        assert_eq!(miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(&bytes, input.len()).unwrap(), input);
+
+        let mut sink = BoundedWriter { inner: &mut bytes, total: MAX_ARCHIVE_BYTES };
+        let mut writer = ZlibWriter::new(&mut sink);
+        writer.plain = MAX_ARCHIVE_BYTES;
+        assert!(writer.write_all(b"x").is_err());
+        assert!(writer.finish().is_err());
+    }
 
     static NEXT: AtomicU64 = AtomicU64::new(0);
 

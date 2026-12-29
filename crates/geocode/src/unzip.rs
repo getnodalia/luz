@@ -1,5 +1,5 @@
 //! Just enough ZIP to read one file out of a GeoNames dump (`cities15000.zip`): the central
-//! directory, stored or deflated entries, sizes capped.
+//! directory, stored or deflated entries, sizes capped and CRC-32 checked.
 //!
 //! Sources: PKWARE APPNOTE (prose spec); own design.
 
@@ -36,6 +36,7 @@ pub fn extract(zip: &[u8], name: &str, max: usize) -> Result<Vec<u8>, GeocodeErr
             return Err(bad("directory entry"));
         }
         let method = field16(p.saturating_add(10), "entry")?;
+        let crc = u32_at(zip, p.saturating_add(16)).ok_or_else(|| bad("entry checksum"))?;
         let csize = field32(p.saturating_add(20), "entry")?;
         let usize_ = field32(p.saturating_add(24), "entry")?;
         let nlen = field16(p.saturating_add(28), "entry")?;
@@ -59,15 +60,10 @@ pub fn extract(zip: &[u8], name: &str, max: usize) -> Result<Vec<u8>, GeocodeErr
         let start = local.saturating_add(30).saturating_add(lnlen).saturating_add(lxlen);
         let data = zip.get(start..start.saturating_add(csize)).ok_or_else(|| bad("truncated"))?;
         return match method {
-            0 if data.len() <= max => Ok(data.to_vec()),
-            0 => Err(GeocodeError::Invalid(format!("{name} is larger than {max} bytes"))),
-            8 => {
-                let decoded = miniz_oxide::inflate::decompress_to_vec_with_limit(data, max).map_err(|e| bad(&format!("deflate: {:?}", e.status)))?;
-                if decoded.len() != usize_ {
-                    return Err(bad("uncompressed size"));
-                }
-                Ok(decoded)
-            }
+            0 if data.len() != usize_ => Err(bad("uncompressed size")),
+            0 if nodalia_inflate::crc32(data) != crc => Err(bad("checksum")),
+            0 => Ok(data.to_vec()),
+            8 => nodalia_inflate::read_zip_member(data, usize_ as u64, max as u64, crc).map_err(|e| bad(&format!("deflate: {e}"))),
             m => Err(bad(&format!("compression method {m}"))),
         };
     }
@@ -77,10 +73,12 @@ pub fn extract(zip: &[u8], name: &str, max: usize) -> Result<Vec<u8>, GeocodeErr
 /// A one-file deflated ZIP (test fixtures: the engine's download test serves one).
 #[doc(hidden)]
 pub fn make(name: &str, data: &[u8]) -> Vec<u8> {
-    let c = miniz_oxide::deflate::compress_to_vec(data, 6);
+    let c = nodalia_deflate::compress(data, 6);
+    let crc = nodalia_inflate::crc32(data).to_le_bytes();
     let mut z = Vec::new();
     z.extend_from_slice(b"PK\x03\x04");
-    z.extend_from_slice(&[20, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    z.extend_from_slice(&[20, 0, 0, 0, 8, 0, 0, 0, 0, 0]);
+    z.extend_from_slice(&crc);
     z.extend_from_slice(&(c.len() as u32).to_le_bytes());
     z.extend_from_slice(&(data.len() as u32).to_le_bytes());
     z.extend_from_slice(&(name.len() as u16).to_le_bytes());
@@ -89,7 +87,8 @@ pub fn make(name: &str, data: &[u8]) -> Vec<u8> {
     z.extend_from_slice(&c);
     let cd = z.len();
     z.extend_from_slice(b"PK\x01\x02");
-    z.extend_from_slice(&[20, 0, 20, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    z.extend_from_slice(&[20, 0, 20, 0, 0, 0, 8, 0, 0, 0, 0, 0]);
+    z.extend_from_slice(&crc);
     z.extend_from_slice(&(c.len() as u32).to_le_bytes());
     z.extend_from_slice(&(data.len() as u32).to_le_bytes());
     z.extend_from_slice(&(name.len() as u16).to_le_bytes());
@@ -125,6 +124,17 @@ mod tests {
             bad[i] ^= 0xff;
             let _ = extract(&bad, "cities15000.txt", 100);
         }
+    }
+
+    #[test]
+    fn independent_reader_and_checksum_agree_on_the_fixture() {
+        let mut z = make("x", b"123456789");
+        let cd = z.windows(4).rposition(|w| w == b"PK\x01\x02").unwrap();
+        assert_eq!(u32_at(&z, 14), Some(0xcbf4_3926));
+        assert_eq!(miniz_oxide::inflate::decompress_to_vec_with_limit(&z[31..cd], 9).unwrap(), b"123456789");
+        assert_eq!(extract(&z, "x", 9).unwrap(), b"123456789");
+        z[cd + 16] ^= 1;
+        assert!(extract(&z, "x", 9).is_err());
     }
 
     #[test]

@@ -106,7 +106,7 @@ pub fn f24_to_f32(v: u32) -> f32 {
 
 /// Inflate a zlib stream, refusing to produce more than `limit` bytes.
 pub fn inflate(src: &[u8], limit: usize) -> Result<Vec<u8>> {
-    miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(src, limit).map_err(|e| RawError::Corrupt(format!("deflate: {e:?}")))
+    nodalia_inflate::read_zlib_bounded_record(src, limit).map(|(bytes, _)| bytes).map_err(|e| RawError::Corrupt(format!("deflate: {e}")))
 }
 
 /// Undo horizontal differencing on one row of integer samples with a sample `stride` (cpp × factor).

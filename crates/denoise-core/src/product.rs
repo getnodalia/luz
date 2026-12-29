@@ -13,6 +13,7 @@ use std::io::{Read, Seek, Write};
 use std::path::Path;
 
 use luz_raster::Rgb32f;
+use nodalia_inflate::crc32 as crc;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
@@ -113,19 +114,6 @@ pub fn from_f16(h: u16) -> f32 {
     }
 }
 
-fn crc(bytes: &[u8]) -> u32 {
-    // CRC-32 (IEEE), bitwise: strips are small and this runs once per strip
-    let mut table = [0u32; 256];
-    for (i, t) in table.iter_mut().enumerate() {
-        let mut c = i as u32;
-        for _ in 0..8 {
-            c = if c & 1 != 0 { 0xedb8_8320 ^ (c >> 1) } else { c >> 1 };
-        }
-        *t = c;
-    }
-    !bytes.iter().fold(!0u32, |c, &b| table[((c ^ u32::from(b)) & 0xff) as usize] ^ (c >> 8))
-}
-
 /// One strip as bytes: for each plane (R, G, B) the low bytes of its half floats, then the high bytes.
 fn encode_strip(img: &Rgb32f, y0: usize, y1: usize) -> Result<Vec<u8>, ProductError> {
     let n = (y1 - y0) * img.width;
@@ -142,7 +130,7 @@ fn encode_strip(img: &Rgb32f, y0: usize, y1: usize) -> Result<Vec<u8>, ProductEr
             }
         }
     }
-    Ok(miniz_oxide::deflate::compress_to_vec(&raw, 3))
+    Ok(nodalia_deflate::compress(&raw, 3))
 }
 
 /// Write `img` to `path` (through a temporary file next to it, so a reader never sees half a product).
@@ -273,8 +261,9 @@ fn decode_strip(index: usize, packed: &[u8], expect_crc: u32, n: usize) -> Resul
     if crc(packed) != expect_crc {
         return Err(ProductError::Format(format!("strip {index} is damaged")));
     }
-    let raw = miniz_oxide::inflate::decompress_to_vec_with_limit(packed, 6 * n).map_err(|e| ProductError::Format(format!("strip {index}: {e:?}")))?;
-    if raw.len() != 6 * n {
+    let size = n.checked_mul(6).ok_or_else(|| ProductError::Format(format!("strip {index}: size overflow")))?;
+    let raw = nodalia_inflate::read_deflate(packed, size as u64).map_err(|e| ProductError::Format(format!("strip {index}: {e}")))?;
+    if raw.len() != size {
         return Err(ProductError::Format(format!("strip {index} has the wrong size")));
     }
     Ok(raw)

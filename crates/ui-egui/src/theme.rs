@@ -347,7 +347,7 @@ pub fn install_fonts_with_chinese(ctx: &egui::Context, chinese: Option<&Arc<Font
     ctx.set_fonts(font_definitions_with_chinese(luz_engine::NODALIA_FONTS, chinese));
 }
 
-/// Inter remains the default UI face. Egui's default faces and nodalia-fonts cover other scripts;
+/// Nodalia Arco is the default UI face, with its own Korean, Arabic and Armenian right behind it. Egui's default faces and nodalia-fonts cover other scripts;
 /// the browser's separate Chinese face precedes Japanese faces within the CJK fallback list.
 /// Without nodalia-fonts or that separate face, CJK text shows boxes.
 pub fn font_definitions(craft: &'static [luz_engine::NodaliaFont]) -> FontDefinitions {
@@ -358,8 +358,10 @@ pub fn font_definitions(craft: &'static [luz_engine::NodaliaFont]) -> FontDefini
 /// Prefer it for Chinese UI text, including Traditional Chinese until it has its own face.
 pub fn font_definitions_with_chinese(craft: &'static [luz_engine::NodaliaFont], chinese: Option<&Arc<FontData>>) -> FontDefinitions {
     let mut fonts = FontDefinitions::default();
-    fonts.font_data.insert("Inter".into(), Arc::new(FontData::from_static(include_bytes!("../../../assets/fonts/Inter-Regular.ttf"))));
-    fonts.font_data.insert("Inter-SemiBold".into(), Arc::new(FontData::from_static(include_bytes!("../../../assets/fonts/Inter-SemiBold.ttf"))));
+    let [regular_face, _, semibold_face, _] = nodalia_arco::UI;
+    for (name, face) in [("Arco", regular_face), ("Arco-SemiBold", semibold_face), ("Arco-Mono", nodalia_arco::MONO)] {
+        fonts.font_data.insert(name.into(), Arc::new(FontData::from_static(face)));
+    }
     // Craft-fonts faces in preference order for a family drawn in `style`.
     let fallback = |style: &str| {
         luz_engine::fonts::ui_fallback(craft, crate::i18n::language().script(), style).into_iter().map(nodalia_font_name).collect::<Vec<String>>()
@@ -391,15 +393,16 @@ pub fn font_definitions_with_chinese(craft: &'static [luz_engine::NodaliaFont], 
         }
     }
     let defaults: Vec<String> = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
-    let mut prop = vec!["Inter".to_string()];
+    let mut prop = vec!["Arco".to_string()];
     prop.extend(defaults.iter().cloned());
     prop.extend(regular);
     fonts.families.insert(FontFamily::Proportional, prop);
-    let mut semi = vec!["Inter-SemiBold".to_string()];
+    let mut semi = vec!["Arco-SemiBold".to_string()];
     semi.extend(defaults);
     semi.extend(bold);
     fonts.families.insert(FontFamily::Name(FONT_SEMIBOLD.into()), semi);
     let mono = fonts.families.entry(FontFamily::Monospace).or_default();
+    mono.insert(0, "Arco-Mono".into());
     let mut mono_fallback = fallback("Regular");
     if prefer_chinese {
         mono_fallback.insert(0, WEB_CHINESE_FONT.into());
@@ -408,12 +411,14 @@ pub fn font_definitions_with_chinese(craft: &'static [luz_engine::NodaliaFont], 
         mono_fallback.push(WEB_CHINESE_FONT.into());
     }
     mono.extend(mono_fallback);
+    // Korean, Arabic and Armenian in Arco's own drawing, right behind it.
+    nodalia_arco::scripts!(egui, fonts);
     fonts
 }
 
 /// The font families used by this app instance, including the browser's separately loaded face.
 pub fn font_credits(chinese_loaded: bool) -> String {
-    let mut families = vec!["Inter"];
+    let mut families = vec!["Nodalia Arco", "Nodalia Arco Mono", "Inter"];
     for f in luz_engine::NODALIA_FONTS {
         if !families.contains(&f.family) {
             families.push(f.family);
@@ -732,6 +737,12 @@ mod tests {
         });
     }
 
+    /// The faces after Arco and its own drawings of the other scripts.
+    fn after_arco(names: &[String]) -> &[String] {
+        let own = names.iter().take_while(|name| name.starts_with("Arco") || name.starts_with("Nodalia-UI-")).count();
+        &names[own..]
+    }
+
     #[test]
     fn native_chinese_face_falls_back_after_default_faces() {
         static FACES: &[luz_engine::NodaliaFont] = &[
@@ -753,15 +764,16 @@ mod tests {
         let defaults = FontDefinitions::default();
         let default_prop = defaults.families.get(&FontFamily::Proportional).expect("default proportional fonts");
         let chinese = "nodalia-fonts Noto Sans CJK SC Regular";
-        for (family, primary) in [(FontFamily::Proportional, "Inter"), (FontFamily::Name(FONT_SEMIBOLD.into()), "Inter-SemiBold")] {
+        for (family, primary) in [(FontFamily::Proportional, "Arco"), (FontFamily::Name(FONT_SEMIBOLD.into()), "Arco-SemiBold")] {
             let names = definitions.families.get(&family).expect("UI font family");
             assert_eq!(names.first().map(String::as_str), Some(primary));
-            assert_eq!(names.get(1), default_prop.first());
+            assert_eq!(after_arco(names).first(), default_prop.first());
             assert!(names.iter().position(|name| name == chinese).is_some_and(|position| position > default_prop.len()));
         }
         let mono = definitions.families.get(&FontFamily::Monospace).expect("monospace font family");
         let default_mono = defaults.families.get(&FontFamily::Monospace).expect("default monospace fonts");
-        assert_eq!(mono.first(), default_mono.first());
+        assert_eq!(mono.first().map(String::as_str), Some("Arco-Mono"));
+        assert_eq!(after_arco(mono).first(), default_mono.first());
         assert!(mono.iter().position(|name| name == chinese).is_some_and(|position| position >= default_mono.len()));
         set_language(Locale::En);
     }
@@ -783,10 +795,10 @@ mod tests {
         set_language(Locale::ZhHans);
         let definitions = font_definitions_with_chinese(JAPANESE, Some(&chinese));
         let default_count = FontDefinitions::default().families.get(&FontFamily::Proportional).map_or(0, Vec::len);
-        for (family, primary) in [(FontFamily::Proportional, "Inter"), (FontFamily::Name(FONT_SEMIBOLD.into()), "Inter-SemiBold")] {
+        for (family, primary) in [(FontFamily::Proportional, "Arco"), (FontFamily::Name(FONT_SEMIBOLD.into()), "Arco-SemiBold")] {
             let names = definitions.families.get(&family).expect("UI font family");
             assert_eq!(names.first().map(String::as_str), Some(primary));
-            assert_eq!(names.get(1 + default_count).map(String::as_str), Some(WEB_CHINESE_FONT));
+            assert_eq!(after_arco(names).get(default_count).map(String::as_str), Some(WEB_CHINESE_FONT));
         }
         assert!(definitions.families.get(&FontFamily::Monospace).is_some_and(|names| names.contains(&WEB_CHINESE_FONT.to_string())));
 
@@ -806,8 +818,8 @@ mod tests {
         set_language(Locale::Ja);
         let japanese = font_definitions_with_chinese(JAPANESE, Some(&chinese));
         let names = japanese.families.get(&FontFamily::Proportional).expect("proportional fonts");
-        assert_eq!(names.get(1 + default_count).map(String::as_str), Some("nodalia-fonts BIZ UDPGothic Regular"));
-        assert_eq!(names.get(2 + default_count).map(String::as_str), Some(WEB_CHINESE_FONT));
+        assert_eq!(after_arco(names).get(default_count).map(String::as_str), Some("nodalia-fonts BIZ UDPGothic Regular"));
+        assert_eq!(after_arco(names).get(1 + default_count).map(String::as_str), Some(WEB_CHINESE_FONT));
         set_language(Locale::En);
     }
 
@@ -890,11 +902,11 @@ mod tests {
                 assert_eq!(coords, plain_weight, "{family:?}: {other} is drawn at the weight its file has");
             }
         }
-        // And regular Arabic text is as wide as with that face alone after Inter
+        // And regular Arabic text is drawn in Arco's own Arabic, whatever face comes behind it
         let mut plain = FontDefinitions::default();
-        plain.font_data.insert("Inter".into(), Arc::new(FontData::from_static(include_bytes!("../../../assets/fonts/Inter-Regular.ttf"))));
-        plain.font_data.insert("Arabic".into(), Arc::new(FontData::from_static(arabic.bytes)));
-        plain.families.insert(FontFamily::Proportional, vec!["Inter".into(), "Arabic".into()]);
+        plain.font_data.insert("Arco".into(), Arc::new(FontData::from_static(nodalia_arco::UI[0])));
+        plain.font_data.insert("Arabic".into(), Arc::new(FontData::from_static(nodalia_arco::SCRIPTS[1].1)));
+        plain.families.insert(FontFamily::Proportional, vec!["Arco".into(), "Arabic".into()]);
         let (width, ink) = width_and_ink(definitions.clone(), ARABIC_WORD, FontFamily::Proportional);
         assert_eq!((width, ink), width_and_ink(plain, ARABIC_WORD, FontFamily::Proportional));
         // And Latin text, strong and regular, is as it is without nodalia-fonts
@@ -926,12 +938,14 @@ mod tests {
             // When the UI builds its fonts
             let definitions = font_definitions(craft);
             // Then no face is drawn at another weight than its file has, and the strong family
-            // holds what the regular one does after Inter
+            // holds what the regular one does after Arco and its Korean, Arabic and Armenian
             assert!(definitions.font_data.values().all(|data| data.tweak.coords == egui::epaint::text::VariationCoords::default()));
             let regular = definitions.families.get(&FontFamily::Proportional).expect("regular family");
             let strong = definitions.families.get(&semibold_family()).expect("strong family");
-            assert_eq!(regular.get(1..), strong.get(1..));
-            assert_eq!(definitions.font_data.len(), FontDefinitions::default().font_data.len() + 2 + craft.len());
+            let own = nodalia_arco::SCRIPTS.len();
+            assert_eq!(regular.get(1 + own..), strong.get(1 + own..));
+            let arco = 3 + own + nodalia_arco::SCRIPTS_STRONG.len() + nodalia_arco::SCRIPTS_MONO.len();
+            assert_eq!(definitions.font_data.len(), FontDefinitions::default().font_data.len() + arco + craft.len());
         }
     }
 }

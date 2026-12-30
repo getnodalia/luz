@@ -81,6 +81,8 @@ fn masking_long_names_and_describe_controls_stay_inside_the_panel() {
             assert!(name.galley.elided, "long mask names should be elided");
             assert!(
                 Rect::from_min_max(pos2(row.left() + 32.0, row.top()), pos2(row.right() - 28.0, row.bottom()))
+                    // the ink of a letter that starts at its edge covers part of the pixel before it
+                    .expand(1.0)
                     .contains_rect(name.visual_bounding_rect())
             );
             let field = widgets.iter().find(|(id, _)| id == "maskDescribe").unwrap().1;

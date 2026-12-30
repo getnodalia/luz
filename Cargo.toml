@@ -133,7 +133,7 @@ objc2-app-kit = { version = "0.3", default-features = false, features = ["std", 
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSData"] }
 # Linux: the desktop's dark/light setting from the XDG settings portal (Settings ▸ Interface ▸
 # Appearance Mode ▸ Auto). Pure Rust; the version accesskit already brings in, pinned to it.
-zbus = "=5.19.0"
+zbus = "=5.19.2"
 web-time = "1"
 
 # web (apps/luz-web)

@@ -89,7 +89,7 @@ of it.
 ## Assets: icons, images, fonts (ABSOLUTE RULE — never violate)
 - **Never use any iconography, image, artwork, font, sound or other asset from Adobe products** (no Lightroom/Creative Cloud icons, no screenshots, no presets/profiles/LUTs, no UI bitmaps — not even as a temporary placeholder or "reference copy"). Observing Adobe's UI to imitate *layout and behaviour* is allowed; copying or tracing its assets is not.
 - **This includes Adobe's open-licensed assets**: no Source Sans/Serif/Code or Source Han fonts, no Adobe Fonts, no
-  Adobe-published icon sets, sample photos, colour profiles or LUTs — even when OFL/MIT. The UI font is Inter (OFL);
+  Adobe-published icon sets, sample photos, colour profiles or LUTs — even when OFL/MIT. The UI font is Nodalia Arco (ours, OFL);
   Japanese and Chinese fonts come from nodalia-fonts (below). **One exception (maintainer decision, 2026-10-07): Noto
   Sans/Serif CJK** (Google-branded, OFL, co-developed with Adobe as Source Han) is allowed via nodalia-fonts for Chinese
   text, because nearly every OFL Chinese face derives from it. Use it unmodified under its OFL; this does not open the
@@ -102,7 +102,7 @@ of it.
   then `NODALIA_FONTS_DIR=../nodalia-fonts cargo run -p luz` (or any cargo/xtask command). `crates/engine/build.rs`
   embeds the manifest's fonts as `luz_engine::NODALIA_FONTS` (wasm32: BIZ UDPGothic Regular only); `cargo xtask web`
   ships Noto Sans CJK SC Regular as a separate asset loaded by the UI before startup. The UI
-  (`theme::font_definitions`) and the export watermark renderer use CJK faces (picked by script) as fallbacks after Inter; the UI also falls back on the faces of other scripts (Thai, Arabic, …). Unset,
+  (`theme::font_definitions`) and the export watermark renderer use CJK faces (picked by script) as fallbacks after Arco (the UI) and Inter (the watermark); the UI also falls back on the faces of other scripts (Thai, Arabic, …). Unset,
   `NODALIA_FONTS` is empty: everything builds, tests and runs, but Chinese and Japanese text lack glyphs. Releases always build
   with it (the `release-*.yml` workflows, `NODALIA_FONTS_REQUIRED=1`) and ship the fonts' OFL licences. Tests that need these fonts skip
   without it; the FreeBSD CI job runs them with it.

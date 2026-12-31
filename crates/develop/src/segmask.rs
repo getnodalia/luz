@@ -3,6 +3,7 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
+use nodalia_base64::encode as base64_encode;
 use serde::{Deserialize, Serialize, Serializer};
 
 /// Logits are stored in steps of 1/`SCALE`, clamped to ±127/`SCALE` (≈ ±15.9: a sigmoid of
@@ -42,7 +43,7 @@ impl SegMask {
     /// From `side × side` logits over the whole image.
     pub fn from_logits(side: usize, logits: &[f32]) -> SegMask {
         let q: Vec<u8> = logits.iter().take(side * side).map(|l| ((l * SCALE).round().clamp(-127.0, 127.0) as i8) as u8).collect();
-        let z = miniz_oxide::deflate::compress_to_vec(&q, 8);
+        let z = nodalia_deflate::compress(&q, 8);
         SegMask { side: side as u32, data: base64_encode(&z), rect: None, grid: None }
     }
 
@@ -64,7 +65,7 @@ impl SegMask {
             return None;
         }
         let z = base64_decode(&self.data)?;
-        let q = miniz_oxide::inflate::decompress_to_vec_with_limit(&z, side * side).ok()?;
+        let q = nodalia_inflate::read_deflate(z.as_slice(), (side * side) as u64).ok()?;
         (q.len() == side * side).then(|| q.iter().map(|b| f32::from(*b as i8) / SCALE).collect())
     }
 }
@@ -154,49 +155,10 @@ pub(crate) fn de_detail<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Se
     d.deserialize_seq(Capped)
 }
 
-const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-fn base64_encode(bytes: &[u8]) -> String {
-    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for chunk in bytes.chunks(3) {
-        let b = [chunk.first().copied().unwrap_or(0), chunk.get(1).copied().unwrap_or(0), chunk.get(2).copied().unwrap_or(0)];
-        let n = (u32::from(b[0]) << 16) | (u32::from(b[1]) << 8) | u32::from(b[2]);
-        for i in 0..4 {
-            if i <= chunk.len() {
-                out.push(char::from(B64[((n >> (18 - 6 * i)) & 63) as usize]));
-            } else {
-                out.push('=');
-            }
-        }
-    }
-    out
-}
-
 fn base64_decode(s: &str) -> Option<Vec<u8>> {
-    let mut out = Vec::with_capacity(s.len() / 4 * 3);
-    let (mut acc, mut bits) = (0u32, 0u32);
-    let mut padded = false;
-    for c in s.bytes().filter(|c| !c.is_ascii_whitespace()) {
-        if c == b'=' {
-            padded = true;
-            continue;
-        }
-        if padded {
-            return None;
-        }
-        let v = B64.iter().position(|b| *b == c)? as u32;
-        acc = (acc << 6) | v;
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            out.push((acc >> bits) as u8);
-            acc &= (1 << bits) - 1;
-        }
-    }
-    if bits == 6 {
-        return None;
-    }
-    Some(out)
+    // A grid has at most one MiB of quantized samples. Allow for DEFLATE
+    // overhead, but bound the compressed allocation before reading the grid.
+    nodalia_base64::decode_wrapped(s, 2 * MAX_SIDE * MAX_SIDE)
 }
 
 #[cfg(test)]
@@ -216,6 +178,19 @@ mod tests {
         assert!(base64_decode("Zm9vY").is_none());
         assert!(base64_decode("Zg==!!!not-base64").is_none());
         assert_eq!(base64_decode("Zg==\n").unwrap(), b"f");
+    }
+
+    #[test]
+    fn legacy_mask_and_new_grid_cross_read() {
+        let q = [0, 8, 248, 16];
+        let packed = miniz_oxide::deflate::compress_to_vec(&q, 8);
+        let text = base64_encode(&packed);
+        let mask = SegMask { side: 2, data: format!(" \n{}\t", text.trim_end_matches('=')), rect: None, grid: None };
+        let values = mask.logits().unwrap();
+        assert_eq!(values, [0.0, 1.0, -1.0, 2.0]);
+        let encoded = base64_decode(&SegMask::from_logits(2, &values).data).unwrap();
+        assert_eq!(miniz_oxide::inflate::decompress_to_vec_with_limit(&encoded, 4).unwrap(), q);
+        assert!(base64_decode(&"A".repeat(3 * MAX_SIDE * MAX_SIDE)).is_none());
     }
 
     #[test]

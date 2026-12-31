@@ -337,16 +337,7 @@ fn xmp(v: Option<&Value>) -> Result<String, String> {
         Some(Value::String(s)) => Ok(s.clone()),
         Some(Value::Array(a)) if !a.is_empty() => {
             let b: Vec<u8> = a.iter().filter_map(|n| n.as_u64().and_then(|n| u8::try_from(n).ok())).collect();
-            let size = b.get(..4).and_then(|s| <[u8; 4]>::try_from(s).ok()).map(u32::from_be_bytes).ok_or("truncated XMP header")?;
-            if size > 16 << 20 {
-                return Err("XMP packet exceeds 16 MiB".into());
-            }
-            let compressed = b.get(4..).ok_or("truncated XMP")?;
-            let decoded = miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(compressed, 16 << 20).map_err(|_| "invalid compressed XMP")?;
-            if decoded.len() != size as usize {
-                return Err("XMP packet length mismatch".into());
-            }
-            String::from_utf8(decoded).map_err(|e| e.to_string())
+            decode_xmp_bytes(&b)
         }
         _ => Ok(String::new()),
     }
@@ -357,11 +348,11 @@ fn decode_xmp_bytes(bytes: &[u8]) -> Result<String, String> {
     if size > 16 << 20 {
         return Err("XMP packet exceeds 16 MiB".into());
     }
-    let decoded = miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(bytes.get(4..).ok_or("truncated XMP")?, 16 << 20)
-        .map_err(|_| "invalid compressed XMP")?;
-    if decoded.len() != size as usize {
-        return Err("XMP packet length mismatch".into());
-    }
+    let compressed = bytes.get(4..).ok_or("truncated XMP")?;
+    let (decoded, _) = nodalia_inflate::read_zlib_record(compressed, size as usize, 16 << 20).map_err(|error| match error {
+        nodalia_inflate::Error::Size | nodalia_inflate::Error::Limit => "XMP packet length mismatch",
+        _ => "invalid compressed XMP",
+    })?;
     String::from_utf8(decoded).map_err(|e| e.to_string())
 }
 

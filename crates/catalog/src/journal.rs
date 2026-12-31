@@ -233,7 +233,7 @@ fn io(e: std::io::Error) -> CatalogError {
 /// One log line (without the newline) for op number `seq`.
 pub fn encode_record(seq: u64, op: &Op) -> String {
     let body = serde_json::to_string(op).unwrap_or_default();
-    let crc = crc32fast::hash(body.as_bytes());
+    let crc = nodalia_inflate::crc32(body.as_bytes());
     format!("{{\"seq\":{seq},\"crc\":{crc},\"op\":{body}}}")
 }
 
@@ -265,7 +265,7 @@ fn decode_line(line: &str) -> Line {
         Some((seq.parse::<u64>().ok()?, crc.parse::<u32>().ok()?, body))
     };
     let Some((seq, crc, body)) = parts() else { return Line::Bad };
-    if crc32fast::hash(body.as_bytes()) != crc {
+    if nodalia_inflate::crc32(body.as_bytes()) != crc {
         return Line::Bad;
     }
     match serde_json::from_str(body) {

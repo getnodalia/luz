@@ -317,10 +317,12 @@ mod tests {
         assert_eq!(a.exists("here"), None, "unknown at first");
         assert_eq!(a.exists("gone"), None);
         assert!(t0.elapsed() < Duration::from_millis(150), "the caller never waits for the probe");
-        let deadline = std::time::Instant::now() + Duration::from_secs(20);
-        while (a.exists("here").is_none() || a.exists("gone").is_none()) && std::time::Instant::now() < deadline {
-            std::thread::sleep(Duration::from_millis(10));
-        }
+        // The worker publishes the cache entry before calling wake outside the lock.
+        // Seeing the second answer alone does not mean the second callback has run.
+        wait_until("both answers and notifications", || {
+            let answers_ready = a.exists("here").is_some() && a.exists("gone").is_some();
+            answers_ready && woke.load(Ordering::SeqCst) >= 2
+        });
         assert_eq!(a.exists("here"), Some(true));
         assert_eq!(a.exists("gone"), Some(false));
         assert!(a.is_offline("gone") && !a.is_offline("here") && !a.is_offline("unknown"));

@@ -73,13 +73,14 @@ pub fn pack(data: &[f32]) -> Vec<u8> {
     for ((v, l), h) in data.iter().zip(lo.iter_mut()).zip(hi.iter_mut()) {
         [*l, *h] = to_f16(*v).to_le_bytes();
     }
-    miniz_oxide::deflate::compress_to_vec(&b, 1)
+    nodalia_deflate::compress(&b, 1)
 }
 
 /// The inverse of [`pack`] for exactly `n` samples; refuses anything that inflates to more.
 pub fn unpack(bytes: &[u8], n: usize) -> std::io::Result<Vec<f32>> {
-    let b = miniz_oxide::inflate::decompress_to_vec_with_limit(bytes, n * 2).map_err(|_| bad("payload doesn't inflate to the tile size"))?;
-    if b.len() != n * 2 {
+    let size = n.checked_mul(2).ok_or_else(|| bad("tile size overflow"))?;
+    let b = nodalia_inflate::read_deflate(bytes, size as u64).map_err(|_| bad("payload doesn't inflate to the tile size"))?;
+    if b.len() != size {
         return Err(bad("payload size doesn't match the tile"));
     }
     let (lo, hi) = b.split_at(n);
@@ -560,6 +561,10 @@ mod tests {
         let back = unpack(&pack(&v), v.len()).unwrap();
         assert!(v.iter().zip(&back).all(|(a, b)| (a - b).abs() < 1e-3));
         assert!(unpack(&pack(&v), v.len() + 1).is_err());
+        assert!(unpack(&[], usize::MAX).is_err());
+        let plain = miniz_oxide::inflate::decompress_to_vec_with_limit(&pack(&v), 2 * v.len()).unwrap();
+        let legacy = miniz_oxide::deflate::compress_to_vec(&plain, 1);
+        assert_eq!(unpack(&legacy, v.len()).unwrap(), back);
         assert_eq!(Remote::new("tcp://100.1.2.3/", TOKEN, "a", T).address(), "100.1.2.3:7990");
         assert_eq!(Remote::new("box:8000", TOKEN, "a", T).address(), "box:8000");
         assert_eq!(Remote::new("[::1]", TOKEN, "a", T).address(), "[::1]:7990");

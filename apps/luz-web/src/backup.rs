@@ -117,7 +117,7 @@ impl ZipWriter {
             return Err("the library is too large for one backup file (4 GB)".into());
         }
         let offset = u32::try_from(self.offset).map_err(|_| "backup too large".to_string())?;
-        let crc = crc32fast::hash(data);
+        let crc = nodalia_inflate::crc32(data);
         let mut h = Vec::with_capacity(header_len as usize);
         u32le(&mut h, LOCAL_SIG);
         u16le(&mut h, 20); // version needed
@@ -267,7 +267,7 @@ pub fn verify(entry: &ZipEntry, data: &[u8]) -> Result<(), String> {
     if entry.method != 0 {
         return Err(format!("{}: compressed entries are not supported (not a Luz backup?)", entry.name));
     }
-    if data.len() as u64 != entry.size || crc32fast::hash(data) != entry.crc {
+    if data.len() as u64 != entry.size || nodalia_inflate::crc32(data) != entry.crc {
         return Err(format!("{}: damaged (checksum mismatch)", entry.name));
     }
     Ok(())
@@ -313,6 +313,7 @@ mod tests {
         let entries = parse_central(&zip[off as usize..(off + size) as usize]).unwrap();
         assert_eq!(entries.len(), 3);
         for (e, (name, data)) in entries.iter().zip(files) {
+            assert_eq!(e.crc, crc32fast::hash(data));
             assert_eq!(e.name, name);
             let start = data_offset(e, &zip[e.header as usize..e.header as usize + 30]).unwrap() as usize;
             let got = &zip[start..start + e.size as usize];

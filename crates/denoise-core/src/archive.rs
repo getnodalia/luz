@@ -6,6 +6,8 @@
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::Path;
 
+use nodalia_inflate::crc32;
+
 /// How far from the end the end-of-central-directory record can start (a 22-byte record and a 64 KiB comment).
 const EOCD_SEARCH: u64 = 22 + 65535;
 /// Largest central directory we read.
@@ -37,19 +39,6 @@ fn u16_at(b: &[u8], at: usize) -> Option<u16> {
 
 fn u32_at(b: &[u8], at: usize) -> Option<u32> {
     Some(u32::from_le_bytes(b.get(at..at.checked_add(4)?)?.try_into().ok()?))
-}
-
-/// CRC-32 (IEEE) of `bytes`.
-fn crc32(bytes: &[u8]) -> u32 {
-    let mut table = [0u32; 256];
-    for (i, t) in table.iter_mut().enumerate() {
-        let mut c = i as u32;
-        for _ in 0..8 {
-            c = if c & 1 != 0 { 0xedb8_8320 ^ (c >> 1) } else { c >> 1 };
-        }
-        *t = c;
-    }
-    !bytes.iter().fold(!0u32, |c, &b| table[((c ^ u32::from(b)) & 0xff) as usize] ^ (c >> 8))
 }
 
 struct Entry {
@@ -140,8 +129,7 @@ pub fn extract(archive: &Path, name: &str, dest: &Path, max_bytes: u64) -> Resul
     f.read_exact(&mut packed)?;
     let data = match e.method {
         0 => packed,
-        8 => miniz_oxide::inflate::decompress_to_vec_with_limit(&packed, max_bytes.min(256 * 1024 * 1024) as usize)
-            .map_err(|err| ArchiveError::Format(format!("{err:?}")))?,
+        8 => nodalia_inflate::read_deflate(packed.as_slice(), e.size).map_err(|err| ArchiveError::Format(err.to_string()))?,
         m => return format(&format!("compression method {m} is not supported")),
     };
     if data.len() as u64 != e.size || crc32(&data) != e.crc {

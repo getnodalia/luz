@@ -9,11 +9,14 @@ description = "Luz develop settings: the non-destructive edit model, control spe
 workspace = true
 
 [dependencies]
+nodalia-base64 = { workspace = true }
+nodalia-deflate = { workspace = true }
+nodalia-inflate = { workspace = true }
 luz-geom = { workspace = true }
 luz-color = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-miniz_oxide = { workspace = true }
 
 [dev-dependencies]
+miniz_oxide = { workspace = true }
 proptest = { workspace = true }

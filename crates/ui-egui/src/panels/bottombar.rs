@@ -11,6 +11,9 @@ use crate::state::{ViewMode, Zoom};
 use crate::theme::Tokens;
 use crate::widgets::{icon_button, register};
 
+/// Space around the floating bar.
+const FLOAT_GAP: f32 = 8.0;
+
 const VIEW_MODES: &[(&str, Icon, ViewMode, &str)] = &[
     ("photoGrid", Icon::GridPhoto, ViewMode::PhotoGrid, "Photo Grid (G)"),
     ("squareGrid", Icon::GridSquare, ViewMode::SquareGrid, "Square Grid (G toggles)"),
@@ -22,12 +25,21 @@ const VIEW_MODES: &[(&str, Icon, ViewMode, &str)] = &[
 
 pub fn show(app: &mut LuzApp, ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
+    // a floating pill over the photo's or the grid's own colour
+    let under =
+        if matches!(app.ui.view, ViewMode::Detail | ViewMode::Compare | ViewMode::Survey | ViewMode::Reference) { t.canvas } else { t.grid_bg };
     egui::Panel::bottom("bottom_bar")
-        .exact_size(t.bottom_bar_h)
-        .frame(egui::Frame::NONE.fill(t.chrome).inner_margin(egui::Margin { left: 12, right: 12, top: 0, bottom: 0 }))
+        .exact_size(t.bottom_bar_h + 2.0 * FLOAT_GAP)
+        .resizable(false)
+        .show_separator_line(false)
+        .frame(egui::Frame::NONE.fill(under).inner_margin(egui::Margin { left: 20, right: 20, top: FLOAT_GAP as i8, bottom: FLOAT_GAP as i8 }))
         .show(ui, |ui| {
             crate::widgets::announce_region(ui, egui::accesskit::Role::Toolbar, crate::i18n::tr("Bottom bar"));
             let full = ui.max_rect();
+            ui.painter().rect_filled(full.expand2(vec2(12.0, 0.0)), full.height() / 2.0, t.chrome);
+            // an outline, so the bar also floats over a grid of its own colour
+            let outline = egui::Stroke::new(1.0, t.divider);
+            ui.painter().rect_stroke(full.expand2(vec2(12.0, 0.0)), full.height() / 2.0, outline, egui::StrokeKind::Inside);
             let compact_zoom = full.width() < 360.0;
             let right_start = right_side(app, ui, full, compact_zoom);
             let left_rect = Rect::from_min_max(full.min, pos2((right_start - 12.0).max(full.left()), full.bottom()));
@@ -102,7 +114,7 @@ fn centre(app: &mut LuzApp, ui: &mut egui::Ui, full: Rect, from: f32, to: f32) {
     let left = (full.center().x - 60.0 - PILL_W / 2.0).clamp(from, to - w);
     let active = app.session.active().and_then(|id| app.session.catalog.photo(id).cloned());
     let pill = Rect::from_min_size(pos2(left, full.center().y - 15.0), vec2(PILL_W, 30.0));
-    ui.painter().rect_filled(pill, 15.0, t.canvas);
+    ui.painter().rect_filled(pill, 15.0, t.inset);
     let mut pill_ui =
         ui.new_child(egui::UiBuilder::new().max_rect(pill.shrink2(vec2(10.0, 4.0))).layout(egui::Layout::left_to_right(egui::Align::Center)));
     pill_ui.spacing_mut().item_spacing.x = 3.0;
@@ -151,7 +163,7 @@ fn centre(app: &mut LuzApp, ui: &mut egui::Ui, full: Rect, from: f32, to: f32) {
     let cresp = ui.interact(copy_r, egui::Id::unique("copy-settings"), Sense::click());
     crate::widgets::announce(&cresp, label.to_string());
     register(ui, "button:copySettings", copy_r);
-    ui.painter().rect_filled(copy_r, 15.0, if cresp.hovered() { t.hover } else { t.canvas });
+    ui.painter().rect_filled(copy_r, 15.0, if cresp.hovered() { t.hover } else { t.inset });
     ui.painter().text(copy_r.center(), Align2::CENTER_CENTER, label, t.font(13.0), if active.is_some() { t.text_label } else { t.text_disabled });
     if cresp.clicked() && active.is_some() {
         let _ = if has_clip { app.run("develop.paste", json!({})) } else { app.run("develop.copy", json!({})) };
@@ -162,7 +174,7 @@ fn centre(app: &mut LuzApp, ui: &mut egui::Ui, full: Rect, from: f32, to: f32) {
     let gresp = ui.interact(gear_r, egui::Id::unique("copy-gear"), Sense::click());
     crate::widgets::announce(&gresp, crate::i18n::tr("Copy Settings…"));
     register(ui, "icon:copyGear", gear_r);
-    ui.painter().rect_filled(gear_r, 15.0, if gresp.hovered() { t.hover } else { t.canvas });
+    ui.painter().rect_filled(gear_r, 15.0, if gresp.hovered() { t.hover } else { t.inset });
     paint(ui.painter(), gear_r.shrink(7.0), Icon::Gear, t.icon);
     if gresp.clicked() {
         let _ = app.run("dialog.copySettings", json!({}));

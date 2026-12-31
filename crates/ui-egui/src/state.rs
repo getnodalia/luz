@@ -60,6 +60,9 @@ pub struct UiState {
     pub presets: bool,
     /// Presets column: show a live thumbnail of the photo with each preset.
     pub preset_thumbs: bool,
+    /// Show the tab strip over a panel that is alone in its group. Off, each panel is a plain
+    /// island; on, it can be dragged, floated and closed by its tab.
+    pub panel_tabs: bool,
     pub filmstrip: bool,
     pub zoom: Zoom,
     /// Pan offset of the loupe when zoomed (image-normalized centre).
@@ -406,6 +409,7 @@ impl Default for UiState {
             right_hidden: RightPanel::None,
             presets: false,
             preset_thumbs: true,
+            panel_tabs: false,
             filmstrip: true,
             zoom: Zoom::Fit,
             pan: (0.5, 0.5),

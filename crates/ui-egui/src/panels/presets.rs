@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use egui::{Align2, Color32, Rect, Sense, pos2, vec2};
+use egui::{Align2, Rect, Sense, pos2, vec2};
 use luz_develop::{ControlSpec, Preset, Section, Track};
 use luz_engine::presets::PresetList;
 use serde_json::json;
@@ -17,7 +17,12 @@ use crate::widgets::{divider, icon_button, register, slider};
 use crate::{HoverPreview, LuzApp};
 
 /// Long edge of preset thumbnails (px).
-const THUMB_EDGE: usize = 128;
+const THUMB_EDGE: usize = 256;
+/// The thumbnail grid: side padding, space between cells, corner radius and the name's line.
+const GRID_PAD: f32 = 16.0;
+const GRID_GAP: f32 = 10.0;
+const GRID_RADIUS: f32 = 10.0;
+const NAME_H: f32 = 22.0;
 
 /// The preset amount slider may replace only the undo step it created.
 #[derive(Clone)]
@@ -159,7 +164,10 @@ pub fn show(app: &mut LuzApp, ui: &mut egui::Ui) {
         let active = app.session.active();
         let marked = AppliedByPhoto::of(ui.ctx(), &app.session, active);
         let thumbs = app.ui.preset_thumbs && active.is_some();
-        let row_h = if thumbs { 54.0 } else { 26.0 };
+        // with thumbnails the presets are a grid: two to a row, each name under its picture
+        let columns = if thumbs { 2 } else { 1 };
+        let cell_w = ((ui.available_width() - 2.0 * GRID_PAD - GRID_GAP) / 2.0).max(1.0);
+        let row_h = if thumbs { cell_w * 0.66 + NAME_H + GRID_GAP } else { 26.0 };
         let groups = grouped(ui.ctx(), &app.session.presets);
         let scroll = egui::ScrollArea::vertical().id_salt("presets-scroll").auto_shrink([false, false]).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
@@ -201,45 +209,61 @@ pub fn show(app: &mut LuzApp, ui: &mut egui::Ui) {
                 if !open {
                     continue;
                 }
-                let (first, end) = rows_in_view(ui.cursor().top(), row_h, grp.items.len(), visible);
+                let rows = grp.items.len().div_ceil(columns);
+                let (first, end) = rows_in_view(ui.cursor().top(), row_h, rows, visible);
                 if first > 0 {
                     ui.allocate_space(vec2(ui.available_width(), first as f32 * row_h));
                 }
-                for &i in grp.items.get(first..end).unwrap_or_default() {
+                let items = grp.items.iter().skip(first.saturating_mul(columns)).take(end.saturating_sub(first).saturating_mul(columns));
+                let mut row = Rect::NOTHING;
+                for (n, &i) in items.enumerate() {
+                    if n % columns == 0 {
+                        row = ui.allocate_exact_size(vec2(ui.available_width(), row_h), Sense::hover()).0;
+                    }
                     let Some(pr) = app.session.presets.get(i).cloned() else { continue };
                     let (pid, name, fav) = (pr.id.clone(), crate::i18n::builtin_label(&pr.name, pr.builtin).to_string(), pr.favorite);
-                    let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), row_h), Sense::click());
+                    let r = if thumbs {
+                        let x = row.left() + GRID_PAD + (n % columns) as f32 * (cell_w + GRID_GAP);
+                        Rect::from_min_size(pos2(x, row.top()), vec2(cell_w, row_h - GRID_GAP))
+                    } else {
+                        row
+                    };
+                    let resp = ui.interact(r, ui.scope_id().with(("preset", favorites, &pid)), Sense::click());
                     crate::widgets::announce(&resp, name.clone());
                     // a starred preset is listed twice: in Favorites and in its group
                     register(ui, if favorites { format!("presetFavorite:{pid}") } else { format!("preset:{pid}") }, r);
                     let is_last = marked.as_deref() == Some(pid.as_str());
                     if is_last {
                         register(ui, "presetApplied", r);
-                        ui.painter().rect_filled(r, 0.0, t.tool_active);
+                        ui.painter().rect_filled(r.expand(3.0), GRID_RADIUS, t.tool_active);
                     } else if resp.hovered() {
-                        ui.painter().rect_filled(r, 0.0, t.hover.gamma_multiply(0.7));
+                        ui.painter().rect_filled(r.expand(3.0), GRID_RADIUS, t.hover.gamma_multiply(0.7));
                     }
                     // the preview is what a click commits: the same composition as `preset.apply` (`Session::preset_applied`)
                     let look = if thumbs || resp.hovered() { active.and_then(|id| app.session.preset_applied(id, &pr, 1.0)) } else { None };
-                    let mut text_x = r.left() + 40.0;
-                    if thumbs && let (Some(id), Some(s)) = (active, look.as_ref()) {
-                        let tr = Rect::from_min_size(pos2(r.left() + 36.0, r.top() + 5.0), vec2(66.0, row_h - 10.0));
-                        ui.painter().rect_filled(tr, 2.0, t.canvas);
-                        if let Some(job) = app.session.variant_job(id, s, THUMB_EDGE)
+                    let star = |ui: &egui::Ui, at: egui::Pos2| {
+                        if fav {
+                            crate::rating::paint_star(ui.painter(), Rect::from_center_size(at, vec2(16.0, 16.0)), true, t.star);
+                        }
+                    };
+                    if thumbs {
+                        let picture = Rect::from_min_size(r.min, vec2(r.width(), (r.height() - NAME_H).max(1.0)));
+                        ui.painter().rect_filled(picture, GRID_RADIUS, t.canvas);
+                        if let (Some(id), Some(s)) = (active, look.as_ref())
+                            && let Some(job) = app.session.variant_job(id, s, THUMB_EDGE)
                             && let Some(tex) = app.renderer.variant(job)
                         {
-                            ui.painter().image(tex.id(), tr, cover_uv(tr, tex.size), Color32::WHITE);
+                            let image = egui::Image::new((tex.id(), picture.size())).uv(cover_uv(picture, tex.size)).corner_radius(GRID_RADIUS);
+                            image.paint_at(ui, picture);
                         }
-                        text_x = tr.right() + 10.0;
-                    }
-                    ui.painter().text(pos2(text_x, r.center().y), Align2::LEFT_CENTER, &name, t.font(13.0), t.text_label);
-                    if fav {
-                        crate::rating::paint_star(
-                            ui.painter(),
-                            Rect::from_center_size(pos2(r.right() - 20.0, r.center().y), vec2(16.0, 16.0)),
-                            true,
-                            t.star,
-                        );
+                        let mut job = egui::text::LayoutJob::simple_singleline(name.clone(), t.font(12.0), t.text_label);
+                        job.wrap = egui::text::TextWrapping::truncate_at_width(r.width() - 4.0);
+                        let text = ui.painter().layout_job(job);
+                        ui.painter().galley(pos2(r.left() + 2.0, picture.bottom() + 4.0), text, t.text_label);
+                        star(ui, picture.right_top() + vec2(-12.0, 12.0));
+                    } else {
+                        ui.painter().text(pos2(r.left() + 40.0, r.center().y), Align2::LEFT_CENTER, &name, t.font(13.0), t.text_label);
+                        star(ui, pos2(r.right() - 20.0, r.center().y));
                     }
                     // resting on a preset previews it in the loupe (no history entry)
                     if resp.hovered()
@@ -302,8 +326,8 @@ pub fn show(app: &mut LuzApp, ui: &mut egui::Ui) {
                         }
                     });
                 }
-                if end < grp.items.len() {
-                    ui.allocate_space(vec2(ui.available_width(), (grp.items.len() - end) as f32 * row_h));
+                if end < rows {
+                    ui.allocate_space(vec2(ui.available_width(), (rows - end) as f32 * row_h));
                 }
             }
             ui.add_space(30.0);

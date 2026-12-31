@@ -58,3 +58,32 @@ fn the_capsule_switches_between_library_and_develop() {
     let ui = &h.app.ui;
     assert_eq!((ui.view, ui.right, ui.presets, ui.left_panel), (ViewMode::PhotoGrid, RightPanel::Info, false, true));
 }
+
+fn widget(h: &Headless, id: &str) -> egui::Rect {
+    h.app.widgets.iter().find(|(w, _)| w == id).unwrap_or_else(|| panic!("{id} not shown")).1
+}
+
+#[test]
+fn the_tools_are_a_row_in_their_island_or_a_rail_without_it() {
+    let mut h = app();
+    click(&mut h, "mode:develop");
+    let (tool, island) = (widget(&h, "icon:edit"), widget(&h, "panel:right_panel"));
+    assert!(island.contains_rect(tool), "{tool:?} outside {island:?}");
+    h.app.run("view.rightPanel", json!({})).unwrap();
+    h.step();
+    h.step();
+    assert!(!shown(&h, "panel:right_panel"));
+    assert!(widget(&h, "icon:edit").left() > 1400.0 - 80.0, "the rail stands in at the window's edge");
+}
+
+#[test]
+fn panels_have_no_tab_strip_until_panel_tabs_is_turned_on() {
+    let mut h = app();
+    click(&mut h, "mode:develop");
+    let bare = widget(&h, "panel:right_panel").top();
+    h.app.run("view.panelTabs", json!({})).unwrap();
+    h.step();
+    h.step();
+    let tabbed = widget(&h, "panel:right_panel").top();
+    assert!(tabbed >= bare + 20.0, "{bare} {tabbed}");
+}

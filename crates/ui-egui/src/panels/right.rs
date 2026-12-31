@@ -34,7 +34,9 @@ pub fn show(app: &mut LuzApp, ui: &mut egui::Ui) {
     frame.show(ui, |ui| {
         // (taken on every pass the panel is drawn; one from earlier than the pass before is forgotten)
         let held = held_offset(ui.ctx());
+        ui.spacing_mut().item_spacing.y = 0.0;
         let Some(id) = app.session.active() else {
+            super::strip::row(app, ui);
             // the Keyword List is the library's, not a photo's: it is there without a selection
             if app.ui.right == RightPanel::Keywords {
                 // (without a selection there is no Add keyword box for Add Keywords to put the cursor in)
@@ -61,9 +63,9 @@ pub fn show(app: &mut LuzApp, ui: &mut egui::Ui) {
         };
         // the Edit panel's histogram stays above its sliders as they scroll (#2679)
         if app.ui.right == RightPanel::Edit && app.ui.histogram {
-            ui.spacing_mut().item_spacing.y = 0.0;
             super::edit::histogram(app, ui, id);
         }
+        super::strip::row(app, ui);
         let mut area = egui::ScrollArea::vertical().id_salt("right-scroll").auto_shrink([false, false]);
         if let Some(offset) = held {
             area = area.vertical_scroll_offset(offset);

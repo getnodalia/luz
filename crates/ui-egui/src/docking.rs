@@ -397,6 +397,20 @@ pub fn show(app: &mut crate::LuzApp, ui: &mut egui::Ui) {
     style.border = egui::Stroke::new(1.0, t.divider);
     style.accent = t.accent;
     style.font = t.font(12.0);
+    // Without panel tabs a panel alone in its group is a plain island: it has its own title, so
+    // no strip is drawn over it and no column bar above it. Commands keep the full permissions.
+    let bare = !app.ui.panel_tabs;
+    if bare {
+        style.column_bar_height = 0.0;
+    }
+    let floating = &workspace.layout.floating;
+    let shown = |panel: &Panel| {
+        if bare && *panel != Panel::Canvas && !floating.iter().any(|window| window.contains(panel)) {
+            Permissions { accepts_splits: true, ..Permissions::PROTECTED }
+        } else {
+            permissions(panel)
+        }
+    };
     // Tool and preset panels publish hover previews before the photo consumes them.
     let mut canvas = None;
     let output = DockArea::new(egui::Id::unique("luz-docking")).locked(workspace.locked).show_with_limits(
@@ -404,7 +418,7 @@ pub fn show(app: &mut crate::LuzApp, ui: &mut egui::Ui) {
         &workspace.layout,
         &style,
         |panel| crate::i18n::tr(panel.label()).into(),
-        permissions,
+        shown,
         panel_limits,
         |ui, panel| {
             bodies.push((ui.max_rect(), ui.layer_id()));
@@ -454,12 +468,13 @@ pub fn show(app: &mut crate::LuzApp, ui: &mut egui::Ui) {
     }
     // Each docked group, its tab strip included, with rounded corners cut into the window colour
     // round it. Floating windows keep their own frames.
-    let header = style.tab_height + style.column_bar_height + 2.0 * style.gap;
+    let tab_height = if bare { 0.0 } else { style.tab_height };
+    let header = tab_height + style.column_bar_height + 2.0 * style.gap;
     for (body, layer) in bodies {
         if layer.order != ui.layer_id().order || !area.expand(1.0).contains_rect(body) {
             continue;
         }
-        let top = if body.top() - area.top() <= header { area.top() } else { body.top() - style.tab_height };
+        let top = if body.top() - area.top() <= header { area.top() } else { body.top() - tab_height };
         let group = egui::Rect::from_min_max(egui::pos2(body.left(), top), body.max);
         crate::theme::round_island_corners(&ui.ctx().layer_painter(layer).with_clip_rect(area), &t, group);
     }

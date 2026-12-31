@@ -608,6 +608,10 @@ fn ui_commands_4(app: &mut LuzApp, _ctx: &egui::Context, id: &str, p: &Value) ->
                 None => Err("not available here: on the desktop the library is a folder; back it up with your other files".into()),
             }
         }
+        "view.panelTabs" => {
+            app.ui.panel_tabs = p.get("show").and_then(Value::as_bool).unwrap_or(!app.ui.panel_tabs);
+            Ok(json!({"show": app.ui.panel_tabs}))
+        }
         "view.filmstrip" => {
             app.ui.filmstrip = !app.ui.filmstrip;
             Ok(Value::Null)

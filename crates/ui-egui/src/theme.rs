@@ -198,6 +198,8 @@ impl Tokens {
             window: ndl(p.surface_window),
             chrome: ndl(p.surface_panel),
             divider: ndl(p.border_subtle),
+            // the light shell's grid is an island like the others; white is as neutral as the grey
+            grid_bg: if kind == ThemeKind::Silver { ndl(p.surface_panel) } else { self.grid_bg },
             inset: ndl(p.surface_sunken),
             // Fields have no outline, so their fill must differ from the island they sit on: where
             // the palette's field colour is the island's, fields take the control fill.

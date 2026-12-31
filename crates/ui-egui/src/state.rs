@@ -405,7 +405,7 @@ impl Default for UiState {
             right: RightPanel::Edit,
             right_hidden: RightPanel::None,
             presets: false,
-            preset_thumbs: false,
+            preset_thumbs: true,
             filmstrip: true,
             zoom: Zoom::Fit,
             pan: (0.5, 0.5),

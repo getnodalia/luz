@@ -53,15 +53,18 @@ fn window_menu_reopens_closed_panels_in_their_dock_columns() {
     let columns = |h: &Headless, side| {
         crate::docking::columns(h.app.ui.docking.as_ref().unwrap(), side).into_iter().map(|(_, groups)| groups).collect::<Vec<_>>()
     };
-    let end = vec![vec![vec![Panel::Tools]], vec![vec![Panel::Presets]]];
+    let start = vec![vec![vec![Panel::Library]], vec![vec![Panel::Presets]]];
+    let end = vec![vec![vec![Panel::Tools]]];
     h.app.run("panel.presets", json!({})).unwrap();
     h.step();
-    assert_eq!(columns(&h, Side::End), end, "Presets opens on Tools' photo side");
+    assert_eq!(columns(&h, Side::Start), start, "Presets opens on Library's photo side");
     dock(&mut h, json!({"operation":"close","panel":"tools"}));
     assert_eq!(h.app.ui.right, RightPanel::None);
     h.app.run("panel.edit", json!({})).unwrap();
     h.step();
     assert_eq!(columns(&h, Side::End), end, "Tools reopens at the window edge");
+    h.app.run("panel.presets", json!({})).unwrap();
+    h.step();
     let width = crate::docking::columns(h.app.ui.docking.as_ref().unwrap(), Side::Start).first().unwrap().0;
     dock(&mut h, json!({"operation":"close","panel":"library"}));
     assert!(!h.app.ui.left_panel);

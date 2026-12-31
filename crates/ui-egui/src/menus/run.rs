@@ -195,6 +195,27 @@ pub fn run_ui_command(app: &mut LuzApp, id: &str, p: &Value) -> Option<Result<Va
 /// Part 1 of 12 of the UI commands; `None` means the id is not one of this part's.
 fn ui_commands_1(app: &mut LuzApp, ctx: &egui::Context, id: &str, p: &Value) -> Option<Result<Value, String>> {
     let r: Result<Value, String> = match id {
+        "view.library" => {
+            // the grid between the Library island and the photo's details
+            app.ui.view = ViewMode::PhotoGrid;
+            app.ui.left_panel = true;
+            app.ui.presets = false;
+            app.ui.right = RightPanel::Info;
+            app.ui.tool.clear();
+            Ok(Value::Null)
+        }
+        "view.develop" => {
+            // the photo between the presets and the sliders
+            app.ui.view = ViewMode::Detail;
+            app.ui.left_panel = false;
+            app.ui.presets = true;
+            app.ui.right = RightPanel::Edit;
+            Ok(Value::Null)
+        }
+        "view.home" => {
+            app.ui.home = true;
+            Ok(Value::Null)
+        }
         "view.photoGrid" => {
             app.ui.view = ViewMode::PhotoGrid;
             Ok(Value::Null)

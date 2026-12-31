@@ -1481,7 +1481,7 @@ fn preset_hover_previews_and_create_preset_groups() {
     assert_eq!(h.app.hover_preview.as_ref().map(|p| p.label.as_str()), Some("Preset: Warm Glow"));
     // thumbnails: variant textures for the visible presets
     h.app.ui.preset_thumbs = true;
-    h.request("ui.move", json!({"x": 5, "y": 500}), t);
+    h.request("ui.move", json!({"x": 5, "y": 5}), t);
     h.settle(SETTLE);
     h.step();
     assert!(h.app.hover_preview.is_none());

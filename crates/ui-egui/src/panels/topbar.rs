@@ -1,10 +1,12 @@
-//! The top bar: sidebar toggle, back/forward, search, filter, and the right-hand icons.
+//! The top bar: the main menu, Home and the sidebar toggle, the title, the Library/Develop
+//! capsule, search, filter, the action icons and Export.
 
 use egui::{Align2, Rect, Sense, Stroke, StrokeKind, pos2, vec2};
 use serde_json::json;
 
 use crate::LuzApp;
 use crate::icons::{Icon, paint};
+use crate::state::ViewMode;
 use crate::theme::Tokens;
 use crate::widgets::{icon_button, register};
 
@@ -16,13 +18,13 @@ fn window_handle(ui: &mut egui::Ui, bar: Rect) {
     crate::widgets::announce(&resp, crate::i18n::tr("Title bar"));
 }
 
-/// Draw the top bar: the titlebar drag area, the in-window menus when there is no native menu
-/// bar, sidebar and back/forward buttons, the centred search field, the filter button with its
-/// active count, and the right-side action icons.
+/// Draw the top bar: the titlebar drag area, the main menu, Home, the sidebar toggle and the
+/// title, the centred Library/Develop capsule, the search field, the filter button with its
+/// active count, the action icons and Export.
 pub fn show(app: &mut LuzApp, ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
-    // room for the traffic lights; in full screen they are gone, and the sidebar button sits as far
-    // from the left edge as the Keyboard shortcuts button from the right (12 margin + 4)
+    // room for the traffic lights; in full screen they are gone, and the main menu sits as far
+    // from the left edge as Export from the right (12 margin + 4)
     let left = match (app.integrated_titlebar, app.window_is_fullscreen) {
         (true, false) => 78,
         (true, true) => 16,
@@ -45,65 +47,101 @@ pub fn show(app: &mut LuzApp, ui: &mut egui::Ui) {
             // traffic lights' room, and full screen gives that room back. Centring on `full` moved
             // the field, and changed its width, every time that room changed (issue #2365).
             let bar = Rect::from_min_max(pos2(full.left() - left as f32, full.top()), pos2(full.right() + 12.0, full.bottom()));
-            // The field stops short of the filter icon and the seven icons on the right; centred,
-            // it is twice the room between the window's centre and them.
-            let controls_w = if app.custom_titlebar { crate::titlebar::WIDTH } else { 0.0 };
-            #[cfg(not(target_arch = "wasm32"))]
-            let right = if app.assistant_offered() { 350.0 } else { 310.0 };
-            #[cfg(target_arch = "wasm32")]
-            let right = 310.0;
-            let mut sw = 640.0f32.min(2.0 * (full.right() - controls_w - right - bar.center().x)).max(190.0);
-            if !app.native_menu {
-                // leave room for the in-window menus left of the (centred) search field
-                let menus_right = full.left() + 140.0 + crate::menubar::bar_width(ui) + 24.0;
-                sw = sw.min(2.0 * (bar.center().x - menus_right)).max(190.0);
-            }
-            let search_left = bar.center().x - sw / 2.0;
-            let sr = Rect::from_center_size(pos2(bar.center().x, full.center().y), vec2(sw, 28.0));
             if app.integrated_titlebar {
                 window_handle(ui, bar);
             } else if app.custom_titlebar {
                 register(ui, "region:titlebar", bar);
                 crate::titlebar::drag_area(ui, bar);
             }
-            nav_buttons(app, ui, search_left);
-            search_field(app, ui, &t, sr);
-            filter_button(app, ui, &t, sr);
             // Nodalia's window controls take the bar's right end on Linux
             let controls = if app.custom_titlebar { crate::titlebar::WIDTH } else { 0.0 };
             if app.custom_titlebar {
                 crate::titlebar::window_controls(ui, &t, bar);
             }
-            let icons = Rect::from_min_max(full.min, pos2(full.right() - controls, full.bottom()));
-            app_menu(app, ui, &t, icons, icons.right() - 18.0);
-            right_icons(app, ui, &t, Rect::from_min_max(icons.min, pos2(icons.right() - 40.0, icons.bottom())));
+            let start = nav_buttons(app, ui, &t, full);
+            let end = right_icons(app, ui, &t, Rect::from_min_max(full.min, pos2(full.right() - controls, full.bottom())));
+            let tabs = mode_tabs(app, ui, &t, bar, start, end);
+            title(app, ui, &t, start, tabs.left());
         });
     if let Some(slot) = slot {
         ui.ctx().layer_painter(ui.layer_id()).set(slot, egui::Shape::rect_filled(panel.response.rect, 0.0, t.window));
     }
 }
 
-/// Sidebar toggle, back/forward and, without a native menu bar, the in-window menus.
-fn nav_buttons(app: &mut LuzApp, ui: &mut egui::Ui, search_left: f32) {
-    ui.horizontal_centered(|ui| {
-        ui.spacing_mut().item_spacing.x = 4.0;
-        if icon_button(ui, "sidebar", Icon::Sidebar, vec2(30.0, 30.0), app.ui.left_panel, true, crate::i18n::tr("Show/hide My Photos panel"))
-            .clicked()
-        {
-            let _ = app.run("view.leftPanel", json!({}));
+/// The main menu, Home and the sidebar toggle at the bar's left; returns where they end.
+fn nav_buttons(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, full: Rect) -> f32 {
+    app_menu(app, ui, t, full, full.left() + 14.0);
+    let at = |x: f32| Rect::from_center_size(pos2(x, full.center().y), vec2(30.0, 30.0));
+    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(at(full.left() + 54.0)));
+    if icon_button(&mut child, "home", Icon::Home, vec2(30.0, 30.0), app.ui.home, true, crate::i18n::tr("Home Screen")).clicked() {
+        let _ = app.run("view.home", json!({}));
+    }
+    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(at(full.left() + 90.0)));
+    if icon_button(&mut child, "sidebar", Icon::Sidebar, vec2(30.0, 30.0), app.ui.left_panel, true, crate::i18n::tr("Show/hide My Photos panel"))
+        .clicked()
+    {
+        let _ = app.run("view.leftPanel", json!({}));
+    }
+    full.left() + 114.0
+}
+
+/// What is on screen, between `left` and `right`: the photo's name, or the source's title and count.
+fn title(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, left: f32, right: f32) {
+    let room = right - left - 24.0;
+    if app.ui.home || room < 40.0 {
+        return;
+    }
+    let text = match app.ui.view {
+        ViewMode::Detail => app.session.active().and_then(|id| app.session.catalog.photo(id)).map(|p| p.file_name.clone()),
+        _ => Some(crate::i18n::source_title(&app.session)),
+    };
+    let Some(text) = text else { return };
+    let font = t.semibold(14.0);
+    let shown = crate::widgets::elide_head(&text, room, |s| ui.painter().layout_no_wrap(s.to_string(), font.clone(), t.text).size().x);
+    let y = ui.max_rect().center().y;
+    ui.painter().text(pos2(left + 12.0, y), Align2::LEFT_CENTER, shown, font, t.text);
+}
+
+/// The Library and Develop capsule, centred on the window and kept between `left` and `right`.
+fn mode_tabs(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, bar: Rect, left: f32, right: f32) -> Rect {
+    let developing = app.ui.view == ViewMode::Detail;
+    let modes = [("mode:library", crate::i18n::tr("Library"), !developing), ("mode:develop", crate::i18n::tr("Develop"), developing)];
+    let font = t.semibold(12.5);
+    let text: f32 = modes.iter().map(|(_, n, _)| ui.painter().layout_no_wrap((*n).to_string(), font.clone(), t.text).size().x).sum();
+    let pad = ((right - left - text - 24.0) / 4.0).clamp(4.0, 18.0);
+    let total = text + 4.0 * pad + 10.0;
+    let x = (bar.center().x - total / 2.0).min(right - 8.0 - total).max(left + 8.0);
+    let y = ui.max_rect().center().y;
+    let capsule = Rect::from_min_size(pos2(x, y - 17.0), vec2(total, 34.0));
+    ui.painter().rect_filled(capsule, 17.0, t.chrome);
+    let mut at = x + 4.0;
+    let mut picked = None;
+    for (id, name, current) in modes {
+        let selected = current && !app.ui.home;
+        let ink = if selected { t.window } else { t.text_label };
+        let galley = ui.painter().layout_no_wrap(name.to_string(), font.clone(), ink);
+        let r = Rect::from_min_size(pos2(at, y - 13.0), vec2(galley.size().x + 2.0 * pad, 26.0));
+        at = r.right() + 2.0;
+        let resp = ui.interact(r, egui::Id::unique(id), Sense::click());
+        crate::widgets::announce(&resp, name);
+        register(ui, id, r);
+        if selected {
+            ui.painter().rect_filled(r, 13.0, t.text);
+        } else if resp.hovered() {
+            ui.painter().rect_filled(r, 13.0, t.hover);
         }
-        ui.add_space(8.0);
-        if icon_button(ui, "back", Icon::Back, vec2(30.0, 30.0), false, true, crate::i18n::tr("Back")).clicked() {
-            let _ = app.run("view.back", json!({}));
+        ui.painter().galley(r.center() - galley.size() / 2.0, galley, ink);
+        if resp.clicked() {
+            picked = Some(id);
         }
-        icon_button(ui, "forward", Icon::Forward, vec2(30.0, 30.0), false, false, crate::i18n::tr("Forward"));
-        if !app.native_menu {
-            // no native menu bar (web, Windows, Linux): menus in the top bar
-            ui.add_space(10.0);
-            let room = search_left - ui.cursor().left() - 16.0;
-            crate::menubar::show_in_window(app, ui, room);
+    }
+    if let Some(id) = picked {
+        let cmd = if id == "mode:library" { "view.library" } else { "view.develop" };
+        if let Err(e) = app.run(cmd, json!({})) {
+            app.toast_error(ui.ctx(), e);
         }
-    });
+    }
+    capsule
 }
 
 /// The centred search field with its placeholder and focus ring.
@@ -182,10 +220,15 @@ fn filter_button(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, sr: Rect) {
     }
 }
 
-/// The right-side action icons, from `full`'s right end leftwards.
-fn right_icons(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, full: Rect) {
-    // right icons
-    let mut x = full.right() - 18.0;
+/// The right side of the bar, from `full`'s right end leftwards: Export, the assistant, the
+/// action icons, the filter and the search field; returns where it starts.
+fn right_icons(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, full: Rect) -> f32 {
+    let mut x = export_button(app, ui, t, full) - 22.0;
+    #[cfg(not(target_arch = "wasm32"))]
+    if app.assistant_offered() {
+        assistant_icon(app, ui, pos2(x, full.center().y));
+        x -= 36.0;
+    }
     // saving is failing: a warning shows until a save succeeds (nothing is shown otherwise)
     let unsaved = app.session.unsaved().map(|(n, e)| unsaved_tip(n, e));
     let cloud_tip = unsaved.as_deref().unwrap_or_default();
@@ -197,7 +240,6 @@ fn right_icons(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, full: Rect) {
     };
     for (id, icon, tip, cmd) in [
         ("cloud", Icon::Cloud, cloud_tip, ""),
-        ("share", Icon::Share, "Export", "dialog.export"),
         ("import", Icon::Plus, import_tip.as_str(), "file.addPhotos"),
         ("bell", Icon::Bell, "Activity", "panel.activity"),
     ] {
@@ -233,10 +275,36 @@ fn right_icons(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, full: Rect) {
         {
             app.toast_error(ui.ctx(), e);
         }
-        x -= 40.0;
+        x -= 36.0;
     }
-    #[cfg(not(target_arch = "wasm32"))]
-    assistant_icon(app, ui, pos2(x, full.center().y));
+    // the search field takes what is left, up to 220, with the filter button after it
+    let filter_x = x - 2.0;
+    let width = (filter_x - full.left() - 520.0).clamp(120.0, 220.0);
+    let search = Rect::from_min_size(pos2(filter_x - 20.0 - width, full.center().y - 14.0), vec2(width, 28.0));
+    search_field(app, ui, t, search);
+    filter_button(app, ui, t, search);
+    search.left()
+}
+
+/// The filled Export button at the bar's right end; returns its left edge.
+fn export_button(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, full: Rect) -> f32 {
+    let name = crate::i18n::tr("Export");
+    let ink = if t.dark() { t.window } else { egui::Color32::WHITE };
+    let galley = ui.painter().layout_no_wrap(name.to_string(), t.semibold(12.5), ink);
+    let w = galley.size().x + 32.0;
+    let r = Rect::from_min_size(pos2(full.right() - w - 4.0, full.center().y - 15.0), vec2(w, 30.0));
+    let resp = ui.interact(r, egui::Id::unique(("top", "share")), Sense::click());
+    crate::widgets::announce(&resp, name);
+    register(ui, "icon:share", r);
+    let fill = if resp.hovered() { t.accent.gamma_multiply(0.85) } else { t.accent };
+    ui.painter().rect_filled(r, 15.0, fill);
+    ui.painter().galley(r.center() - galley.size() / 2.0, galley, ink);
+    if resp.clicked()
+        && let Err(e) = app.run("dialog.export", json!({}))
+    {
+        app.toast_error(ui.ctx(), e);
+    }
+    r.left()
 }
 
 /// The assistant's button, left of the other icons.
@@ -264,7 +332,13 @@ fn app_menu(app: &mut LuzApp, ui: &mut egui::Ui, t: &Tokens, full: Rect, x: f32)
     }
     paint(ui.painter(), r.shrink(5.0), Icon::Menu, if resp.hovered() || open { t.text } else { t.icon });
     let mac = ui.ctx().os() == egui::os::OperatingSystem::Mac;
+    // without a native menu bar (web, Windows, Linux) the whole menu bar lives in here
+    let bar_bottom = Some(full.bottom());
     egui::Popup::menu(&resp).show(|ui| {
+        if !app.native_menu {
+            crate::menubar::show_in_menu(app, ui, bar_bottom);
+            ui.separator();
+        }
         for (id, label, cmd) in [
             ("menu:preferences", "Preferences…", "app.settings"),
             ("menu:shortcuts", "Keyboard Shortcuts", "app.shortcuts"),

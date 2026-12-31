@@ -476,7 +476,9 @@ impl LuzApp {
         #[cfg(not(target_arch = "wasm32"))]
         self.assistant_panel(ui);
         panels::library_problem::banner(self, ui);
-        panels::strip::show(self, ui);
+        if !self.ui.home {
+            panels::strip::show(self, ui);
+        }
         // filled: the gaps the dock leaves between its islands show the window colour, not the
         // clear colour; the dock keeps the window colour's margin round it as well
         let window = theme::Tokens::get(&ctx).window;
@@ -484,7 +486,7 @@ impl LuzApp {
         let gap = theme::ISLAND_GAP as i8;
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE.fill(window).inner_margin(egui::Margin { left: gap, right: 0, top: 0, bottom: gap }))
-            .show(ui, |ui| docking::show(self, ui));
+            .show(ui, |ui| if self.ui.home { panels::home::show(self, ui) } else { docking::show(self, ui) });
         if self.custom_titlebar {
             crate::titlebar::resize_zones(ui);
         }

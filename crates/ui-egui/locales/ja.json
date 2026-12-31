@@ -2812,5 +2812,11 @@
   ", starts using it and turns face recognition on": "、使用を開始し、顔認識をオンにする",
   "DNG of": "DNG の",
   "Raw data": "生データ",
-  "Rendered photo": "レンダリング済みの写真"
+  "Rendered photo": "レンダリング済みの写真",
+  "What shall we develop?": "何を現像しますか？",
+  "Home Screen": "ホーム画面",
+  "From a folder, a card or a camera": "フォルダー、カード、カメラから",
+  "Open the library": "ライブラリを開く",
+  "All your photos, by date": "すべての写真を日付順に",
+  "Work in another library folder": "別のライブラリフォルダーで作業する"
 }

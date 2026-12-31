@@ -85,6 +85,8 @@ pub enum Icon {
     Target,
     /// The app menu (Preferences, Keyboard shortcuts, About): three bars.
     Menu,
+    /// The Home screen: a house.
+    Home,
     /// Face boxes on/off: four corner brackets round a small face.
     FaceBox,
     /// Play (a triangle pointing right).
@@ -226,6 +228,7 @@ const NDL_GLYPHS: &[(Icon, &str)] = &[
     (Icon::Flip, "flip"),
     (Icon::Video, "video-camera"),
     (Icon::Menu, "menu"),
+    (Icon::Home, "home"),
     (Icon::Play, "play"),
     (Icon::Pause, "pause"),
     (Icon::Sun, "sun"),
@@ -275,6 +278,10 @@ fn paint_with(p: &Painter, rect: Rect, icon: Icon, color: Color32, turn: Option<
     let pen = Pen { p, r, s: Stroke::new((1.5 * k).max(1.0), color), k, turn };
     use Icon::*;
     match icon {
+        Icon::Home => {
+            pen.line(&[(3.0, 9.0), (10.0, 3.0), (17.0, 9.0)]);
+            pen.line(&[(5.0, 8.0), (5.0, 17.0), (15.0, 17.0), (15.0, 8.0)]);
+        }
         Sidebar => {
             pen.rect(3.0, 4.0, 17.0, 16.0, 1.5);
             pen.line(&[(8.0, 4.0), (8.0, 16.0)]);

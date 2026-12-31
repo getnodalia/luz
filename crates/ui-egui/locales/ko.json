@@ -2812,5 +2812,11 @@
   ", starts using it and turns face recognition on": ", 사용을 시작하고 얼굴 인식을 켬",
   "DNG of": "DNG",
   "Raw data": "원시 데이터",
-  "Rendered photo": "렌더링된 사진"
+  "Rendered photo": "렌더링된 사진",
+  "What shall we develop?": "무엇을 현상할까요?",
+  "Home Screen": "홈 화면",
+  "From a folder, a card or a camera": "폴더, 카드 또는 카메라에서",
+  "Open the library": "라이브러리 열기",
+  "All your photos, by date": "모든 사진을 날짜순으로",
+  "Work in another library folder": "다른 라이브러리 폴더에서 작업"
 }

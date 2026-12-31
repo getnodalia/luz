@@ -481,32 +481,12 @@ fn rgba(c: Color32) -> nodalia_theme::Rgba {
 pub(crate) fn ndl_palette(kind: ThemeKind) -> nodalia_theme::Palette {
     let mode = if kind.is_dark() { nodalia_theme::Mode::Dark } else { nodalia_theme::Mode::Light };
     let mut p = mode.palette_with(LUZ);
-    let shift = |c: nodalia_theme::Rgba, k: f32| {
-        let m = |v: u8| {
-            let v = f32::from(v);
-            let to = if k > 0.0 { 255.0 } else { 0.0 };
-            (v + (to - v) * k.abs()).round().clamp(0.0, 255.0) as u8
-        };
-        nodalia_theme::Rgba::new(m(c.r), m(c.g), m(c.b), c.a)
-    };
-    let k = match kind {
-        ThemeKind::Charcoal => 0.08,
-        ThemeKind::Silver => -0.05,
-        ThemeKind::Midnight | ThemeKind::Paper => return p,
-    };
-    for c in [
-        &mut p.surface_window,
-        &mut p.surface_panel,
-        &mut p.surface_raised,
-        &mut p.surface_sunken,
-        &mut p.surface_overlay,
-        &mut p.control_bg,
-        &mut p.control_bg_hover,
-        &mut p.control_bg_pressed,
-        &mut p.control_field_bg,
-        &mut p.border_subtle,
-    ] {
-        *c = shift(*c, k);
+    // The default themes take the Creator suite's shell surfaces, keeping the palette's secondary
+    // text so dim text stays dimmer than it.
+    if matches!(kind, ThemeKind::Charcoal | ThemeKind::Silver) {
+        let secondary = p.text_secondary;
+        nodalia_theme::shell::Colors::new(kind.is_dark(), LUZ).apply(&mut p);
+        p.text_secondary = secondary;
     }
     p
 }

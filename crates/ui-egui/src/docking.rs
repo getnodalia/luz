@@ -38,7 +38,7 @@ impl Panel {
     }
     /// The dock the panel opens in when it has no recorded place.
     fn home_side(self) -> Side {
-        if self == Self::Library { Side::Start } else { Side::End }
+        if matches!(self, Self::Library | Self::Presets) { Side::Start } else { Side::End }
     }
     /// The width of the panel's own column in the default workspace.
     fn home_width(self) -> f32 {
@@ -89,17 +89,17 @@ fn column(panel: Panel, width: f32) -> Column<Panel> {
 }
 
 /// Library in a start dock and Tools in an end dock beside the photo. Presets has a column of
-/// its own on Tools' photo side rather than a group under Tools: both are tall lists that are
-/// read side by side while trying presets, and stacking them would halve both.
+/// its own on Library's photo side, so it stands on the photo's left facing the sliders while
+/// presets are tried.
 fn docked(left: f32, right: f32) -> Workspace {
-    let start = Node::Dock { side: Side::Start, columns: vec![column(Panel::Library, left)] };
-    let end = Node::Dock { side: Side::End, columns: vec![column(Panel::Tools, right), column(Panel::Presets, PRESETS_WIDTH)] };
+    let start = Node::Dock { side: Side::Start, columns: vec![column(Panel::Library, left), column(Panel::Presets, PRESETS_WIDTH)] };
+    let end = Node::Dock { side: Side::End, columns: vec![column(Panel::Tools, right)] };
     Workspace::new(Layout {
         root: Some(split(
             SplitAxis::Horizontal,
-            SplitSize::FixedFirst(left),
+            SplitSize::FixedFirst(left + PRESETS_WIDTH),
             start,
-            split(SplitAxis::Horizontal, SplitSize::FixedSecond(right + PRESETS_WIDTH), tabs(Panel::Canvas), end),
+            split(SplitAxis::Horizontal, SplitSize::FixedSecond(right), tabs(Panel::Canvas), end),
         )),
         floating: Vec::new(),
     })
@@ -110,12 +110,12 @@ pub fn default_workspace() -> Workspace {
 }
 
 /// Where a panel without a usable recorded place opens: its own column at its dock's window
-/// edge, or Presets on the photo side of Tools while Tools is in the end dock.
+/// edge, or Presets on the photo side of Library while Library is in the start dock.
 fn home(workspace: &Workspace, panel: Panel) -> Location<Panel> {
     let column = ColumnLocation { side: panel.home_side(), width: panel.home_width(), iconic: false, iconic_width: None };
     let docked_at =
         |other: Panel| workspace.layout.location(&other).ok().and_then(|location| location.group).and_then(|group| group.column).map(|c| c.side);
-    let beside = (panel == Panel::Presets && docked_at(Panel::Tools) == Some(Side::End)).then_some(Panel::Tools);
+    let beside = (panel == Panel::Presets && docked_at(Panel::Library) == Some(Side::Start)).then_some(Panel::Library);
     Location {
         floating: None,
         anchor: beside,
@@ -710,15 +710,15 @@ mod tests {
     }
 
     #[test]
-    fn default_workspace_docks_library_at_the_start_and_tools_and_presets_at_the_end() {
+    fn default_workspace_docks_library_and_presets_at_the_start_and_tools_at_the_end() {
         let workspace = default_workspace();
         validate(&workspace).unwrap();
-        assert_eq!(columns(&workspace, Side::Start), [(crate::state::LEFT_WIDTH.default, vec![vec![Panel::Library]])]);
         assert_eq!(
-            columns(&workspace, Side::End),
-            [(crate::state::RIGHT_WIDTH.default, vec![vec![Panel::Tools]]), (PRESETS_WIDTH, vec![vec![Panel::Presets]])],
-            "Presets has its own column on Tools' photo side"
+            columns(&workspace, Side::Start),
+            [(crate::state::LEFT_WIDTH.default, vec![vec![Panel::Library]]), (PRESETS_WIDTH, vec![vec![Panel::Presets]])],
+            "Presets has its own column on Library's photo side"
         );
+        assert_eq!(columns(&workspace, Side::End), [(crate::state::RIGHT_WIDTH.default, vec![vec![Panel::Tools]])]);
         let Some(Node::Split { second, .. }) = &workspace.layout.root else { panic!("{:?}", workspace.layout.root) };
         let Node::Split { first, .. } = &**second else { panic!("{second:?}") };
         assert_eq!(**first, tabs(Panel::Canvas), "the photo sits between the docks");
@@ -741,7 +741,7 @@ mod tests {
         let workspace = state.docking.as_mut().unwrap();
         assert_eq!(columns(workspace, Side::End).first().map(|column| column.0), Some(400.0), "Tools' column");
         set_visible(workspace, Panel::Library, true).unwrap();
-        assert_eq!(columns(workspace, Side::Start), [(350.0, vec![vec![Panel::Library]])], "the closed Library's column");
+        assert_eq!(columns(workspace, Side::Start).first(), Some(&(350.0, vec![vec![Panel::Library]])), "the closed Library's column");
     }
 
     #[test]
@@ -756,15 +756,18 @@ mod tests {
         set_visible(&mut workspace, Panel::Presets, true).unwrap();
         set_visible(&mut workspace, Panel::Library, true).unwrap();
         validate(&workspace).unwrap();
-        assert_eq!(columns(&workspace, Side::Start), [(crate::state::LEFT_WIDTH.default, vec![vec![Panel::Library]])]);
-        assert_eq!(columns(&workspace, Side::End), [(300.0, vec![vec![Panel::Tools]]), (PRESETS_WIDTH, vec![vec![Panel::Presets]])]);
-        // Without Tools in the end dock, Presets takes the dock's window edge.
+        assert_eq!(
+            columns(&workspace, Side::Start),
+            [(crate::state::LEFT_WIDTH.default, vec![vec![Panel::Library]]), (PRESETS_WIDTH, vec![vec![Panel::Presets]])]
+        );
+        assert_eq!(columns(&workspace, Side::End), [(300.0, vec![vec![Panel::Tools]])]);
+        // Without Library in the start dock, Presets takes the dock's window edge.
         let mut workspace = default_workspace();
         set_visible(&mut workspace, Panel::Presets, false).unwrap();
         workspace.hidden.clear();
-        apply(&mut workspace, Action::Float { panel: Panel::Tools, rect: [12.0, 34.0, 390.0, 450.0] }).unwrap();
+        set_visible(&mut workspace, Panel::Library, false).unwrap();
         set_visible(&mut workspace, Panel::Presets, true).unwrap();
-        assert_eq!(columns(&workspace, Side::End), [(PRESETS_WIDTH, vec![vec![Panel::Presets]])]);
+        assert_eq!(columns(&workspace, Side::Start), [(PRESETS_WIDTH, vec![vec![Panel::Presets]])]);
     }
 
     fn saved_settings(docking: Value, version: Option<u32>) -> serde_json::Map<String, Value> {
@@ -801,10 +804,8 @@ mod tests {
             command(&mut app, false, &json!({"operation":"activate","panel":"tools"})).unwrap();
             let workspace = app.ui.docking.as_ref().unwrap();
             assert!(!workspace.layout.contains(&Panel::Library), "the Library panel stays closed");
-            assert_eq!(
-                columns(workspace, Side::End),
-                [(crate::state::RIGHT_WIDTH.default, vec![vec![Panel::Tools]]), (PRESETS_WIDTH, vec![vec![Panel::Presets]])]
-            );
+            assert_eq!(columns(workspace, Side::Start), [(PRESETS_WIDTH, vec![vec![Panel::Presets]])]);
+            assert_eq!(columns(workspace, Side::End), [(crate::state::RIGHT_WIDTH.default, vec![vec![Panel::Tools]])]);
         }
     }
 

@@ -667,8 +667,10 @@ mod issue1771 {
     fn issue1771_open_file_menu_keeps_enter() {
         for view in [ViewMode::PhotoGrid, ViewMode::SquareGrid] {
             let mut h = grid(view);
-            assert_eq!(h.request("ui.clickWidget", json!({"id":"menu:File"}), std::time::Duration::from_secs(20))["ok"], true);
-            h.step();
+            for id in ["icon:menu", "menusub:File"] {
+                assert_eq!(h.request("ui.clickWidget", json!({"id": id}), std::time::Duration::from_secs(20))["ok"], true);
+                h.step();
+            }
             assert!(egui::Popup::is_any_open(&h.view.ctx), "File menu open before Enter");
             key(&mut h, "Enter", false);
             assert_eq!(h.app.ui.view, view);

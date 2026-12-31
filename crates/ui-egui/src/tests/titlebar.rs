@@ -130,26 +130,23 @@ fn without_the_integrated_title_bar_the_bar_is_not_a_window_handle() {
     assert!(bar.is_none());
 }
 
-// Scenario: the search field is centred on the window, whatever room the traffic lights take (#2365)
+// Scenario: the Library/Develop capsule is centred on the window, whatever room the traffic lights take (#2365)
 #[test]
-fn the_search_field_stays_centred_on_the_window() {
+fn the_mode_capsule_stays_centred_on_the_window() {
     let mut h = integrated();
-    let window_centre = 1200.0 / 2.0;
-    let windowed = widget(&h, "field:search");
-    assert_eq!(windowed.center().x, window_centre, "windowed, the field is centred on the window");
-    // the filter icon rides with the field, so it moves whenever the field does
-    let filter = widget(&h, "icon:filter").center().x;
+    let capsule = |h: &Headless| widget(h, "mode:library").union(widget(h, "mode:develop"));
+    let windowed = capsule(&h);
+    assert!((windowed.center().x - 600.0).abs() <= 1.0, "windowed, the capsule is centred on the window: {windowed:?}");
+    let search = widget(&h, "field:search");
     h.request("ui.key", json!({"key": "f", "cmd": true, "shift": true}), T);
     play(&mut h);
     assert!(h.app.window_is_fullscreen);
-    let full_screen = widget(&h, "field:search");
-    assert_eq!(full_screen.center().x, window_centre, "full screen leaves it centred");
-    assert_eq!(full_screen.width(), windowed.width(), "and the same width");
-    assert_eq!(widget(&h, "icon:filter").center().x, filter);
+    assert_eq!(capsule(&h), windowed, "full screen leaves it centred");
+    assert_eq!(widget(&h, "field:search"), search, "and the search field in place");
     h.request("ui.key", json!({"key": "f", "cmd": true, "shift": true}), T);
     play(&mut h);
     assert!(!h.app.window_is_fullscreen);
-    assert_eq!(widget(&h, "field:search").center().x, window_centre, "and so does leaving it");
+    assert_eq!(capsule(&h), windowed, "and so does leaving it");
 }
 
 // Scenario: in full screen the traffic lights are gone, so the bar's buttons move into their space
@@ -157,17 +154,17 @@ fn the_search_field_stays_centred_on_the_window() {
 fn full_screen_moves_the_left_buttons_into_the_traffic_lights_space() {
     let mut h = integrated();
     let window_right = 1200.0;
-    let windowed = widget(&h, "icon:sidebar").left();
+    let windowed = widget(&h, "icon:menu").left();
     assert_eq!(windowed, 78.0, "windowed, the bar leaves room for the traffic lights");
     h.request("ui.key", json!({"key": "f", "cmd": true, "shift": true}), T);
     play(&mut h);
     assert!(h.app.window_is_fullscreen);
-    let right_padding = window_right - widget(&h, "icon:menu").right();
-    assert_eq!(widget(&h, "icon:sidebar").left(), right_padding, "My Photos as far from the left edge as Keyboard shortcuts is from the right");
+    let right_padding = window_right - widget(&h, "icon:share").right();
+    assert_eq!(widget(&h, "icon:menu").left(), right_padding, "the menu as far from the left edge as Export is from the right");
     h.request("ui.key", json!({"key": "f", "cmd": true, "shift": true}), T);
     play(&mut h);
     assert!(!h.app.window_is_fullscreen);
-    assert_eq!(widget(&h, "icon:sidebar").left(), windowed, "leaving full screen restores the room for the traffic lights");
+    assert_eq!(widget(&h, "icon:menu").left(), windowed, "leaving full screen restores the room for the traffic lights");
 }
 
 // Scenario: a panel floating over the bar keeps a drag on it from moving the window (macOS's
@@ -379,9 +376,10 @@ fn nodalia_window_controls_close_and_the_bar_moves_the_window() {
     } else {
         assert!(close.right() <= 1200.0 - 8.0 + 0.5, "the controls keep their gap to the window's edge: {close:?}");
     }
-    assert!(widget(&h, "icon:menu").right() < 1200.0 - crate::titlebar::WIDTH, "the menu sits left of all three controls");
-    // empty bar right of the filter button (the left end holds the sidebar button and the menus)
-    let p = egui::pos2(widget(&h, "icon:filter").right() + 30.0, widget(&h, "region:titlebar").center().y);
+    assert!(widget(&h, "icon:share").right() < 1200.0 - crate::titlebar::WIDTH, "Export sits left of all three controls");
+    // empty bar between the capsule and the search field
+    let gap = (widget(&h, "mode:develop").right() + widget(&h, "field:search").left()) / 2.0;
+    let p = egui::pos2(gap, widget(&h, "region:titlebar").center().y);
     h.request("ui.drag", json!({"x": p.x, "y": p.y, "toX": p.x + 150.0, "toY": p.y + 30.0}), T);
     play(&mut h);
     assert_eq!(h.window_commands, vec![ViewportCommand::StartDrag]);

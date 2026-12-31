@@ -1,0 +1,60 @@
+//! The Home screen and the Library/Develop capsule.
+
+use crate::headless::Headless;
+use crate::state::{RightPanel, ViewMode};
+use crate::{LuzApp, Services};
+use serde_json::json;
+use std::time::Duration;
+
+const T: Duration = Duration::from_secs(5);
+
+fn app() -> Headless {
+    let app = LuzApp::new(luz_engine::Session::with_demo(), Services { png: None, ..Default::default() });
+    let mut h = Headless::new(app, [1400.0, 900.0], 1.0);
+    h.settle(Duration::from_secs(60));
+    h
+}
+
+fn click(h: &mut Headless, id: &str) {
+    let r = h.request("ui.clickWidget", json!({"id": id}), T);
+    assert_eq!(r["ok"], true, "{id}: {r}");
+    h.step();
+    h.step();
+}
+
+fn shown(h: &Headless, id: &str) -> bool {
+    h.app.widgets.iter().any(|(w, _)| w == id)
+}
+
+#[test]
+fn home_covers_the_panels_until_the_library_is_chosen() {
+    let mut h = app();
+    click(&mut h, "icon:home");
+    assert!(h.app.ui.home);
+    assert!(shown(&h, "home:import") && shown(&h, "home:library") && !shown(&h, "panel:right_panel"));
+    click(&mut h, "home:library");
+    assert!(!h.app.ui.home && !shown(&h, "home:library"));
+    assert_eq!((h.app.ui.view, h.app.ui.left_panel), (ViewMode::PhotoGrid, true));
+}
+
+#[test]
+fn a_view_or_panel_command_leaves_home() {
+    let mut h = app();
+    for command in ["view.photoGrid", "view.detail", "panel.info", "view.develop"] {
+        h.app.run("view.home", json!({})).unwrap();
+        assert!(h.app.ui.home);
+        h.app.run(command, json!({})).unwrap();
+        assert!(!h.app.ui.home, "{command}");
+    }
+}
+
+#[test]
+fn the_capsule_switches_between_library_and_develop() {
+    let mut h = app();
+    click(&mut h, "mode:develop");
+    let ui = &h.app.ui;
+    assert_eq!((ui.view, ui.right, ui.presets, ui.left_panel), (ViewMode::Detail, RightPanel::Edit, true, false));
+    click(&mut h, "mode:library");
+    let ui = &h.app.ui;
+    assert_eq!((ui.view, ui.right, ui.presets, ui.left_panel), (ViewMode::PhotoGrid, RightPanel::Info, false, true));
+}

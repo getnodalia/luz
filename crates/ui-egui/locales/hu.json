@@ -2812,5 +2812,11 @@
   ", starts using it and turns face recognition on": ", elkezdi használni, és bekapcsolja az arcfelismerést",
   "DNG of": "DNG:",
   "Raw data": "Nyers adatok",
-  "Rendered photo": "Renderelt fotó"
+  "Rendered photo": "Renderelt fotó",
+  "What shall we develop?": "Mit hívjunk elő?",
+  "Home Screen": "Kezdőképernyő",
+  "From a folder, a card or a camera": "Mappából, kártyáról vagy fényképezőgépről",
+  "Open the library": "A könyvtár megnyitása",
+  "All your photos, by date": "Minden fotó dátum szerint",
+  "Work in another library folder": "Munka egy másik könyvtármappában"
 }

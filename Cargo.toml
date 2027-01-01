@@ -30,8 +30,8 @@ nodalia-app-icon = { git = "https://github.com/getnodalia/nodalia-design", rev =
 nodalia-splash = { git = "https://github.com/getnodalia/nodalia-design", rev = "b015b4a21a26275705ae4d8d24bdbe20ecb3936d" }
 # Nodalia's own typefaces: the interface is drawn in Nodalia Arco.
 nodalia-arco = { git = "https://github.com/getnodalia/nodalia-design", rev = "9b0cbafc101ee15a931d1e24282c58ba44459e0b" }
-nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "805b2f3a79ee4c62b86817562ca33621c859a728" }
-nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "805b2f3a79ee4c62b86817562ca33621c859a728", features = ["egui"] }
+nodalia-theme = { git = "https://github.com/getnodalia/nodalia-design", rev = "ed224f04bd3eabfc3a04abb9c817df4b5d9c450c" }
+nodalia-assistant = { git = "https://github.com/getnodalia/nodalia-design", rev = "ed224f04bd3eabfc3a04abb9c817df4b5d9c450c", features = ["egui"] }
 nodalia-window = { git = "https://github.com/getnodalia/foundation", rev = "6a35cec83c84a4bf75caf1c62bd61070e2123957", features = ["egui"] }
 # internal
 luz-denoise-core = { path = "crates/denoise-core" }

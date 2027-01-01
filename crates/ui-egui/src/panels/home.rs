@@ -1,65 +1,154 @@
-//! The Home screen: "What shall we develop?" with the ways to start.
+//! The Home screen: the Creator Home (`nodalia_theme::creator_start`) with the ways to bring photos
+//! in as sheets and the latest ones on its tray.
 
-use egui::{Align2, CornerRadius, Rect, Sense, Ui, pos2, vec2};
+use egui::Ui;
+use luz_catalog::Source;
+use nodalia_theme::creator_start as start;
 use serde_json::json;
 
 use crate::LuzApp;
-use crate::icons::{Icon, paint};
-use crate::theme::Tokens;
+use crate::theme::{LUZ, Tokens};
 
-const WIDTH: f32 = 1000.0;
-const CARD_H: f32 = 78.0;
-const GAP: f32 = 12.0;
+/// The most photos the tray shows; the library has them all.
+const RECENT: usize = 24;
+/// The thumbnail asked for: twice the tray's picture height, for dense screens.
+const THUMB: usize = 480;
 
-/// Draw Home in the central area: the question and a card per way to start.
+/// A way to bring photos in: its automation id, command, name, the line under it and the sheet's shape.
+struct Way {
+    id: &'static str,
+    command: &'static str,
+    name: &'static str,
+    detail: &'static str,
+    size: (u32, u32),
+}
+
+/// The ways this build can offer.
+fn ways(app: &LuzApp) -> Vec<Way> {
+    let mut ways = vec![Way {
+        id: "home:import",
+        command: "file.addPhotos",
+        name: "Import Photos…",
+        detail: "From a folder, a card or a camera",
+        size: (3000, 2000),
+    }];
+    if app.services.pick_folder.is_some() {
+        ways.push(Way { id: "home:folder", command: "file.addFolder", name: "Import from Folder…", detail: "JPEG, RAW, HEIF", size: (4000, 3000) });
+    }
+    // the browser build can't read a Lightroom catalog from disk
+    if !cfg!(target_arch = "wasm32") {
+        ways.push(Way {
+            id: "home:lightroom",
+            command: "file.importLightroom",
+            name: "Lightroom Classic Catalog",
+            detail: ".lrcat",
+            size: (2400, 2400),
+        });
+    }
+    ways
+}
+
+/// A photo on the tray, with its words.
+struct Recent {
+    id: luz_catalog::PhotoId,
+    name: String,
+    detail: String,
+    path: String,
+    shape: egui::Vec2,
+}
+
+/// The latest photos in the library, newest import first.
+fn recent(app: &LuzApp) -> Vec<Recent> {
+    let mut photos: Vec<_> = app.session.catalog.photos().filter(|p| p.in_library()).collect();
+    photos.sort_by(|a, b| b.imported.cmp(&a.imported).then_with(|| b.captured.cmp(&a.captured)));
+    photos
+        .into_iter()
+        .take(RECENT)
+        .map(|p| Recent {
+            id: p.id,
+            name: p.file_name.clone(),
+            // the day alone: a time would not fit under an upright photo
+            detail: p
+                .captured
+                .as_deref()
+                .map(|iso| crate::i18n::display_time(iso.get(..10).unwrap_or(iso)))
+                .unwrap_or_else(|| format!("{} × {}", p.width, p.height)),
+            path: match &p.source {
+                Source::File { path } => path.clone(),
+                Source::Demo { .. } => String::new(),
+            },
+            shape: egui::vec2(p.width.max(1) as f32, p.height.max(1) as f32),
+        })
+        .collect()
+}
+
+/// Draw Home in the central area.
 pub fn show(app: &mut LuzApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     crate::widgets::announce_region(ui, egui::accesskit::Role::Main, crate::i18n::tr("Home Screen"));
-    let area = ui.max_rect();
-    let width = (area.width() - 48.0).clamp(1.0, WIDTH);
-    let left = area.center().x - width / 2.0;
-    let top = area.top() + (area.height() * 0.08).clamp(16.0, 72.0);
-    let title = ui.painter().text(pos2(left, top), Align2::LEFT_TOP, crate::i18n::tr("What shall we develop?"), t.semibold(30.0), t.text);
-    let columns = if width >= 700.0 { 3.0 } else { 1.0 };
-    let card_w = (width - (columns - 1.0) * GAP) / columns;
-    let cards = [
-        ("home:import", Icon::Plus, "Import Photos…", "From a folder, a card or a camera", "file.addPhotos"),
-        ("home:library", Icon::Photos, "Open the library", "All your photos, by date", "view.library"),
-        ("home:other", Icon::Folder, "Open Library…", "Work in another library folder", "app.openLibrary"),
-    ];
-    let mut at = pos2(left, title.bottom() + 28.0);
-    let mut chosen = None;
-    for (id, icon, name, sub, cmd) in cards {
-        if at.x + card_w > left + width + 0.5 {
-            at = pos2(left, at.y + CARD_H + GAP);
+    let ways = ways(app);
+    let sheets: Vec<start::Sheet> =
+        ways.iter().map(|w| start::Sheet { name: crate::i18n::tr(w.name), detail: crate::i18n::tr(w.detail), size: w.size }).collect();
+    let photos = recent(app);
+    let works: Vec<start::Work> = photos
+        .iter()
+        .map(|p| {
+            crate::panels::grid::request_thumb(app, p.id, THUMB, 5);
+            let thumb = app.renderer.thumb(p.id).map(|tex| (tex.tex.id(), egui::vec2(tex.size[0] as f32, tex.size[1] as f32)));
+            start::Work { title: &p.name, detail: &p.detail, path: &p.path, thumb, size: Some(p.shape), ..Default::default() }
+        })
+        .collect();
+    let shelves = [start::Shelf {
+        title: "",
+        works: &works,
+        empty: crate::i18n::tr("Photos you import show up here. Nothing is copied or moved unless you choose to."),
+    }];
+    let extras = [crate::i18n::tr("Library")];
+    let page = start::Home {
+        words: start::words(crate::i18n::language().code()),
+        kind: start::Kind::Photo,
+        sheets: &sheets,
+        custom: false,
+        shelves: &shelves,
+        extras: &extras,
+    };
+    let mut colors = nodalia_theme::shell::Colors::new(ui.visuals().dark_mode, LUZ);
+    let w = t.window;
+    colors.bg = nodalia_theme::Rgba::new(w.r(), w.g(), w.b(), 255);
+    let family = t.semibold(12.0).family;
+    let style = nodalia_theme::shell::Style::new(colors).strong_family(family.clone()).medium_family(family);
+    let mut state = std::mem::take(&mut app.ui.home_start);
+    let picked = start::view(ui, &style, LUZ, ui.max_rect(), &page, &mut state);
+    for (pick, rect) in state.spots() {
+        let id = match *pick {
+            start::Pick::Sheet(i) => ways.get(i).map(|w| w.id.to_string()),
+            start::Pick::Open => Some("home:other".to_string()),
+            start::Pick::Extra(0) => Some("home:library".to_string()),
+            start::Pick::Work { index, .. } => photos.get(index).map(|p| format!("home:photo:{}", p.id.0)),
+            _ => None,
+        };
+        if let Some(id) = id {
+            crate::widgets::register(ui, &id, *rect);
         }
-        if card(ui, &t, Rect::from_min_size(at, vec2(card_w, CARD_H)), id, icon, crate::i18n::tr(name), crate::i18n::tr(sub)) {
-            chosen = Some(cmd);
-        }
-        at.x += card_w + GAP;
     }
-    if let Some(cmd) = chosen
-        && let Err(e) = app.run(cmd, json!({}))
-    {
+    app.ui.home_start = state;
+
+    let result = match picked {
+        Some(start::Pick::Sheet(i)) => match ways.get(i) {
+            Some(way) => app.run(way.command, json!({})),
+            None => return,
+        },
+        Some(start::Pick::Open) => app.run("app.openLibrary", json!({})),
+        Some(start::Pick::Extra(0)) => app.run("view.library", json!({})),
+        Some(start::Pick::Work { index, .. }) => {
+            let Some(photo) = photos.get(index) else { return };
+            app.run("library.source", json!({"kind": "all"}))
+                .and_then(|_| app.run("library.select", json!({"ids": [photo.id.0], "active": photo.id.0})))
+                .and_then(|_| app.run("view.detail", json!({})))
+        }
+        _ => return,
+    };
+    if let Err(e) = result {
         app.toast_error(ui.ctx(), e);
     }
-}
-
-/// A way to start: a round icon, a name and a line under it on an island; true when chosen.
-fn card(ui: &mut Ui, t: &Tokens, r: Rect, id: &str, icon: Icon, name: &str, sub: &str) -> bool {
-    let resp = ui.interact(r, egui::Id::unique(id), Sense::click());
-    crate::widgets::announce(&resp, name);
-    crate::widgets::register(ui, id, r);
-    ui.painter().rect_filled(r, CornerRadius::same(16), if resp.hovered() || resp.has_focus() { t.hover } else { t.chrome });
-    let disc = Rect::from_center_size(pos2(r.min.x + 39.0, r.center().y), vec2(42.0, 42.0));
-    ui.painter().rect_filled(disc, CornerRadius::same(21), t.field);
-    paint(ui.painter(), disc.shrink(11.0), icon, t.accent);
-    let room = (r.width() - 86.0).max(0.0);
-    let line = |text: &str, font: egui::FontId| {
-        crate::widgets::elide_head(text, room, |s| ui.painter().layout_no_wrap(s.to_string(), font.clone(), t.text).size().x)
-    };
-    let (name_shown, sub_shown) = (line(name, t.semibold(14.0)), line(sub, t.font(12.0)));
-    ui.painter().text(pos2(r.min.x + 74.0, r.center().y - 9.0), Align2::LEFT_CENTER, name_shown, t.semibold(14.0), t.text);
-    ui.painter().text(pos2(r.min.x + 74.0, r.center().y + 10.0), Align2::LEFT_CENTER, sub_shown, t.font(12.0), t.text_dim);
-    resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked()
 }

@@ -60,6 +60,31 @@ pub const TABS: &[(&str, &str)] = &[
     ("assistant", "Assistant"),
 ];
 
+fn preference_icon(id: &str) -> &'static str {
+    match id {
+        "general" => "settings",
+        "import" => "import",
+        "performance" => "speed",
+        "display" => "monitor",
+        "interface" => "palette",
+        "slideshow" => "play",
+        "faces" => "users",
+        "denoise" => "image",
+        "assistant" => "sparkle",
+        _ => "properties",
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn preference_pages_have_system_icons() {
+    for id in TABS.iter().map(|(id, _)| *id) {
+        let name = preference_icon(id);
+        assert_ne!(name, "properties", "{id}");
+        assert!(nodalia_theme::icons::get(name).is_some(), "{name}");
+    }
+}
+
 /// Preview cache sizes offered (MB; 0 = automatic: room for every photo of the library).
 const CACHE_SIZES: [u32; 8] = [512, 1024, 2048, 4096, 8192, 51_200, 204_800, 0];
 
@@ -86,6 +111,10 @@ pub fn body(app: &mut LuzApp, ui: &mut egui::Ui, tab: &str) {
 /// one size on every tab, so it stays where it is as the tabs are gone through.
 const PAGE_SIZE: egui::Vec2 = egui::vec2(560.0, 640.0);
 
+pub(super) fn page_width(screen: f32) -> f32 {
+    (screen - 64.0).clamp(240.0, PAGE_SIZE.x)
+}
+
 /// The least room in which a page scrolls by itself. In a window with less (far below the
 /// desktop minimum), the tabs and the page scroll together in the dialog's own scroll area.
 const PAGE_MIN_HEIGHT: f32 = 120.0;
@@ -109,16 +138,33 @@ const PREVIEW_CHROME: f32 = 82.0;
 /// On Slideshow the slide preview is pinned between the tab bar and the page (where the room
 /// allows), and comes off that page's room.
 pub fn window(app: &mut LuzApp, ui: &mut egui::Ui, tab: &mut String, max_height: f32) {
-    ui.set_width((ui.ctx().content_rect().width() - 64.0).clamp(240.0, PAGE_SIZE.x));
+    ui.set_width(page_width(ui.ctx().content_rect().width()));
     let top = ui.cursor().top();
     // The page drawn is the one that was open when the frame began: a tab clicked now opens on
     // the next frame, so a text box on the page being left is drawn once more and saves what was
     // typed in it (the click took the focus from it).
     let shown = tab.clone();
+    let t = Tokens::get(ui.ctx());
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
         for (id, label) in TABS {
-            if crate::widgets::text_button(ui, &format!("settingsTab-{id}"), label, shown == *id).clicked() {
+            let name = crate::i18n::tr(label);
+            let active = shown == *id;
+            let galley = ui.painter().layout_no_wrap(name.to_owned(), t.semibold(11.5), t.text);
+            let size = egui::vec2(galley.size().x + 38.0, 28.0);
+            let (r, response) = ui.allocate_exact_size(size, egui::Sense::click());
+            response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, active, name));
+            register(ui, format!("button:settingsTab-{id}"), r);
+            if active || response.hovered() || response.has_focus() {
+                ui.painter().rect_filled(r, 8.0, if active { t.pressed } else { t.hover });
+            }
+            if let Some(icon) = nodalia_theme::icons::get(preference_icon(id)) {
+                let tile = egui::Rect::from_center_size(r.left_center() + egui::vec2(15.0, 0.0), egui::vec2(15.0, 15.0));
+                let ink = if active { t.text } else { t.text_label };
+                nodalia_theme::icons::paint(ui.painter(), tile, icon, nodalia_theme::icons::Style::bold(ink));
+            }
+            ui.painter().galley(r.left_center() + egui::vec2(28.0, -galley.size().y / 2.0), galley, t.text);
+            if response.clicked() {
                 *tab = id.to_string();
                 ui.ctx().request_repaint();
             }

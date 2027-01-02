@@ -194,7 +194,7 @@ fn welcome_body(app: &LuzApp, ui: &mut egui::Ui, t: &Tokens, page: &mut usize, c
     });
 }
 
-/// The import review and Settings keep window ids of their own, so the size each is given
+/// Import, Print, Export and Settings keep window ids of their own, so the size each is given
 /// doesn't carry over to the other dialogs.
 fn window_id(dialog: &Dialog) -> egui::Id {
     egui::Id::unique(match dialog {
@@ -280,7 +280,6 @@ pub fn show(app: &mut LuzApp, ctx: &egui::Context, blocked: bool) {
     let body_max =
         if settings { screen.height() - top - DIALOG_SCREEN_MARGIN - chrome } else { screen.height() - 2.0 * DIALOG_SCREEN_MARGIN - chrome }
             .max(DIALOG_MIN_BODY);
-    let export = matches!(dlg, Dialog::Export { .. });
     let field_width = settings::page_width(screen.width());
     let mut body_h = None;
     // before the window: drawing it closes a dropdown the click lands outside of
@@ -293,9 +292,9 @@ pub fn show(app: &mut LuzApp, ctx: &egui::Context, blocked: bool) {
         .resize(|r| if import { r.default_height(crate::import::DIALOG_SIZE[1]) } else { r })
         .frame(frame)
         .anchor(if settings { egui::Align2::CENTER_TOP } else { egui::Align2::CENTER_CENTER }, [0.0, if settings { top } else { 0.0 }])
-        .min_width(if settings || export { field_width } else { 0.0 })
+        .min_width(if settings { field_width } else { 0.0 })
         .default_width(match dlg {
-            Dialog::Settings { .. } | Dialog::Export { .. } => field_width,
+            Dialog::Settings { .. } => field_width,
             Dialog::Import { .. } => crate::import::DIALOG_SIZE[0],
             Dialog::SmartRules { .. } => 680.0,
             Dialog::AllMetadata { .. } => 620.0,
@@ -317,20 +316,9 @@ pub fn show(app: &mut LuzApp, ctx: &egui::Context, blocked: bool) {
                 ui.disable();
             }
             ui.spacing_mut().item_spacing.y = 8.0;
-            if export {
-                let height = body_max.min(600.0);
-                ui.set_width(field_width);
-                let area = egui::ScrollArea::both().id_salt("export-fields").max_height(height).min_scrolled_height(height);
-                area.auto_shrink([false, false]).show(ui, |ui| {
-                    ui.set_width((field_width - 16.0).max(340.0));
-                    dialog_content(app, ui, &t, height, &mut confirm, &mut close, &mut dlg);
-                });
-                body_h = Some(height);
-            } else {
-                body_h = dialog_body(ui, (!import && !print).then_some(title.as_str()), body_max, |ui| {
-                    dialog_content(app, ui, &t, body_max, &mut confirm, &mut close, &mut dlg)
-                });
-            }
+            body_h = dialog_body(ui, (!import && !print).then_some(title.as_str()), body_max, |ui| {
+                dialog_content(app, ui, &t, body_max, &mut confirm, &mut close, &mut dlg)
+            });
             ui.add_space(4.0);
             // the confirm on the right with Cancel to its left (macOS and GNOME's order), filled with
             // the accent when it is the dialog's primary action. The row spans the width the window

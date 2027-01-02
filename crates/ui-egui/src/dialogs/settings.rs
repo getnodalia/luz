@@ -151,7 +151,7 @@ pub fn window(app: &mut LuzApp, ui: &mut egui::Ui, tab: &mut String, max_height:
             let name = crate::i18n::tr(label);
             let active = shown == *id;
             let galley = ui.painter().layout_no_wrap(name.to_owned(), t.semibold(11.5), t.text);
-            let size = egui::vec2(galley.size().x + 38.0, 28.0);
+            let size = egui::vec2(galley.size().x + 34.0, 24.0);
             let (r, response) = ui.allocate_exact_size(size, egui::Sense::click());
             response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, active, name));
             register(ui, format!("button:settingsTab-{id}"), r);
@@ -159,11 +159,11 @@ pub fn window(app: &mut LuzApp, ui: &mut egui::Ui, tab: &mut String, max_height:
                 ui.painter().rect_filled(r, 8.0, if active { t.pressed } else { t.hover });
             }
             if let Some(icon) = nodalia_theme::icons::get(preference_icon(id)) {
-                let tile = egui::Rect::from_center_size(r.left_center() + egui::vec2(15.0, 0.0), egui::vec2(15.0, 15.0));
+                let tile = egui::Rect::from_center_size(r.left_center() + egui::vec2(13.0, 0.0), egui::vec2(15.0, 15.0));
                 let ink = if active { t.text } else { t.text_label };
                 nodalia_theme::icons::paint(ui.painter(), tile, icon, nodalia_theme::icons::Style::bold(ink));
             }
-            ui.painter().galley(r.left_center() + egui::vec2(28.0, -galley.size().y / 2.0), galley, t.text);
+            ui.painter().galley(r.left_center() + egui::vec2(25.0, -galley.size().y / 2.0), galley, t.text);
             if response.clicked() {
                 *tab = id.to_string();
                 ui.ctx().request_repaint();

@@ -87,3 +87,18 @@ fn panels_have_no_tab_strip_until_panel_tabs_is_turned_on() {
     let tabbed = widget(&h, "panel:right_panel").top();
     assert!(tabbed >= bare + 20.0, "{bare} {tabbed}");
 }
+
+#[test]
+fn homes_tray_shows_the_latest_photos_and_one_opens_to_develop() {
+    let mut h = app();
+    click(&mut h, "icon:home");
+    let id: u64 =
+        h.app.widgets.iter().find_map(|(w, _)| w.strip_prefix("home:photo:")).and_then(|n| n.parse().ok()).expect("a recent photo on the tray");
+    let newest = h.app.session.catalog.photos().filter(|p| p.in_library()).map(|p| p.imported.clone()).max();
+    let shown = h.app.session.catalog.photo(luz_catalog::PhotoId(id)).expect("in the catalog");
+    assert_eq!(Some(shown.imported.clone()), newest, "the tray starts with the newest import");
+    click(&mut h, &format!("home:photo:{id}"));
+    assert!(!h.app.ui.home);
+    assert_eq!(h.app.ui.view, ViewMode::Detail);
+    assert_eq!(h.app.session.active(), Some(luz_catalog::PhotoId(id)));
+}

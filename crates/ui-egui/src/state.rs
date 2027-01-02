@@ -47,6 +47,9 @@ pub struct UiState {
     pub view: ViewMode,
     /// The Home screen covers the panels (`view.home`; any view, panel or tool command leaves it).
     pub home: bool,
+    /// What the Creator Home remembers between frames.
+    #[serde(skip)]
+    pub home_start: nodalia_theme::creator_start::State,
     pub left_panel: bool,
     pub right: RightPanel,
     /// The right panel F8 (`view.rightPanel`) hid, which the next F8 shows again.
@@ -402,6 +405,7 @@ impl Default for UiState {
             luminance_map_restore: None,
             view: ViewMode::Detail,
             home: false,
+            home_start: Default::default(),
             left_panel: false,
             left_width: LEFT_WIDTH.default,
             right_width: RIGHT_WIDTH.default,

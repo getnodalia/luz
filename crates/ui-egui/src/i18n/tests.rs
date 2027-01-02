@@ -1344,7 +1344,7 @@ fn polish_switches_formats_dates_and_reads_every_count() {
     let ctx = egui::Context::default();
     assert_polish_selected_by_tags(&mut app, &ctx);
     let text = painted_text(&ctx, &mut app, Locale::Pl);
-    assert!(text.contains("Plik") && text.contains("Ekspozycja"), "{text}");
+    assert!(text.contains("Biblioteka") && text.contains("Ekspozycja"), "{text}");
     assert_polish_glyphs(&ctx);
     set_language(Locale::En);
 }

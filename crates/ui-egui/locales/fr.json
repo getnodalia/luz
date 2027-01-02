@@ -1035,6 +1035,7 @@
   "Fill empty City, State and Country from GPS (offline GeoNames place names)": "Remplir Ville, État et Pays vides depuis le GPS (noms de lieux GeoNames, hors ligne)",
   "Film": "Pellicule",
   "Filmstrip": "Pellicule",
+  "Panel Tabs": "Onglets des panneaux",
   "Filmstrip (/)": "Pellicule (/)",
   "Filter": "Filtre",
   "Filter Bar": "Barre de filtres",
@@ -3705,5 +3706,11 @@
   ", starts using it and turns face recognition on": ", commence à l’utiliser et active la reconnaissance faciale",
   "DNG of": "DNG de",
   "Raw data": "Données brutes",
-  "Rendered photo": "Photo rendue"
+  "Rendered photo": "Photo rendue",
+  "What shall we develop?": "Que développons-nous ?",
+  "Home Screen": "Écran d’accueil",
+  "From a folder, a card or a camera": "Depuis un dossier, une carte ou un appareil photo",
+  "Open the library": "Ouvrir la photothèque",
+  "All your photos, by date": "Toutes vos photos, par date",
+  "Work in another library folder": "Travailler dans un autre dossier de photothèque"
 }

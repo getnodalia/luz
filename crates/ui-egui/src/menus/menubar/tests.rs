@@ -444,23 +444,6 @@ fn find_missing_and_locate() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-// Regression test for #49: the in-window menu headings (File, Edit, ...) sat only egui's default
-// 8 px apart, too close to read or aim at.
-#[test]
-fn in_window_menu_headings_are_spaced_apart() {
-    let mut a = app();
-    a.native_menu = false;
-    let mut h = crate::headless::Headless::new(a, [1400.0, 900.0], 1.0);
-    h.step();
-    h.step();
-    let rect = |id: &str| h.app.widgets.iter().find(|(w, _)| w == id).map(|(_, r)| *r).unwrap_or_else(|| panic!("{id} is on screen"));
-    let titles: Vec<_> = ["File", "Edit", "View", "Photo", "Window", "Help"].iter().map(|t| rect(&format!("menu:{t}"))).collect();
-    for pair in titles.windows(2) {
-        let gap = pair[1].left() - pair[0].right();
-        assert!(gap >= 24.0 - 0.5, "headings {:?} and {:?} are only {gap} px apart", pair[0], pair[1]);
-    }
-}
-
 /// A backup the host refuses (changes still unsaved, issue #1508) says why when started from
 /// the menu, as a refused export does; the refusal used to reach only the control channel.
 #[test]
@@ -473,7 +456,7 @@ fn a_refused_backup_from_the_menu_shows_why() {
     let mut h = crate::headless::Headless::new(app, [1400.0, 900.0], 1.0);
     let t = std::time::Duration::from_secs(30);
     h.settle(t);
-    for id in ["menu:File", "menuitem:file.backupLibrary"] {
+    for id in ["icon:menu", "menusub:File", "menuitem:file.backupLibrary"] {
         let r = h.request("ui.clickWidget", json!({"id": id}), t);
         assert_eq!(r["ok"], true, "{id}: {r}");
         h.step();

@@ -57,8 +57,10 @@ pub(super) fn film_label(name: &str) -> String {
 /// side.
 pub(crate) fn filmstrip(app: &mut LuzApp, ui: &mut egui::Ui, r: Rect) {
     let t = Tokens::get(ui.ctx());
+    // an island of its own under the photo
     ui.painter().rect_filled(r, 0.0, t.canvas);
-    ui.painter().rect_filled(Rect::from_min_size(r.min, vec2(r.width(), 4.0)), 0.0, Color32::from_gray(0x20));
+    let island = r.shrink2(vec2(8.0, 0.0));
+    ui.painter().rect_filled(island, crate::theme::ISLAND_RADIUS, t.chrome);
     let ids = app.session.visible_cloned();
     let active = app.session.selection.active;
     let cell_w = 120.0;
@@ -71,7 +73,7 @@ pub(crate) fn filmstrip(app: &mut LuzApp, ui: &mut egui::Ui, r: Rect) {
         empty.add(egui::Label::new(egui::RichText::new(why).font(t.font(12.5)).color(t.text_dim)).selectable(false));
         return;
     }
-    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(r.shrink2(vec2(0.0, 4.0))));
+    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(island.shrink2(vec2(6.0, 4.0))));
     crate::widgets::announce_region(&child, egui::accesskit::Role::Region, crate::i18n::tr("Filmstrip"));
     // a vertical mouse wheel scrolls the strip sideways (horizontal trackpad scrolls still work)
     child.style_mut().always_scroll_the_only_direction = true;
@@ -109,9 +111,9 @@ pub(crate) fn filmstrip(app: &mut LuzApp, ui: &mut egui::Ui, r: Rect) {
             } else if resp.hovered() {
                 t.cell_selected.gamma_multiply(0.6)
             } else {
-                t.canvas
+                t.chrome
             };
-            p.rect_filled(cr, 0.0, crate::theme::label_background(base, label, selected));
+            p.rect_filled(cr.shrink(2.0), 10.0, crate::theme::label_background(base, label, selected));
             let names = app.ui.settings.film_names;
             if let Some(ph) = app.session.catalog.photo(*id).filter(|_| names) {
                 let name = ph.file_name.rsplit_once('.').map(|(n, _)| n).unwrap_or(&ph.file_name);

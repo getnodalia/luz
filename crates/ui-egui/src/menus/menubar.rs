@@ -201,6 +201,7 @@ const LAYOUT: &[(&str, &[&str])] = &[
             "view.focusPoint",
             "view.zoomToFocus",
             "view.filmstrip",
+            "view.panelTabs",
             "view.histogram",
             "view.navigator",
             "view.infoOverlay",
@@ -408,6 +409,7 @@ pub fn checked(app: &LuzApp, id: &str) -> Option<bool> {
         "view.focusPoint" => Some(u.settings.focus_point),
         "view.zoomToFocus" => Some(u.settings.zoom_to_focus),
         "view.filmstrip" => Some(u.filmstrip),
+        "view.panelTabs" => Some(u.panel_tabs),
         "view.frameRate" => Some(u.frame_rate),
         "view.histogram" => Some(u.histogram),
         "view.clipping" => Some(u.show_clipping),
@@ -1040,124 +1042,29 @@ pub fn shortcut_text(sc: &str, mac: bool) -> String {
     }
 }
 
-/// Horizontal gap between in-window menu titles. The buttons are frameless, and egui gives
-/// frameless buttons no padding, so the gap has to come from the layout's item spacing.
-const TITLE_GAP: f32 = 24.0;
-
-/// Width of the in-window menu bar's titles.
-pub fn bar_width(ui: &egui::Ui) -> f32 {
-    let t = crate::theme::Tokens::get(ui.ctx());
-    MENUS.iter().map(|m| ui.painter().layout_no_wrap(crate::i18n::tr(m).to_string(), t.font(13.0), t.text).size().x + TITLE_GAP).sum::<f32>()
-}
-
-/// The in-window menu bar (hosts without a native one): one dropdown per menu, or a single
-/// "Menu" button when the space is too narrow. Returns the width used.
-pub fn show_in_window(app: &mut LuzApp, ui: &mut egui::Ui, max_width: f32) -> f32 {
-    let t = crate::theme::Tokens::get(ui.ctx());
+/// The whole menu bar as submenus of the main menu (hosts without a native one).
+pub fn show_in_menu(app: &mut LuzApp, ui: &mut egui::Ui, bar_bottom: Option<f32>) {
     let bar = menu_bar(app);
-    let font = t.font(13.0);
-    let widths: Vec<f32> = bar
-        .iter()
-        .map(|(title, _)| ui.painter().layout_no_wrap(crate::i18n::tr(title).to_string(), font.clone(), t.text).size().x + TITLE_GAP)
-        .collect();
-    let total: f32 = widths.iter().sum();
-    let mut clicked: Option<(String, Value)> = None;
-    let start = ui.cursor().left();
     let mac = ui.ctx().os() == egui::os::OperatingSystem::Mac;
-    // Menus hang below the whole top bar and never grow past the window (#189): a tall menu
-    // scrolls instead of egui sliding it up over the titles.
-    let bar_bottom = Some(ui.max_rect().bottom());
-    if total <= max_width {
-        let saved = ui.spacing().item_spacing.x;
-        ui.spacing_mut().item_spacing.x = TITLE_GAP;
-        // All titles first, then their popups, so a title the pointer moves onto can take over
-        // from the open menu before either is drawn (no frame with two menus or none).
-        let titles: Vec<egui::Response> = bar
-            .iter()
-            .map(|(title, _)| {
-                let r = ui.add(egui::Button::new(egui::RichText::new(crate::i18n::tr(title)).font(font.clone()).color(t.text_label)).frame(false));
-                crate::widgets::register(ui, format!("menu:{title}"), r.rect);
-                r
-            })
-            .collect();
-        let confirmed = switch_open_title(ui.ctx(), &titles);
-        for ((_, items), r) in bar.iter().zip(&titles) {
-            // (opening and closing by click is done in `switch_open_title`)
-            // (the click confirming a menu a hover opened must not close it again)
-            let close = if confirmed == Some(egui::Popup::default_response_id(r)) {
-                egui::PopupCloseBehavior::IgnoreClicks
-            } else {
-                egui::PopupCloseBehavior::CloseOnClick
-            };
-            egui::Popup::menu(r)
-                .close_behavior(close)
-                .open_memory(None)
-                .show(|ui| crate::menu_level::level(ui, 1, bar_bottom, |ui| nodes_ui(ui, items, mac, &mut clicked, 1, bar_bottom)));
-        }
-        ui.spacing_mut().item_spacing.x = saved;
-    } else {
-        let r = ui.add(egui::Button::new(egui::RichText::new(crate::i18n::tr("Menu")).font(font.clone()).color(t.text_label)).frame(false));
-        crate::widgets::register(ui, "menu:all", r.rect);
-        egui::Popup::menu(&r).show(|ui| {
-            crate::menu_level::level(ui, 1, bar_bottom, |ui| {
-                for (title, items) in &bar {
-                    submenu(ui, title, crate::i18n::tr(title).to_string(), 1, bar_bottom, |ui| nodes_ui(ui, items, mac, &mut clicked, 2, bar_bottom));
-                }
-            });
-        });
-    }
-    if let Some((id, params)) = clicked {
-        let r = run_item(app, &id, params);
-        // an export that can't start (e.g. no folder), or a backup / restore the host refuses
-        // (changes still unsaved, nothing stored in this browser), says why instead of doing nothing
-        if let Err(e) = r
-            && matches!(id.as_str(), "app.export" | "app.exportPrevious" | "file.backupLibrary" | "file.restoreLibrary")
-        {
-            app.toast(ui.ctx(), e);
-        }
-    }
-    ui.cursor().left() - start
-}
-
-/// Native menu-bar behaviour for the top-level titles: while one menu is open, resting the pointer
-/// on another title closes it and opens that one, and a click on another title opens it in that
-/// same click (instead of only closing the open menu as a click outside). Without an open menu
-/// hovering does nothing; clicking a title toggles its menu. egui keeps one popup open at a time.
-/// Returns the menu whose title was just clicked right after a hover opened it.
-fn switch_open_title(ctx: &egui::Context, titles: &[egui::Response]) -> Option<egui::Id> {
-    let popup = egui::Popup::default_response_id;
-    let key = egui::Id::unique("lc-menubar-hover-opened");
-    let open = titles.iter().position(|r| egui::Popup::is_id_open(ctx, popup(r)));
-    // the menu a hover opened, until it closes or is clicked
-    let mut confirmed = None;
-    let mut hover_opened: Option<egui::Id> = ctx.data(|d| d.get_temp(key)).filter(|id| open.is_some_and(|o| popup(&titles[o]) == *id));
-    for (i, r) in titles.iter().enumerate() {
-        if r.clicked() {
-            // the click that follows a hover switch confirms the menu the hover opened
-            if hover_opened == Some(popup(r)) {
-                confirmed = Some(popup(r));
-            } else {
-                egui::Popup::toggle_id(ctx, popup(r));
-            }
-            hover_opened = None;
-        } else if r.hovered() && open.is_some_and(|o| o != i) {
-            egui::Popup::open_id(ctx, popup(r));
-            hover_opened = Some(popup(r));
-            // a pointer move alone doesn't schedule the frame that draws the new menu
-            ctx.request_repaint();
-        }
-    }
-    // (leaving the titles ends it: a later click on the open title closes the menu)
-    let hover_opened = hover_opened.filter(|_| titles.iter().any(|r| r.hovered()));
-    ctx.data_mut(|d| match hover_opened {
-        Some(id) => {
-            d.insert_temp(key, id);
-        }
-        None => {
-            d.remove::<egui::Id>(key);
+    let mut clicked: Option<(String, Value)> = None;
+    crate::menu_level::level(ui, 1, bar_bottom, |ui| {
+        for (title, items) in &bar {
+            submenu(ui, title, crate::i18n::tr(title).to_string(), 1, bar_bottom, |ui| nodes_ui(ui, items, mac, &mut clicked, 2, bar_bottom));
         }
     });
-    confirmed
+    if let Some((id, params)) = clicked {
+        run_clicked(app, ui, &id, params);
+    }
+}
+
+/// Run a clicked menu item: an export that can't start (e.g. no folder), or a backup / restore the
+/// host refuses, says why instead of doing nothing.
+fn run_clicked(app: &mut LuzApp, ui: &mut egui::Ui, id: &str, params: Value) {
+    if let Err(e) = run_item(app, id, params)
+        && matches!(id, "app.export" | "app.exportPrevious" | "file.backupLibrary" | "file.restoreLibrary")
+    {
+        app.toast(ui.ctx(), e);
+    }
 }
 
 /// A submenu row showing `text` at `depth`, whose rows `children` draws one level deeper,

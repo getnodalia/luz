@@ -41,10 +41,10 @@ fn starred_presets_are_listed_in_favorites_on_top() {
     }
     assert_eq!(first_group(&h), "presetFavorites");
     let header = rect(&h, "presetFavorites").unwrap();
-    // in list order, right under the header
+    // in list order (left to right, then down), right under the header
     let a = rect(&h, &format!("presetFavorite:{first}")).unwrap();
     let b = rect(&h, &format!("presetFavorite:{last}")).unwrap();
-    assert!(header.bottom() <= a.top() && a.top() < b.top(), "{header:?} {a:?} {b:?}");
+    assert!(header.bottom() <= a.top() && (a.top(), a.left()) < (b.top(), b.left()), "{header:?} {a:?} {b:?}");
     // still in its own group
     assert!(rect(&h, &format!("preset:{first}")).is_some());
     // unstarring the last one removes the section

@@ -15,6 +15,8 @@ fn harness(state: Option<UiState>, width: f32, scale: f32) -> Harness<'static, L
     } else {
         app.ui.left_panel = true;
         app.ui.right = RightPanel::Edit;
+        // dragging panels by their tabs needs the tabs shown
+        app.ui.panel_tabs = true;
     }
     let mut h = Harness::builder().with_size(vec2(width, 900.0)).with_pixels_per_point(scale).build_ui_state(
         |ui, app: &mut LuzApp| {

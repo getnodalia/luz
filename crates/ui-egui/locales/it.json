@@ -843,6 +843,7 @@
   "Fill empty City, State and Country from GPS (offline GeoNames place names)": "Compila Città, Regione e Paese vuoti dal GPS (nomi dei luoghi GeoNames, senza connessione)",
   "Film": "Pellicola",
   "Filmstrip": "Striscia",
+  "Panel Tabs": "Schede dei pannelli",
   "Filmstrip (/)": "Striscia (/)",
   "Filter": "Filtro",
   "Filter Bar": "Barra dei filtri",
@@ -2812,5 +2813,11 @@
   ", starts using it and turns face recognition on": ", inizia a usarlo e attiva il riconoscimento dei volti",
   "DNG of": "DNG di",
   "Raw data": "Dati raw",
-  "Rendered photo": "Foto renderizzata"
+  "Rendered photo": "Foto renderizzata",
+  "What shall we develop?": "Cosa sviluppiamo?",
+  "Home Screen": "Schermata iniziale",
+  "From a folder, a card or a camera": "Da una cartella, una scheda o una fotocamera",
+  "Open the library": "Apri la libreria",
+  "All your photos, by date": "Tutte le tue foto, per data",
+  "Work in another library folder": "Lavora in un’altra cartella della libreria"
 }

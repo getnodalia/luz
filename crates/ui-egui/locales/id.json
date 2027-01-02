@@ -843,6 +843,7 @@
   "Fill empty City, State and Country from GPS (offline GeoNames place names)": "Isi Kota, Provinsi, dan Negara yang kosong dari GPS (nama tempat GeoNames, offline)",
   "Film": "Film",
   "Filmstrip": "Strip film",
+  "Panel Tabs": "Tab Panel",
   "Filmstrip (/)": "Strip film (/)",
   "Filter": "Filter",
   "Filter Bar": "Bilah filter",
@@ -2812,5 +2813,11 @@
   ", starts using it and turns face recognition on": ", mulai menggunakannya dan mengaktifkan pengenalan wajah",
   "DNG of": "DNG dari",
   "Raw data": "Data mentah",
-  "Rendered photo": "Foto yang dirender"
+  "Rendered photo": "Foto yang dirender",
+  "What shall we develop?": "Apa yang akan kita proses?",
+  "Home Screen": "Layar Utama",
+  "From a folder, a card or a camera": "Dari folder, kartu, atau kamera",
+  "Open the library": "Buka pustaka",
+  "All your photos, by date": "Semua foto Anda menurut tanggal",
+  "Work in another library folder": "Bekerja di folder pustaka lain"
 }

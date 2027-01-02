@@ -195,6 +195,27 @@ pub fn run_ui_command(app: &mut LuzApp, id: &str, p: &Value) -> Option<Result<Va
 /// Part 1 of 12 of the UI commands; `None` means the id is not one of this part's.
 fn ui_commands_1(app: &mut LuzApp, ctx: &egui::Context, id: &str, p: &Value) -> Option<Result<Value, String>> {
     let r: Result<Value, String> = match id {
+        "view.library" => {
+            // the grid between the Library island and the photo's details
+            app.ui.view = ViewMode::PhotoGrid;
+            app.ui.left_panel = true;
+            app.ui.presets = false;
+            app.ui.right = RightPanel::Info;
+            app.ui.tool.clear();
+            Ok(Value::Null)
+        }
+        "view.develop" => {
+            // the photo between the presets and the sliders
+            app.ui.view = ViewMode::Detail;
+            app.ui.left_panel = false;
+            app.ui.presets = true;
+            app.ui.right = RightPanel::Edit;
+            Ok(Value::Null)
+        }
+        "view.home" => {
+            app.ui.home = true;
+            Ok(Value::Null)
+        }
         "view.photoGrid" => {
             app.ui.view = ViewMode::PhotoGrid;
             Ok(Value::Null)
@@ -586,6 +607,10 @@ fn ui_commands_4(app: &mut LuzApp, _ctx: &egui::Context, id: &str, p: &Value) ->
                 Some(f) => f(&mut app.session),
                 None => Err("not available here: on the desktop the library is a folder; back it up with your other files".into()),
             }
+        }
+        "view.panelTabs" => {
+            app.ui.panel_tabs = p.get("show").and_then(Value::as_bool).unwrap_or(!app.ui.panel_tabs);
+            Ok(json!({"show": app.ui.panel_tabs}))
         }
         "view.filmstrip" => {
             app.ui.filmstrip = !app.ui.filmstrip;

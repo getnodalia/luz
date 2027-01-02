@@ -843,6 +843,7 @@
   "Fill empty City, State and Country from GPS (offline GeoNames place names)": "Boş Şehir, Eyalet ve Ülke alanlarını GPS'ten doldur (çevrimdışı GeoNames yer adları)",
   "Film": "Film",
   "Filmstrip": "Film Şeridi",
+  "Panel Tabs": "Panel Sekmeleri",
   "Filmstrip (/)": "Film Şeridi (/)",
   "Filter": "Filtre",
   "Filter Bar": "Filtre Çubuğu",
@@ -2812,5 +2813,11 @@
   ", starts using it and turns face recognition on": ", kullanmaya başlar ve yüz tanımayı açar",
   "DNG of": "DNG",
   "Raw data": "Ham veri",
-  "Rendered photo": "İşlenmiş fotoğraf"
+  "Rendered photo": "İşlenmiş fotoğraf",
+  "What shall we develop?": "Ne banyo edelim?",
+  "Home Screen": "Ana Ekran",
+  "From a folder, a card or a camera": "Bir klasörden, karttan veya kameradan",
+  "Open the library": "Kitaplığı aç",
+  "All your photos, by date": "Tüm fotoğraflarınız, tarihe göre",
+  "Work in another library folder": "Başka bir kitaplık klasöründe çalışın"
 }

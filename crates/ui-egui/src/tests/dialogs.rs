@@ -153,9 +153,11 @@ fn a_click_outside_an_open_dropdown_keeps_the_dialog() {
 #[test]
 fn modal_dialogs_close_background_menus() {
     let mut h = demo([1400.0, 1000.0], json!({"view": "detail", "right": "edit"}));
-    let r = h.request("ui.clickWidget", json!({"id": "menu:Photo"}), T);
-    assert_eq!(r["ok"], true, "{r}");
-    h.step();
+    for id in ["icon:menu", "menusub:Photo"] {
+        let r = h.request("ui.clickWidget", json!({"id": id}), T);
+        assert_eq!(r["ok"], true, "{id}: {r}");
+        h.step();
+    }
     assert!(egui::Popup::is_any_open(&h.view.ctx));
     h.app.run("dialog.copySettings", json!({})).unwrap();
     h.step();

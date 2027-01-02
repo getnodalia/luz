@@ -45,6 +45,11 @@ pub struct UiState {
     #[serde(skip)]
     pub frame_rate: bool,
     pub view: ViewMode,
+    /// The Home screen covers the panels (`view.home`; any view, panel or tool command leaves it).
+    pub home: bool,
+    /// What the Creator Home remembers between frames.
+    #[serde(skip)]
+    pub home_start: nodalia_theme::creator_start::State,
     pub left_panel: bool,
     pub right: RightPanel,
     /// The right panel F8 (`view.rightPanel`) hid, which the next F8 shows again.
@@ -58,6 +63,9 @@ pub struct UiState {
     pub presets: bool,
     /// Presets column: show a live thumbnail of the photo with each preset.
     pub preset_thumbs: bool,
+    /// Show the tab strip over a panel that is alone in its group. Off, each panel is a plain
+    /// island; on, it can be dragged, floated and closed by its tab.
+    pub panel_tabs: bool,
     pub filmstrip: bool,
     pub zoom: Zoom,
     /// Pan offset of the loupe when zoomed (image-normalized centre).
@@ -396,13 +404,16 @@ impl Default for UiState {
             frame_rate: std::env::var("LUZ_FPS").is_ok_and(|v| matches!(v.trim(), "1" | "on" | "true" | "yes")),
             luminance_map_restore: None,
             view: ViewMode::Detail,
+            home: false,
+            home_start: Default::default(),
             left_panel: false,
             left_width: LEFT_WIDTH.default,
             right_width: RIGHT_WIDTH.default,
             right: RightPanel::Edit,
             right_hidden: RightPanel::None,
             presets: false,
-            preset_thumbs: false,
+            preset_thumbs: true,
+            panel_tabs: false,
             filmstrip: true,
             zoom: Zoom::Fit,
             pan: (0.5, 0.5),

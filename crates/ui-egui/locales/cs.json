@@ -843,6 +843,7 @@
   "Fill empty City, State and Country from GPS (offline GeoNames place names)": "Doplnit prázdné město, kraj a zemi podle GPS (názvy míst GeoNames offline)",
   "Film": "Film",
   "Filmstrip": "Filmový pás",
+  "Panel Tabs": "Karty panelů",
   "Filmstrip (/)": "Filmový pás (/)",
   "Filter": "Filtr",
   "Filter Bar": "Lišta filtrů",
@@ -2812,5 +2813,11 @@
   ", starts using it and turns face recognition on": ", začíná jej používat a zapíná rozpoznávání obličejů",
   "DNG of": "DNG z",
   "Raw data": "Surová data",
-  "Rendered photo": "Vykreslená fotografie"
+  "Rendered photo": "Vykreslená fotografie",
+  "What shall we develop?": "Co budeme vyvolávat?",
+  "Home Screen": "Domovská obrazovka",
+  "From a folder, a card or a camera": "Ze složky, karty nebo fotoaparátu",
+  "Open the library": "Otevřít knihovnu",
+  "All your photos, by date": "Všechny vaše fotky podle data",
+  "Work in another library folder": "Pracovat v jiné složce knihovny"
 }

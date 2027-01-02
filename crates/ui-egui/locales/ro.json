@@ -843,6 +843,7 @@
   "Fill empty City, State and Country from GPS (offline GeoNames place names)": "Completați Orașul, Statul și Țara goale din GPS (nume de locuri GeoNames offline)",
   "Film": "Film",
   "Filmstrip": "Bandă de filmare",
+  "Panel Tabs": "File pentru panouri",
   "Filmstrip (/)": "Bandă de filmare (/)",
   "Filter": "Filtru",
   "Filter Bar": "Bară de filtre",
@@ -2812,5 +2813,11 @@
   ", starts using it and turns face recognition on": ", începe să o folosească și activează recunoașterea facială",
   "DNG of": "DNG de",
   "Raw data": "Date brute",
-  "Rendered photo": "Fotografie randată"
+  "Rendered photo": "Fotografie randată",
+  "What shall we develop?": "Ce developăm?",
+  "Home Screen": "Ecran de pornire",
+  "From a folder, a card or a camera": "Dintr-un dosar, de pe un card sau din aparat",
+  "Open the library": "Deschide biblioteca",
+  "All your photos, by date": "Toate fotografiile, după dată",
+  "Work in another library folder": "Lucrează în alt dosar de bibliotecă"
 }

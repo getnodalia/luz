@@ -213,6 +213,9 @@ impl LuzApp {
     pub fn run_typed(&mut self, id: &str, params: Value) -> Result<Value, CommandError> {
         if let Some(r) = menus::run_ui_command(self, id, &params) {
             if r.is_ok() {
+                if leaves_home(id) {
+                    self.ui.home = false;
+                }
                 docking::reveal_command(self, id)?;
             }
             return r.map_err(CommandError::from);
@@ -690,6 +693,16 @@ impl LuzApp {
         self.draw_window(ui);
         self.finish_ui_pass(&ctx);
     }
+}
+
+/// Whether the command `id` shows something Home would cover.
+fn leaves_home(id: &str) -> bool {
+    matches!(
+        id,
+        "view.library" | "view.develop" | "view.photoGrid" | "view.squareGrid" | "view.detail" | "view.compare" | "view.survey" | "view.people"
+    ) || id.starts_with("panel.")
+        || id.starts_with("tool.")
+        || id.starts_with("section.")
 }
 
 /// "Found 3 faces in 2 photos" for a `faces.detect` result.

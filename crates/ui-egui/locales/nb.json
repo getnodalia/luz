@@ -843,6 +843,7 @@
   "Fill empty City, State and Country from GPS (offline GeoNames place names)": "Fyll ut tomme felt for by, delstat og land fra GPS (frakoblede GeoNames-stedsnavn)",
   "Film": "Film",
   "Filmstrip": "Filmstripe",
+  "Panel Tabs": "Panelfaner",
   "Filmstrip (/)": "Filmstripe (/)",
   "Filter": "Filter",
   "Filter Bar": "Filterlinje",
@@ -2812,5 +2813,11 @@
   ", starts using it and turns face recognition on": ", begynner å bruke den og slår på ansiktsgjenkjenning",
   "DNG of": "DNG av",
   "Raw data": "Rådata",
-  "Rendered photo": "Rendret foto"
+  "Rendered photo": "Rendret foto",
+  "What shall we develop?": "Hva skal vi fremkalle?",
+  "Home Screen": "Startskjerm",
+  "From a folder, a card or a camera": "Fra en mappe, et kort eller et kamera",
+  "Open the library": "Åpne biblioteket",
+  "All your photos, by date": "Alle bildene dine etter dato",
+  "Work in another library folder": "Arbeid i en annen biblioteksmappe"
 }

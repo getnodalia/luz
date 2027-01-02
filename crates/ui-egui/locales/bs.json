@@ -843,6 +843,7 @@
   "Fill empty City, State and Country from GPS (offline GeoNames place names)": "Popuni prazna polja Grad, Savezna država i Država iz GPS-a (offline GeoNames nazivi mjesta)",
   "Film": "Film",
   "Filmstrip": "Traka s filmom",
+  "Panel Tabs": "Kartice panela",
   "Filmstrip (/)": "Traka s filmom (/)",
   "Filter": "Filter",
   "Filter Bar": "Traka filtera",
@@ -2812,5 +2813,11 @@
   ", starts using it and turns face recognition on": ", počinje da ga koristi i uključuje prepoznavanje lica",
   "DNG of": "DNG od",
   "Raw data": "Sirovi podaci",
-  "Rendered photo": "Renderovana fotografija"
+  "Rendered photo": "Renderovana fotografija",
+  "What shall we develop?": "Šta ćemo razviti?",
+  "Home Screen": "Početni ekran",
+  "From a folder, a card or a camera": "Iz mape, s kartice ili iz fotoaparata",
+  "Open the library": "Otvori biblioteku",
+  "All your photos, by date": "Sve vaše fotografije po datumu",
+  "Work in another library folder": "Radite u drugoj mapi biblioteke"
 }

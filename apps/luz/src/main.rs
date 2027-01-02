@@ -470,6 +470,7 @@ fn run() -> eframe::Result {
                     // the snapshot below, so this alone isn't written to the settings file
                     if problem.is_none() && files.is_empty() {
                         luz_ui_egui::panels::empty_library::open_on_empty_library(&mut app);
+                        app.ui.home = true;
                     }
                     // what's on disk now: only changes are written
                     let writer = PrefsWriter {

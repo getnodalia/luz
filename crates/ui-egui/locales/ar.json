@@ -843,6 +843,7 @@
   "Fill empty City, State and Country from GPS (offline GeoNames place names)": "ملء المدينة والولاية والبلد الفارغة من GPS (أسماء أماكن GeoNames دون اتصال)",
   "Film": "فيلم",
   "Filmstrip": "شريط الأفلام",
+  "Panel Tabs": "تبويبات اللوحات",
   "Filmstrip (/)": "شريط الأفلام (/)",
   "Filter": "عامل التصفية",
   "Filter Bar": "شريط التصفية",
@@ -2812,5 +2813,11 @@
   ", starts using it and turns face recognition on": "، تبدأ باستخدامه وتفعّل التعرف على الوجوه",
   "DNG of": "DNG لـ",
   "Raw data": "البيانات الخام",
-  "Rendered photo": "صورة مُعالجة"
+  "Rendered photo": "صورة مُعالجة",
+  "What shall we develop?": "ماذا سنظهّر؟",
+  "Home Screen": "الشاشة الرئيسية",
+  "From a folder, a card or a camera": "من مجلد أو بطاقة أو كاميرا",
+  "Open the library": "فتح المكتبة",
+  "All your photos, by date": "كل صورك حسب التاريخ",
+  "Work in another library folder": "العمل في مجلد مكتبة آخر"
 }

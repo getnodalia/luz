@@ -1065,6 +1065,7 @@
   "Fill empty City, State and Country from GPS (offline GeoNames place names)": "ცარიელი ქალაქის, შტატისა და ქვეყნის შევსება GPS-ით (GeoNames-ის ადგილების სახელები, ოფლაინ)",
   "Film": "ფირი",
   "Filmstrip": "კადრების ზოლი",
+  "Panel Tabs": "პანელების ჩანართები",
   "Filmstrip (/)": "კადრების ზოლი (/)",
   "Filter": "ფილტრი",
   "Filter Bar": "ფილტრების ზოლი",
@@ -3861,5 +3862,11 @@
   ", starts using it and turns face recognition on": ", იწყებს გამოყენებას და რთავს სახეების ამოცნობას",
   "DNG of": "DNG:",
   "Raw data": "ნედლი მონაცემები",
-  "Rendered photo": "დარენდერებული ფოტო"
+  "Rendered photo": "დარენდერებული ფოტო",
+  "What shall we develop?": "რას დავამუშავებთ?",
+  "Home Screen": "მთავარი ეკრანი",
+  "From a folder, a card or a camera": "საქაღალდიდან, ბარათიდან ან კამერიდან",
+  "Open the library": "ბიბლიოთეკის გახსნა",
+  "All your photos, by date": "ყველა თქვენი ფოტო თარიღის მიხედვით",
+  "Work in another library folder": "სხვა ბიბლიოთეკის საქაღალდეში მუშაობა"
 }

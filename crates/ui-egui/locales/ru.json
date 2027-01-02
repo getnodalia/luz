@@ -843,6 +843,7 @@
   "Fill empty City, State and Country from GPS (offline GeoNames place names)": "Заполнить пустые поля «Город», «Регион» и «Страна» по GPS (названия мест GeoNames, офлайн)",
   "Film": "Плёнка",
   "Filmstrip": "Лента",
+  "Panel Tabs": "Вкладки панелей",
   "Filmstrip (/)": "Лента (/)",
   "Filter": "Фильтр",
   "Filter Bar": "Панель фильтров",
@@ -2812,5 +2813,11 @@
   ", starts using it and turns face recognition on": ", начинает использовать и включает распознавание лиц",
   "DNG of": "DNG из",
   "Raw data": "Исходные данные",
-  "Rendered photo": "Готовое фото"
+  "Rendered photo": "Готовое фото",
+  "What shall we develop?": "Что будем проявлять?",
+  "Home Screen": "Начальный экран",
+  "From a folder, a card or a camera": "Из папки, с карты или камеры",
+  "Open the library": "Открыть библиотеку",
+  "All your photos, by date": "Все ваши фото по дате",
+  "Work in another library folder": "Работать в другой папке библиотеки"
 }
